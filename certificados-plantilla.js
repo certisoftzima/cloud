@@ -6,12 +6,14 @@
   'use strict';
   function metadata(c) {
     const stations = [...new Set((c.detalle || []).map(d => core.station(d.peaje || c.peaje)))];
-    if (!stations.length || stations.some(p => !['FRAGUA', 'ZARAGOZA'].includes(p))) throw Error('Falta configurar la concesión y el NIT para los peajes de este certificado.');
-    return {concesion: 'AUTOPISTA DEL NORDESTE S.A.S', nit: '900793991-0'};
+    const configs=(c.detalle||[]).map(d=>{let concesion=String(d.concesion||'').trim(),nit=String(d.nitConcesion||'').trim();if(!concesion||!nit){const key=core.station(d.peaje||c.peaje),cfg=(root.ZimaPeajesCatalogo||[]).find(p=>core.station(p.nombre)===key);if(cfg){concesion=cfg.concesion;nit=cfg.nit}else if(['FRAGUA','ZARAGOZA'].includes(key)){concesion='AUTOPISTA DEL NORDESTE S.A.S.';nit='900793991-0'}}return {concesion,nit}});
+    const concessions=[...new Set(configs.map(d=>d.concesion).filter(Boolean))],nits=[...new Set(configs.map(d=>d.nit).filter(Boolean))];
+    if (!stations.length || configs.some(d=>!d.concesion||!d.nit)) throw Error('Falta configurar la concesión y el NIT para uno o más peajes. Revisa la configuración del gran administrador.');
+    return {concesion: concessions.join(' / '), nit: nits.join(' / ')};
   }
   function orderedDays(c) {
     if (!c?.id || c.estado !== 'APROBADO') throw Error('Primero emite y aprueba el certificado.');
-    if (!Array.isArray(c.detalle) || !c.detalle.length || c.detalle.length > 6) throw Error('La plantilla admite entre una y seis filas (hasta tres días y dos peajes).');
+    if (!Array.isArray(c.detalle) || !c.detalle.length) throw Error('El certificado necesita al menos una fila de recaudo.');
     const keys = new Set();
     const days = c.detalle.map(d => {
       const fecha = core.date(d.fechaRecaudo), abono = core.date(d.fechaAbono);
@@ -22,7 +24,7 @@
       if (![entregado, iprev].every(n => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0)) throw Error('El certificado tiene importes inválidos.');
       const cuenta = String(d.cuentaAhorro || c.cuentaAhorro || '').trim();
       if (!/^\d{6,20}$/.test(cuenta)) throw Error('El certificado tiene una cuenta bancaria incompleta.');
-      if (['FRAGUA','ZARAGOZA'].includes(peaje) && cuenta!=='69000005276') throw Error('Fragua y Zaragoza comparten la cuenta 69000005276. Corrige el certificado desde el historial antes de descargarlo.');
+      if (!/^\d{6,20}$/.test(cuenta)) throw Error('La cuenta de ahorros del certificado no está configurada correctamente.');
       return {...d, peaje, fechaRecaudo: fecha, fechaAbono: abono, cuentaAhorro: cuenta, totalEntregado: entregado, totalIpRev: iprev};
     });
     return days.sort((a, b) => a.peaje.localeCompare(b.peaje) || a.fechaRecaudo.localeCompare(b.fechaRecaudo));
@@ -33,18 +35,35 @@
     await wb.xlsx.load(template);
     const ws = wb.worksheets[0];
     ws.name = 'Certificado';
+    // The source workbook carries 178 cutout images from its old report.
+    // Keep only the ZIMA logo anchored at B2; these fragments cause the
+    // certificate page to print as a pile of clipped pictures.
+    ws._media = ws._media.filter(image => {
+      const topLeft = image.range && image.range.tl;
+      return image.type !== 'image' || (topLeft && topLeft.col === 1 && topLeft.row === 1);
+    });
+    const extraRows=Math.max(0,days.length-6);
+    if(extraRows){
+      ws.spliceRows(16,0,...Array.from({length:extraRows},()=>[]));
+      const source=ws.getRow(15);
+      for(let r=16;r<16+extraRows;r++){
+        const target=ws.getRow(r);target.height=source.height;
+        for(let col=2;col<=8;col++)target.getCell(col).style={...source.getCell(col).style};
+      }
+    }
     ws.getCell('D3').value = meta.concesion;
     ws.getCell('D4').value = meta.nit;
     ws.getCell('B6').value = 'RESUMEN DE RECAUDOS  ' + c.id;
     ws.getCell('G7').value = null; // Old template contains an empty merged range.
     // La plantilla traía la zona de firma sin completar en las celdas usadas por ExcelJS.
-    ws.getCell('B19').value = ' *Si en el termino de 72 horas no recibimos observaciones sobre los valores, se aceptan estos como definitivos.';
-    ws.getCell('B20').value = 'Atentamente.';
-    ws.getCell('B21').value = 'José M. Simancas T.';
-    ws.getCell('B22').value = 'Responsable de Certificación · Jefe de Recaudo · Zima Seguridad Ltda.';
+    const noteRow=19+extraRows,signRow=20+extraRows,totalRow=16+extraRows,lastDataRow=9+days.length;
+    ws.getCell('B'+noteRow).value = ' *Si en el termino de 72 horas no recibimos observaciones sobre los valores, se aceptan estos como definitivos.';
+    ws.getCell('B'+signRow).value = 'Atentamente.';
+    ws.getCell('B'+(signRow+1)).value = 'José M. Simancas T.';
+    ws.getCell('B'+(signRow+2)).value = 'Responsable de Certificación · Jefe de Recaudo · Zima Seguridad Ltda.';
     // Remove the source's manual reconciliation cells outside the print area.
     for (let r = 1; r <= 45; r++) for (let col = 9; col <= 11; col++) ws.getCell(r, col).value = null;
-    for (let r = 10; r <= 15; r++) for (let col = 2; col <= 8; col++) ws.getCell(r, col).value = null;
+    for (let r = 10; r <= Math.max(15,lastDataRow); r++) for (let col = 2; col <= 8; col++) ws.getCell(r, col).value = null;
     days.forEach((d, i) => {
       const r = i + 10;
       ws.getCell('B' + r).value = new Date(d.fechaRecaudo + 'T00:00:00Z');
@@ -59,10 +78,10 @@
     });
     ['F', 'G', 'H'].forEach(col => {
       const total = days.reduce((s, d) => s + (col === 'F' ? d.totalEntregado : col === 'G' ? d.totalIpRev : d.totalEntregado + d.totalIpRev), 0);
-      ws.getCell(col + '16').value = {formula: `SUM(${col}10:${col}15)`, result: total};
+      ws.getCell(col + totalRow).value = {formula: `SUM(${col}10:${col}${lastDataRow})`, result: total};
     });
     // Template dimensions and printing match the supplied portrait form.
-    ws.pageSetup = {...ws.pageSetup, orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 1, printArea: 'B2:H45'};
+    ws.pageSetup = {...ws.pageSetup, orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printArea: `B2:H${22+extraRows}`};
     ws.views = [{showGridLines: false}];
     wb.calcProperties.fullCalcOnLoad = true;
     return wb;

@@ -26,6 +26,7 @@ body:not(:has(.login-wrapper)) .top #sessionName {
 body:not(:has(.login-wrapper)) .topbar .profile-text strong { color: #fff !important; }
 body:not(:has(.login-wrapper)) .topbar .profile-text span { color: #c4d5e9 !important; }
 
+
 @media (min-width: 951px) {
   body:not(:has(.login-wrapper)) .sidebar {
     background-color: #061f49 !important;

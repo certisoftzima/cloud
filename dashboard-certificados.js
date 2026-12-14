@@ -1,8 +1,8 @@
-(async () => {
+﻿(async () => {
   if (!await ZimaAccess.ready) return;
   'use strict';
   const $ = id => document.getElementById(id);
-  const api = 'https://script.google.com/macros/s/AKfycby9Y0LWOemrUPI4DkisFSA0S7CNv0Iwiq01juVyE09RxPuWi-m6l5WhjHIF1PxQR5jQJg/exec';
+  const api = 'https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec';
   const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const now = new Date();
   const money = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
@@ -60,12 +60,16 @@
   function draw(result,year,month) {
     if (!result.certificados.length) { $('chart').innerHTML = '<div class="empty">Todavía no hay certificados aprobados para estos filtros.</div>'; return; }
     const maximum = Math.max(...result.meses.map(m=>m.total),1);
-    const y = value => 250-value/maximum*200;
+    const y = value => 248-value/maximum*190;
     const compact = value => new Intl.NumberFormat('es-CO',{notation:'compact',maximumFractionDigits:1}).format(value);
-    const grid = Array.from({length:5},(_,i) => `<line x1="90" x2="990" y1="${50+i*50}" y2="${50+i*50}" stroke="#e6edf5"/><text x="78" y="${54+i*50}" text-anchor="end">$ ${compact(maximum*(1-i/4))}</text>`).join('');
-    const bars = result.meses.map((m,i) => `<g><title>${months[i]}: ${money(m.total)} · ${m.cantidad} certificados</title><rect class="bar ${i===month?'current':''}" x="${108+i*73}" y="${y(m.total)}" width="32" height="${250-y(m.total)}" rx="4"/><text x="${124+i*73}" y="278" text-anchor="middle">${months[i].slice(0,3)}</text></g>`).join('');
-    const points = result.meses.map((m,i)=>`${124+i*73},${y(m.total)}`).join(' ');
-    $('chart').innerHTML = `<svg class="chart" viewBox="0 0 1020 300" role="img" aria-labelledby="chartTitle chartDescription"><title id="chartTitle">Montos certificados en ${year}</title><desc id="chartDescription">Evolución mensual en pesos colombianos. Los valores exactos y las variaciones están en la tabla de comparación mensual.</desc>${grid}${bars}<polyline points="${points}" fill="none" stroke="#174f83" stroke-width="2"/>${result.meses.map((m,i)=>`<circle class="point" cx="${124+i*73}" cy="${y(m.total)}" r="4"/>`).join('')}</svg>`;
+    const points=result.meses.map((m,i)=>({x:124+i*73,y:y(m.total)}));
+    const linePath=points.map((p,i)=>(i?'L':'M')+' '+p.x+' '+p.y).join(' ');
+    const areaPath=`${linePath} L ${points[points.length-1].x} 248 L ${points[0].x} 248 Z`;
+    const grid=Array.from({length:5},(_,i)=>`<line class="chart-gridline ${i===4?'chart-baseline':''}" x1="90" x2="990" y1="${58+i*47.5}" y2="${58+i*47.5}"/><text class="chart-axis-label" x="78" y="${62+i*47.5}" text-anchor="end">$ ${compact(maximum*(1-i/4))}</text>`).join('');
+    const selected=points[month];
+    const selectedMonth=result.meses[month];
+    const markers=result.meses.map((m,i)=>`<g class="market-point ${i===month?'is-selected':''}" tabindex="0" aria-label="${esc(months[i])}: ${esc(money(m.total))}; ${m.cantidad} certificados"><title>${months[i]}: ${money(m.total)} · ${m.cantidad} certificados aprobados</title><circle class="market-point-hit" cx="${points[i].x}" cy="${points[i].y}" r="12"/><circle class="market-point-core" cx="${points[i].x}" cy="${points[i].y}" r="${i===month?6:4}"/></g>`).join('');
+    $('chart').innerHTML=`<div class="chart-legend"><span><i class="legend-dot selected" aria-hidden="true"></i>${months[month]} seleccionado</span><span><i class="legend-line" aria-hidden="true"></i>Montos certificados</span><span class="chart-unit">COP · valores exactos en la tabla inferior</span></div><svg class="chart market-chart" viewBox="0 0 1020 300" role="img" aria-labelledby="chartTitle chartDescription"><title id="chartTitle">Evolución mensual de montos certificados en ${year}</title><desc id="chartDescription">Gráfica de línea de los montos certificados para cada mes. El mes seleccionado está marcado y los valores exactos también están disponibles en la tabla de comparación mensual.</desc><defs><linearGradient id="marketArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3a93ca" stop-opacity=".24"/><stop offset="100%" stop-color="#3a93ca" stop-opacity=".015"/></linearGradient><linearGradient id="marketStroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#54b5cc"/><stop offset="100%" stop-color="#2873ba"/></linearGradient></defs>${grid}<line class="market-crosshair" x1="${selected.x}" x2="${selected.x}" y1="58" y2="248"/><path class="market-area" d="${areaPath}"/><path class="market-line" d="${linePath}"/><circle class="market-selected-halo" cx="${selected.x}" cy="${selected.y}" r="11"/><g class="market-points">${markers}</g><text class="chart-selected-value" x="${selected.x}" y="${Math.max(43,selected.y-18)}" text-anchor="middle">$ ${compact(selectedMonth.total)}</text>${months.map((m,i)=>`<text class="chart-month-label" x="${points[i].x}" y="278" text-anchor="middle">${m.slice(0,3)}</text>`).join('')}</svg>`;
   }
   async function load() {
     if (loading) return;

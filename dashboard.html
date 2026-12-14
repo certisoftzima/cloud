@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -17,7 +17,7 @@
     body.jefe-certificados .sidebar .jefe-hide{display:none}
     @media print{@page{size:letter landscape;margin:8mm}.sidebar,.topbar,.page{display:none!important}body{background:#fff!important;color:#111}.shell,.main{display:block!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important}.print-document{display:block!important;position:static!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;color:#111;font:10px Arial,sans-serif}.cert-sheet{display:block!important;width:100%;border:2px solid #111;break-inside:avoid;page-break-inside:avoid}.cert-head{display:grid;grid-template-columns:22% 1fr 14%;min-height:82px}.cert-logo,.cert-title,.cert-code{display:grid;place-items:center;text-align:center;border-right:2px solid #111;padding:5px}.cert-logo img{max-width:100%;max-height:72px;object-fit:contain}.cert-title{font-size:16px;line-height:1.2}.cert-code{border-right:0;font-size:9px;line-height:1.5}.cert-info{width:100%;border-collapse:collapse!important;font-size:10px!important}.cert-info td{border:1px solid #111!important;padding:3px 6px!important}.cert-info td:first-child{width:38%}.cert-info td:last-child{text-align:center;background:#ccc}.cert-company{text-align:center;padding:14px 4px 9px;line-height:1.35}.cert-band{padding:4px;text-align:center;background:#ccc;border-top:3px solid #111;border-bottom:2px solid #111;font-weight:bold}.cert-bank{text-align:center;background:#203c68;color:#fff;padding:4px;font-weight:bold;border-bottom:1px solid #111}.print-document table{min-width:0;width:100%;border-collapse:collapse;font-size:8.5px}.print-document th,.print-document td{padding:4px 5px;border:1px solid #111;white-space:normal}.print-document thead th{position:static;background:#102e61;color:#fff;text-align:center}.print-document td.money,.print-document tfoot td{text-align:right}.print-document tfoot td{font-weight:bold}.cert-note{margin:16px 20px 8px;text-align:center;font-style:italic;font-weight:bold;text-decoration:underline}.cert-sign{margin:42px 0 8px 4px;font-weight:bold;font-style:italic;line-height:1.7}.cert-foot{display:none}}
   .hero-actions .field-wrap span{display:block;color:#52657b;font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.hero-actions .field-wrap .field{min-width:155px}</style>
-  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu8">
+  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu9">
   <link rel="stylesheet" href="certificados.css?v=20261214-ui2">
 <style>
 .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metric small{display:block;margin-top:7px;color:var(--muted);font-size:10px}.metric strong{overflow-wrap:anywhere}.metric strong.up,.up{color:var(--green)}.metric strong.down,.down{color:var(--red)}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px}.filters label{display:grid;gap:5px;color:#52657b;font-size:10px;font-weight:700}.filters select{height:38px;min-width:155px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:white;color:#22364f;font:600 11px Inter,Arial,sans-serif}.panel h2{margin:0;color:#173858;font-size:14px}.panel-head p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.5}.muted{color:var(--muted);font-size:10px}.chart-wrap{overflow-x:auto;padding:15px}.chart{width:100%;min-width:640px;display:block}.chart text{font:11px Inter,Arial,sans-serif;fill:#71849a}.chart .bar{fill:#1762a4}.chart .bar.current{fill:#f3c624}.chart .point{fill:#102d55}table{min-width:650px}.notice:not(:empty){display:block}.footer{padding:10px 0;color:var(--muted);font-size:10px}@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.filters label{flex:1;min-width:120px}.filters select{min-width:0;width:100%}.panel-head{align-items:flex-start;flex-wrap:wrap}}
@@ -44,5 +44,46 @@
 <section class="panel"><div class="panel-head"><h2>Comparación mensual</h2><span class="muted">El porcentaje compara cada mes con el anterior.</span></div><div class="table-wrap"><table><thead><tr><th>Mes</th><th>Certificados</th><th>Monto certificado</th><th>Diferencia en COP</th><th>Variación</th></tr></thead><tbody id="monthly"></tbody></table></div></section>
 <section class="panel"><div class="panel-head"><h2>Certificados del período seleccionado</h2><a href="historial-certificados.html">Ver historial completo</a></div><div class="table-wrap"><table><thead><tr><th>Certificado</th><th>Peaje</th><th>Período certificado</th><th>Monto aprobado</th></tr></thead><tbody id="recent"></tbody></table></div></section>
 </div><footer class="footer">CERTISOFZIMA · Fuente: certificados aprobados guardados.</footer></div></main></div>
-<script src="zima-ui.js"></script><script src="certificados-accesos.js?v=20261214-menu8"></script><script src="dashboard-certificados-core.js"></script><script src="dashboard-certificados.js"></script>
+<style id="dashboard-chart-polish">
+.dashboard-chart{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#f9fbff 58%,#f3f8fc 100%);border-color:#dce7f1;box-shadow:0 14px 36px rgba(20,57,91,.08)}
+.dashboard-chart:before{position:absolute;top:-100px;right:-90px;width:300px;height:250px;border-radius:50%;background:radial-gradient(circle,#8bd7e51a 0%,transparent 70%);content:"";pointer-events:none;z-index:-1}
+.dashboard-chart .panel-head{position:relative;z-index:1;background:linear-gradient(105deg,#fffF 0%,#f7fbffde 100%);border-bottom:1px solid #e6edf4}
+.dashboard-chart .panel-head h2{color:#143e62;letter-spacing:-.25px}
+.dashboard-chart .panel-head p{color:#71849a}
+.dashboard-chart .chart-wrap{position:relative;gap:4px;align-content:center;background:linear-gradient(180deg,#ffffffa8 0%,#f7faffad 100%)}
+.chart-legend{display:flex;width:100%;flex-wrap:wrap;align-items:center;gap:9px 18px;padding:2px 12px 8px;color:#687d92;font-size:10px;font-weight:650}
+.chart-legend>span{display:inline-flex;align-items:center;gap:7px}
+.chart-legend .chart-unit{margin-left:auto;color:#8291a3;font-size:9px;font-weight:500}
+.legend-dot{width:9px;height:9px;border-radius:50%;background:#21689f;box-shadow:0 0 0 3px #21689f16}
+.legend-dot.selected{background:#dfa91f;box-shadow:0 0 0 3px #dfa91f20}
+.dashboard-chart .chart{overflow:visible;filter:drop-shadow(0 5px 8px rgba(19,69,110,.045))}
+.dashboard-chart .chart-gridline{stroke:#dce7f1b8;stroke-width:1;stroke-dasharray:2 6}
+.dashboard-chart .chart-gridline.chart-baseline{stroke:#c7d7e5;stroke-width:1.2;stroke-dasharray:none}
+.dashboard-chart .chart-axis-label{fill:#8799aa;font-size:10px;font-weight:500}
+.dashboard-chart .chart-month-label{fill:#647c93;font-size:10px;font-weight:650}
+.dashboard-chart .chart-selected-column{fill:#eaf4fb88;stroke:#cde3f2;stroke-width:1}
+.dashboard-chart .chart .bar{fill:url(#certificateBar);transition:filter .18s ease,opacity .18s ease}
+.dashboard-chart .chart .bar.current{fill:url(#certificateBarSelected)}
+.dashboard-chart .chart-month:hover .bar,.dashboard-chart .chart-month:focus .bar{filter:brightness(1.08)}
+.dashboard-chart .chart-month:focus{outline:none}
+.dashboard-chart .chart-month:focus .chart-month-label{fill:#163f64;font-weight:800}
+@media(max-width:620px){.chart-legend{gap:8px 13px;padding-right:4px;padding-left:4px}.chart-legend .chart-unit{width:100%;margin-left:0}}
+.dashboard-chart .chart-wrap{display:block;min-height:355px;padding:12px 22px 18px}
+.dashboard-chart .market-chart{display:block;width:100%;height:300px;min-width:640px;overflow:visible;filter:none}
+.dashboard-chart .market-area{fill:url(#marketArea)}
+.dashboard-chart .market-line{fill:none;stroke:url(#marketStroke);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #247eb044)}
+.dashboard-chart .market-crosshair{stroke:#93afc3;stroke-width:1;stroke-dasharray:4 5;opacity:.85}
+.dashboard-chart .market-point{cursor:crosshair;outline:none}
+.dashboard-chart .market-point-hit{fill:transparent;stroke:transparent}
+.dashboard-chart .market-point-core{fill:#fff;stroke:#2875aa;stroke-width:2.5;transition:r .15s,fill .15s}
+.dashboard-chart .market-point:hover .market-point-core,.dashboard-chart .market-point:focus .market-point-core{r:6;fill:#d9f0f6;stroke:#145c91;stroke-width:3}
+.dashboard-chart .market-point.is-selected .market-point-core{fill:#f5c84b;stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 1px 4px #c28c2b88)}
+.dashboard-chart .market-selected-halo{fill:#f3c84a2b;stroke:#e7bb3d65;stroke-width:1}
+.dashboard-chart .chart-selected-value{fill:#174b73;font-size:10px;font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.legend-line{width:16px;height:3px;border-radius:4px;background:linear-gradient(90deg,#54b5cc,#2873ba);box-shadow:0 0 6px #2873ba44}
+@media(max-width:620px){.dashboard-chart .chart-wrap{min-height:320px;padding:10px 12px 14px}.dashboard-chart .market-chart{height:270px}}
+</style>
+<script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261214-menu9"></script><script src="dashboard-certificados-core.js"></script><script src="dashboard-certificados.js?v=20261214-chart2"></script>
 </body></html>
+
+

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -8,7 +8,7 @@
   
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="stylesheet" href="soporte.css">
+  <link rel="stylesheet" href="soporte.css?v=20261214-ticket2">
 <link rel="stylesheet" href="zima-brand.css">
   <link rel="stylesheet" href="zima-seasonal.css">
 <style>
@@ -52,7 +52,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-logo-pair{display:flex!important;
 body:not(:has(.login-wrapper)) .sidebar .brand-symbol,body.rio-magdalena-theme .sidebar .brand-symbol{display:grid!important;place-items:center!important;width:52px!important;min-width:52px!important;height:52px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
 body:not(:has(.login-wrapper)) .sidebar .brand-symbol img{display:block!important;width:48px!important;height:48px!important;max-width:none!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)) .sidebar .brand-concession{display:none!important}
-</style>  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu8">
+</style>  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu9">
 </head>
 <body class="cert-menu-pending">
   <div class="app-shell">
@@ -61,7 +61,6 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
         
         <div class="brand-copy"><div class="brand-name"><strong>CERTISOFZIMA</strong></div><div class="brand-caption">Gesti&oacute;n empresarial</div></div>
       </div>
-      <div class="branch-card"><div class="branch-label">OFICINA</div><div class="branch-name" id="supportOffice">Peaje no asignado</div><div class="branch-status"><span></span> Operaci&oacute;n normal</div></div>
       <nav class="main-nav" aria-label="Navegaci&oacute;n principal">
         <div class="nav-title">MEN&Uacute; PRINCIPAL</div>
         <a class="nav-item" href="dashboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span><span>Dashboard</span></a>
@@ -88,6 +87,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
           <label for="email">Correo de contacto</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="tu@correo.com">
           <label for="description">Descripción del caso</label><textarea id="description" required minlength="15" maxlength="6000" rows="6" placeholder="Incluye el número de certificado, el mensaje de error y los pasos para reproducirlo. No compartas contraseñas."></textarea>
           <p class="helper"><i class="bi bi-shield-check" aria-hidden="true"></i> Tu usuario y peaje se incluyen automáticamente. Nunca compartas tu contraseña.</p>
+          <div class="support-expectation"><i class="bi bi-chat-square-text" aria-hidden="true"></i><span><strong>Después de enviarlo</strong><br>Recibirás un código de seguimiento. Las respuestas de soporte aparecerán en la conversación de este ticket.</span></div>
           <div class="form-actions"><button class="secondary clear-ticket" type="reset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpiar</button><button class="primary" id="submitTicket" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Enviar solicitud</button></div>
         </form>
       </section>
@@ -99,6 +99,8 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
   </div>
 <dialog id="ticketDialog" class="ticket-dialog" aria-labelledby="conversationTitle">
     <div class="conversation-head"><div><span class="eyebrow" id="conversationId"></span><h2 id="conversationTitle">Conversación</h2></div><button id="closeConversation" type="button" class="secondary" aria-label="Cerrar conversación">Cerrar</button></div>
+    <div id="conversationMeta" class="conversation-meta" aria-label="Datos del ticket"></div>
+    <div class="conversation-label"><i class="bi bi-chat-left-text" aria-hidden="true"></i><span>Actividad del caso</span></div>
     <div id="conversationNotice" role="status" aria-live="polite"></div>
     <div id="conversationMessages" class="conversation-messages"></div>
     <form id="replyForm">
@@ -107,7 +109,15 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
       <p id="replyHint" class="helper"></p><button id="sendReply" type="submit" class="primary">Enviar respuesta</button>
     </form>
   </dialog>
-  <script src="zima-ui.js"></script><script src="certificados-accesos.js?v=20261214-menu8"></script><script src="soporte.js"></script><script>
+  <dialog id="ticketSuccessDialog" class="ticket-success-dialog" aria-labelledby="ticketSuccessTitle">
+    <div class="success-mark"><i class="bi bi-check2" aria-hidden="true"></i></div>
+    <span class="eyebrow">SOLICITUD REGISTRADA</span>
+    <h2 id="ticketSuccessTitle">Tu caso ya está en soporte</h2>
+    <p id="ticketSuccessMessage">Guarda este código para consultar las respuestas y el avance.</p>
+    <div class="success-ticket-code"><span>CÓDIGO DE SEGUIMIENTO</span><strong id="ticketSuccessCode"></strong></div>
+    <div class="success-dialog-actions"><button id="closeTicketSuccess" class="secondary" type="button">Cerrar</button><button id="viewNewTicket" class="primary" type="button"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Ver seguimiento</button></div>
+  </dialog>
+  <script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261214-menu9"></script><script src="soporte.js?v=20261214-ticket3"></script><script>
 (function(){
   const ui=window.ZimaUI;
   const sesion=ui&&typeof ui.getSupportSession==='function'?ui.getSupportSession():{};
@@ -115,8 +125,6 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
   document.body.classList.add('jefe-menu-limpio');
   const titulo=document.querySelector('.main-nav .nav-title');
   if(titulo)titulo.textContent='CERTIFICADOS';
-  const linkDashboard=document.querySelector('.main-nav a[href="dashboard.html"]');
-  if(linkDashboard){linkDashboard.querySelector('span:last-child').textContent='Dashboard';}
   const permitidos=['dashboard.html','certificacion-recaudo.html','historial-certificados.html','soporte.html'];
   document.querySelectorAll('.main-nav > .nav-item').forEach(function(item){
     const href=String(item.getAttribute('href')||'').replace(/^.*\//,'');
@@ -128,3 +136,5 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
 </script>
 </body>
 </html>
+
+

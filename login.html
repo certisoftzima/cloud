@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -7,7 +7,7 @@
   
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
 
-  <title>CERTISOFZIMA &middot; Iniciar sesi&oacute;n</title>
+  <title>CERTISOF &middot; Iniciar sesi&oacute;n</title>
   <script id="fondo-especial-del-mes">
     (function () {
       const mes = new Intl.DateTimeFormat('en-US', {
@@ -359,15 +359,15 @@
     }
     .login-wrapper .field-icon { color: #8292a5; }
     .login-wrapper .login-button {
-      min-height: 56px;
+      min-height: 50px;
       border: 1px solid rgba(255,255,255,.18) !important;
       border-radius: 14px !important;
       background: linear-gradient(115deg, #082f67 0%, #10559a 58%, #14749a 100%) !important;
       box-shadow: 0 10px 22px rgba(8,47,103,.24), inset 0 1px 0 rgba(255,255,255,.18) !important;
       color: #fff !important;
-      font-size: 13px !important;
+      font-size: 12px !important;
       font-weight: 800 !important;
-      letter-spacing: .09em !important;
+      letter-spacing: .07em !important;
       transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
     }
     .login-wrapper .login-button:hover:not(:disabled) {
@@ -540,6 +540,20 @@
       }
     }
   </style>
+  <style id="certisoft-login-image-background">
+    body:has(.login-wrapper) {
+      min-height: 100vh;
+      background:
+        linear-gradient(115deg, rgba(3, 14, 34, .18), rgba(3, 14, 34, .06) 52%, rgba(2, 10, 25, .2)),
+        url('img/fondo-login-navy-champagne.png') center / cover no-repeat fixed !important;
+    }
+    @media (max-width: 600px) {
+      body:has(.login-wrapper) {
+        background-attachment: scroll !important;
+        background-position: 46% center !important;
+      }
+    }
+  </style>
   <link rel="stylesheet" href="zima-seasonal.css">
 </head>
 
@@ -550,7 +564,7 @@
     <div class="login-card">
 
       <!-- LOGO -->
-      <div class="logo-container"><img src="img/zima-eagle-gradient.png" alt="ZIMA, águila azul" class="logo" width="1536" height="1024"><h1>CERTISOFZIMA</h1>
+      <div class="logo-container"><img src="img/zima-eagle-gradient.png" alt="ZIMA, águila azul" class="logo" width="1536" height="1024"><h1>CERTISOF</h1>
         
         <!-- CAMBIO SANTA ISABEL: este bloque elige el logo antes de mostrar el formulario. -->
         <script>
@@ -638,7 +652,7 @@
           id="loginButton"
         >
           <i class="bi bi-box-arrow-in-right button-icon" aria-hidden="true"></i>
-          <span id="loginButtonText">INGRESAR AL SISTEMA</span>
+          <span id="loginButtonText">INGRESAR</span>
         </button>
 
       </form>
@@ -720,7 +734,7 @@
     </div>
   </div>
 
-<script src="zima-ui.js"></script>
+<script src="zima-ui.js?v=20261214-welcome5"></script>
 <script>
 
 /* ============================================================
@@ -728,7 +742,7 @@
    ============================================================ */
 
 const API_URL =
-  "https://script.google.com/macros/s/AKfycby9Y0LWOemrUPI4DkisFSA0S7CNv0Iwiq01juVyE09RxPuWi-m6l5WhjHIF1PxQR5jQJg/exec";
+  "https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec";
 
 try {
   localStorage.setItem("ZIMA_API_URL", API_URL);
@@ -1436,7 +1450,7 @@ loginForm.addEventListener(
       ) {
 
         loginButtonText.textContent =
-          "INGRESAR AL SISTEMA";
+          "INGRESAR";
       }
 
     }
@@ -1493,6 +1507,8 @@ window.addEventListener(
 
 </body>
 </html>
+
+
 
 
 

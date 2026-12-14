@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   function registerAppServiceWorker() {
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('./service-worker.js').catch(function (error) {
@@ -146,6 +146,32 @@
     el.classList.remove('open');
     el.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+  }
+
+  function installWelcomeModal() {
+    document.addEventListener('zima:ready', function () {
+      var session = getSupportSession();
+      if (!session.token || !session.usuario) return;
+      var key = 'ZIMA_WELCOME_SEEN_' + String(session.usuario).toLowerCase() + '_' + String(session.token).slice(-16);
+      try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+      if (!document.getElementById('zimaWelcomeModal')) {
+        var style = document.createElement('style');
+        style.textContent = '.zima-welcome-backdrop{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:20px;background:#091a2bc2;backdrop-filter:blur(5px)}.zima-welcome-backdrop[aria-hidden=true]{display:none}.zima-welcome-card{width:min(440px,100%);padding:32px 28px 25px;border:1px solid #ffffff80;border-radius:20px;background:linear-gradient(150deg,#fff,#f2f7fc);box-shadow:0 28px 80px #07192c55;text-align:center;animation:zimaWelcomeIn .25s ease-out}.zima-welcome-logo{display:block;width:104px;height:104px;object-fit:contain;margin:0 auto 15px}.zima-welcome-card h2{margin:0;color:#123559;font:800 22px Inter,Arial,sans-serif}.zima-welcome-rule{width:56px;height:4px;margin:16px auto 18px;border-radius:5px;background:linear-gradient(90deg,#f6cf37 0 33%,#165ca1 33% 66%,#16814a 66%)}.zima-welcome-copy{margin:0 auto;color:#52677e;font:13px/1.55 Inter,Arial,sans-serif}.zima-welcome-copy strong{color:#173858}.zima-welcome-office{display:inline-flex;margin:14px auto 0;padding:6px 10px;border:1px solid #dce7f0;border-radius:99px;background:#f7faff;color:#35536f;font:700 10px Inter,Arial,sans-serif}.zima-welcome-office:empty{display:none}.zima-welcome-close{min-height:40px;margin-top:20px;padding:9px 22px;border:0;border-radius:9px;background:#155ca1;color:#fff;font:700 12px Inter,Arial,sans-serif;cursor:pointer}.zima-welcome-close:hover{background:#124f85}@keyframes zimaWelcomeIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.zima-welcome-card{animation:none}}';
+        document.head.appendChild(style);
+        var modal = document.createElement('div');
+        modal.id = 'zimaWelcomeModal'; modal.className = 'zima-welcome-backdrop'; modal.setAttribute('aria-hidden', 'true');
+        modal.innerHTML = '<div class="zima-welcome-card" role="dialog" aria-modal="true" aria-labelledby="zimaWelcomeTitle"><img class="zima-welcome-logo" src="img/logo-zima-menu.png" alt="Logo de CERTISOFZIMA"><h2 id="zimaWelcomeTitle">Bienvenido a CERTISOFZIMA</h2><div class="zima-welcome-rule" aria-hidden="true"></div><p class="zima-welcome-copy">Hola, <strong data-welcome-name></strong>. Ya est\u00e1s en la plataforma. Desde aqu\u00ed puedes acceder a las funciones habilitadas para tu cuenta.</p><span class="zima-welcome-office"></span><button type="button" class="zima-welcome-close">Continuar</button></div>';
+        document.body.appendChild(modal);
+        modal.querySelector('[data-welcome-name]').textContent = session.nombre || session.usuario;
+        modal.querySelector('.zima-welcome-office').textContent = '';
+        var finish = function () { closeModal(modal); try { sessionStorage.setItem(key, '1'); } catch (e) {} };
+        modal.querySelector('.zima-welcome-close').addEventListener('click', finish);
+        modal.addEventListener('click', function (event) { if (event.target === modal) finish(); });
+        document.addEventListener('keydown', function (event) { if (modal.getAttribute('aria-hidden') === 'false' && event.key === 'Escape') finish(); });
+      }
+      openModal('zimaWelcomeModal');
+      document.querySelector('#zimaWelcomeModal .zima-welcome-close').focus();
+    });
   }
 
   function ensureConfirmStyles() {
@@ -654,7 +680,7 @@
   function installAdminTicketNotifications(launcher, openSupport) {
     const session = getSupportSession();
     if (!session.token || !/^(ADMIN|ADMINISTRADOR|SOPORTE)$/.test(String(session.rol).trim().toUpperCase()) || /\/login(?:-soporte)?\.html$/i.test(location.pathname)) return;
-    const endpoint = 'https://script.google.com/macros/s/AKfycby9Y0LWOemrUPI4DkisFSA0S7CNv0Iwiq01juVyE09RxPuWi-m6l5WhjHIF1PxQR5jQJg/exec';
+    const endpoint = 'https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec';
     const key = 'ZIMA_ADMIN_TICKETS_REVIEWED:' + String(session.usuario).trim().toLowerCase();
     let seen = new Set();
     try {
@@ -863,7 +889,7 @@
   }
 
   window.ZimaUI = {
-    apiUrl: 'https://script.google.com/macros/s/AKfycby9Y0LWOemrUPI4DkisFSA0S7CNv0Iwiq01juVyE09RxPuWi-m6l5WhjHIF1PxQR5jQJg/exec',
+    apiUrl: 'https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec',
     busy: busy,
     clearSession: clearSession,
     closeModal: closeModal,
@@ -880,6 +906,8 @@
     sendSupportReport: sendSupportReport,
     getSupportSession: getSupportSession
   };
+
+  installWelcomeModal();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -17,8 +17,8 @@
     body.jefe-certificados .sidebar .jefe-hide{display:none}
     @media print{@page{size:letter landscape;margin:8mm}.sidebar,.topbar,.page{display:none!important}body{background:#fff!important;color:#111}.shell,.main{display:block!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important}.print-document{display:block!important;position:static!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;color:#111;font:10px Arial,sans-serif}.cert-sheet{display:block!important;width:100%;border:2px solid #111;break-inside:avoid;page-break-inside:avoid}.cert-head{display:grid;grid-template-columns:22% 1fr 14%;min-height:82px}.cert-logo,.cert-title,.cert-code{display:grid;place-items:center;text-align:center;border-right:2px solid #111;padding:5px}.cert-logo img{max-width:100%;max-height:72px;object-fit:contain}.cert-title{font-size:16px;line-height:1.2}.cert-code{border-right:0;font-size:9px;line-height:1.5}.cert-info{width:100%;border-collapse:collapse!important;font-size:10px!important}.cert-info td{border:1px solid #111!important;padding:3px 6px!important}.cert-info td:first-child{width:38%}.cert-info td:last-child{text-align:center;background:#ccc}.cert-company{text-align:center;padding:14px 4px 9px;line-height:1.35}.cert-band{padding:4px;text-align:center;background:#ccc;border-top:3px solid #111;border-bottom:2px solid #111;font-weight:bold}.cert-bank{text-align:center;background:#203c68;color:#fff;padding:4px;font-weight:bold;border-bottom:1px solid #111}.print-document table{min-width:0;width:100%;border-collapse:collapse;font-size:8.5px}.print-document th,.print-document td{padding:4px 5px;border:1px solid #111;white-space:normal}.print-document thead th{position:static;background:#102e61;color:#fff;text-align:center}.print-document td.money,.print-document tfoot td{text-align:right}.print-document tfoot td{font-weight:bold}.cert-note{margin:16px 20px 8px;text-align:center;font-style:italic;font-weight:bold;text-decoration:underline}.cert-sign{margin:42px 0 8px 4px;font-weight:bold;font-style:italic;line-height:1.7}.cert-foot{display:none}}
   .hero-actions .field-wrap span{display:block;color:#52657b;font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.hero-actions .field-wrap .field{min-width:155px}.history-row{grid-template-columns:1fr .9fr 1.4fr 1fr 1.4fr .8fr .7fr auto}@media(max-width:700px){.history-row{grid-template-columns:1fr 1fr}}</style>
-  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu8">
-  <link rel="stylesheet" href="certificados.css?v=20261214-ui2">
+  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu9">
+  <link rel="stylesheet" href="certificados.css?v=20261214-ui3">
 <style>.manual-history-row{display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr 1fr auto;gap:15px;align-items:center;padding:16px 0;border-bottom:1px solid #edf0f4;font-size:11px}.manual-history-row small{display:block;color:#718095;font-size:10px;margin:4px 0}.manual-history-row a{display:inline-flex;align-items:center;text-decoration:none}@media(max-width:1100px){.manual-history-row{grid-template-columns:1fr 1fr 1fr}}@media(max-width:600px){.manual-history-row{grid-template-columns:1fr 1fr}}</style></head>
 <body class="cert-menu-pending">
   <div class="shell">
@@ -37,14 +37,14 @@
     </aside>
     <main class="main">
       <header class="topbar"><div class="breadcrumb">Operación / Historial de certificados</div><div class="user-area"><div class="avatar" id="avatar">ZU</div><div class="user-meta"><strong id="userName">Usuario ZIMA</strong><span id="userRole">Jefatura</span></div><button class="logout zima-logout-button" type="button" onclick="cerrarSesion()" aria-label="Cerrar sesión"><i data-lucide="log-out"></i></button></div></header>
-      <div class="page"><section class="hero"><div><div class="kicker">CERTIFICADOS GUARDADOS</div><h1>Historial de certificados</h1><p>Consulta, corrige y descarga los certificados de Fragua y Zaragoza.</p></div><div class="hero-actions"><a class="btn primary" href="certificacion-recaudo.html">Nuevo certificado</a><button class="btn" id="refreshBtn">Actualizar</button></div></section><div class="notice" id="notice" role="status"></div><section class="panel" id="historyPanel"><div class="panel-head"><strong>Certificados emitidos</strong><small>Importes aprobados</small></div><div class="panel-body" id="history">Cargando certificados?</div></section></div></main></div>  <section class="print-document" id="printDocument" aria-hidden="true"></section>
-  <script src="zima-ui.js"></script><script src="certificados-accesos.js?v=20261214-menu8"></script>
+      <div class="page"><section class="hero"><div><div class="kicker">CERTIFICADOS GUARDADOS</div><h1>Historial de certificados</h1><p>Consulta y corrige los certificados emitidos para tus peajes.</p></div><div class="hero-actions"><a class="btn primary" href="certificacion-recaudo.html">Nuevo certificado</a><button class="btn" id="refreshBtn">Actualizar</button></div></section><div class="notice" id="notice" role="status"></div><section class="panel" id="historyPanel"><div class="panel-head"><strong>Certificados emitidos</strong><small>Importes aprobados</small></div><div class="panel-body" id="history"><div class="cert-load-state"><span class="zima-spinner" aria-hidden="true"></span><span>Consultando historial de certificados…</span></div></div></section></div></main></div>  <section class="print-document" id="printDocument" aria-hidden="true"></section>
+  <script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261214-menu9"></script>
   <script src="assets/vendor/exceljs.min.js"></script>
   <script src="assets/vendor/pdf.min.js"></script>
   <script src="certificados-core.js"></script>
-  <script src="certificados-plantilla.js?v=20261214-firma1"></script>
+  <script src="certificados-plantilla.js?v=20261214-peajes5"></script>
   <script>
-    const API_URL='https://script.google.com/macros/s/AKfycby9Y0LWOemrUPI4DkisFSA0S7CNv0Iwiq01juVyE09RxPuWi-m6l5WhjHIF1PxQR5jQJg/exec';
+    const API_URL='https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec';
     try{localStorage.setItem('ZIMA_API_URL',API_URL)}catch(e){}
     const $=id=>document.getElementById(id);
     function leerSesion(){for(const store of [localStorage,sessionStorage])for(const key of ['ZIMA360_SESION','ZIMA_SESION','ZIMA_SESSION','ZIMA_USUARIO','usuarioSesion','usuario','ZIMA_USER'])try{const raw=store.getItem(key);if(raw&&raw.trim().startsWith('{'))return JSON.parse(raw)}catch(e){}return{}}
@@ -74,4 +74,6 @@
     function imprimirActual(){if(!certificadoActual)return;descargarPDF(certificadoActual)}
     function imprimirGuardado(id){const c=certificados.find(x=>String(x.id)===String(id));if(!c)return;descargarPDF({...c,cuentaAhorro:'69000005276',creadoPorNombre:'Jose M. Simancas T.'})}
     function cerrarSesion(){return ZimaUI.confirmLogout({detail:SESSION.name+' · '+SESSION.office})}
-  </script><script src="certificados-historial.js"></script><script src="certificados-exportar.js?v=20261214-firma1"></script></body></html>
+  </script><script src="certificados-historial.js?v=20261214-peajes3"></script><script src="certificados-exportar.js?v=20261214-peajes2"></script></body></html>
+
+

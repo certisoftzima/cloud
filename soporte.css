@@ -204,3 +204,35 @@ body.rio-magdalena-theme .brand-ani img{width:208px;height:68px;max-width:none}
 
 /* Bandeja integrada en el centro de control CERTISOFZIMA. */
 body.control-ticket-inbox{background:#f6f7f9;color:#172235;font-family:"Segoe UI",Arial,sans-serif}.control-ticket-inbox main{max-width:none;padding:0 0 28px}.control-ticket-inbox .hero{background:transparent;color:#172235;border:0;border-radius:0;padding:0 0 16px}.control-ticket-inbox .hero h1{font-size:26px;font-weight:800;letter-spacing:-.4px}.control-ticket-inbox .hero p{color:#64748b;font-size:13px}.control-ticket-inbox .hero .eyebrow{color:#006077}.control-ticket-inbox .card,.control-ticket-inbox .stats>div{border-color:#e4e8ee;border-radius:12px;box-shadow:0 8px 24px #1018270a}.control-ticket-inbox .primary,.control-ticket-inbox .secondary{min-height:40px;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:750;box-shadow:none}.control-ticket-inbox .primary{background:#003747;border:1px solid #003747;color:#fff}.control-ticket-inbox .secondary{background:#fff;border:1px solid #e4e8ee;color:#172235}.control-ticket-inbox .section-head{padding:18px}.control-ticket-inbox h2{font-size:17px;font-weight:750}.control-ticket-inbox form{padding:0 18px 18px}.control-ticket-inbox .layout{gap:16px}.control-ticket-inbox .ticket-dialog{border-radius:12px}.control-ticket-inbox .stat-icon{background:#edf4f3;color:#006077}
+
+/* Seguimiento de tickets: resumen visible, actividad clara y confirmación del código. */
+.conversation-meta{display:flex;flex-wrap:wrap;gap:8px;padding:12px 24px;border-bottom:1px solid #edf1ee;background:#fbfcfd}
+.conversation-meta>span{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #e3eaf0;border-radius:999px;background:#fff;color:#546a7e;font-size:10px;font-weight:700}
+.conversation-meta>span i{color:#71859a}
+.conversation-meta .conversation-status{border-color:#dcefe5;background:#eff8f2;color:#287148}
+.conversation-meta .conversation-status.EN_PROCESO{border-color:#f1e5c5;background:#fff9e9;color:#906711}
+.conversation-meta .conversation-status.RESUELTO{border-color:#dce7f2;background:#f1f6fb;color:#315c82}
+.conversation-label{display:flex;align-items:center;gap:8px;padding:13px 24px 0;color:#314b62;font-size:11px;font-weight:800}
+.conversation-label i{color:#0b6682}
+.conversation-messages{scroll-behavior:smooth}
+.conversation-message.initial-message{border-color:#dce8ef;background:#f7fafc}
+.message-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:9px}
+.message-heading strong{color:#203b54;font-size:11px}
+.message-heading strong span{color:#73869a;font-weight:600}
+.message-heading time{flex:0 0 auto;color:#7d8b99;font-size:9px}
+.support-message .message-heading strong{color:#17624b}
+.support-expectation{display:flex;gap:10px;margin-top:14px;padding:12px;border:1px solid #dce8ef;border-radius:10px;background:#f5f9fc;color:#536a7f;font-size:10px;line-height:1.55}
+.support-expectation>i{flex:0 0 auto;color:#0b6682;font-size:16px}
+.support-expectation strong{color:#24435e;font-size:11px}
+.ticket-success-dialog{width:min(440px,calc(100% - 28px));padding:30px;border:1px solid #dbe5ed;border-radius:18px;color:#1b344d;text-align:center;box-shadow:0 24px 80px #10284440}
+.ticket-success-dialog::backdrop{background:#102c3980;backdrop-filter:blur(3px)}
+.success-mark{display:grid;width:54px;height:54px;place-items:center;margin:0 auto 14px;border-radius:50%;background:#e9f6ef;color:#218054;font-size:26px}
+.ticket-success-dialog>.eyebrow{color:#52816a;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.ticket-success-dialog h2{margin:8px 0;color:#18334f;font-size:21px}
+.ticket-success-dialog>p{margin:0 auto 18px;color:#65788b;font-size:12px;line-height:1.6}
+.success-ticket-code{display:grid;gap:6px;padding:13px;border:1px dashed #cbd9e4;border-radius:11px;background:#f7fafc}
+.success-ticket-code span{color:#74879a;font-size:9px;font-weight:800;letter-spacing:.8px}
+.success-ticket-code strong{color:#164f70;font-size:18px;overflow-wrap:anywhere}
+.success-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.success-dialog-actions button{min-height:40px}
+@media(max-width:520px){.conversation-head{padding:17px}.conversation-meta{padding:10px 17px}.conversation-label{padding:12px 17px 0}.conversation-messages{padding:14px 17px;max-height:38dvh}.ticket-dialog form{padding:0 17px 18px}.message-heading{display:grid;gap:4px}.success-dialog-actions{display:grid;grid-template-columns:1fr 1fr}.ticket-success-dialog{padding:24px 20px}}

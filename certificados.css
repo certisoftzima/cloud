@@ -52,3 +52,22 @@ body .btn:disabled{transform:none;box-shadow:none;opacity:.55;cursor:not-allowed
 .cert-load-state{display:flex;min-height:240px;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;color:#60748a;font-size:12px;font-weight:650;text-align:center}
 .cert-load-state .zima-spinner{width:24px;height:24px;border:3px solid #dce8f4;border-right-color:transparent;color:#1762a4;margin:0;vertical-align:0}
 .cert-load-error{color:#8a3036}
+
+.cert-station-picker{position:relative;z-index:5;min-width:230px}
+.cert-station-trigger{display:flex;width:100%;min-height:42px;align-items:center;justify-content:space-between;gap:14px;padding:9px 13px;border:1px solid #cbd8e5;border-radius:9px;background:#fff;color:#173858;font:700 12px Inter,Arial,sans-serif;text-align:left;cursor:pointer;box-shadow:0 2px 6px #142a4408}
+.cert-station-trigger:hover,.cert-station-trigger[aria-expanded=true]{border-color:#1762a4;box-shadow:0 0 0 3px #1762a414}
+.cert-station-trigger:focus-visible{outline:3px solid #8ebbe2;outline-offset:2px}
+.cert-station-chevron{width:8px;height:8px;flex:0 0 8px;border-right:2px solid #60748a;border-bottom:2px solid #60748a;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.cert-station-trigger[aria-expanded=true] .cert-station-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.cert-station-menu{position:absolute;top:calc(100% + 7px);left:0;width:min(340px,calc(100vw - 32px));padding:10px;border:1px solid #d5e0eb;border-radius:12px;background:#fff;box-shadow:0 16px 38px #122d4a24}
+.cert-station-menu[hidden]{display:none}
+.cert-station-search{display:grid;gap:6px;margin-bottom:8px;color:#6b7d91;font-size:10px;font-weight:800;letter-spacing:.04em}
+.cert-station-search input{height:36px;padding:8px 10px;border:1px solid #d6e0ea;border-radius:7px;font:12px Inter,Arial,sans-serif}
+.cert-station-options{display:grid;max-height:270px;gap:3px;overflow:auto;margin:0;padding:0;border:0;background:#fff}
+.cert-station-option{display:flex;align-items:center;gap:9px;min-height:38px;padding:7px 9px;border-radius:7px;color:#294562;font-size:12px;font-weight:650;cursor:pointer}
+.cert-station-option:hover{background:#f1f6fb}
+.cert-station-option:has(input:checked){background:#eaf3ff;color:#103b70}
+.cert-station-option input{width:16px;height:16px;margin:0;accent-color:#1762a4}
+.cert-station-option[hidden]{display:none}
+.cert-load-compact{min-height:76px;flex-direction:row;gap:10px;padding:12px}
+@media(max-width:700px){.cert-station-picker{width:100%;min-width:0}.cert-station-menu{width:100%}}
