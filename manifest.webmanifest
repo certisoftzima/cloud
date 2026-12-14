@@ -1,0 +1,13 @@
+{
+  "id": "./login.html",
+  "name": "CERTISOFZIMA",
+  "short_name": "CERTISOFZIMA",
+  "description": "Planillas y control de operación de Transportadora ZIMA.",
+  "lang": "es-CO",
+  "start_url": "./login.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#123b78",
+  "icons": []
+}

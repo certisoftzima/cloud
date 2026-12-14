@@ -1,0 +1,54 @@
+@media print {
+  @page { size: A4 portrait; margin: 18mm 16mm; }
+  html body > .shell,
+  html body > :not(.print-document) { display: none !important; }
+  html, html body { background: white !important; min-height: 0 !important; }
+  html body > .print-document { display: block !important; background: white !important; min-height: 0 !important; }
+  html body .cert-template { font: 9pt Arial, sans-serif; color: #000; width: 100%; background: white !important; border: 1pt solid #000; break-inside: avoid; }
+  html body .print-document .cert-template table { table-layout: fixed; min-width: 0; border: 0; background: white !important; }
+  html body .print-document .cert-template td { font: 7.5pt Arial, sans-serif; padding: 2pt; text-align: center; white-space: nowrap; border: .5pt solid #000; height: 15pt; background: white !important; }
+  html body .print-document .template-head { height: 63pt; }
+  html body .print-document .template-head td { white-space: normal; }
+  html body .print-document .template-head td:nth-child(2) { font-size: 9.5pt; }
+  html body .template-head img { max-height: 58pt; max-width: 100%; }
+  html body .print-document .cert-template td.template-gray,
+  html body .print-document .cert-template td.template-summary { background: #bfbfbf !important; }
+  html body .print-document .cert-template td.template-company { height: 81pt; line-height: 1.25; font-size: 9pt; }
+  html body .print-document .cert-template td.template-summary { font-weight: bold; border-top: 1.5pt solid #000; border-bottom: 1.5pt solid #000; }
+  html body .print-document .template-labels td,
+  html body .print-document .template-bank td { background: #002060 !important; color: #fff !important; }
+  html body .print-document .template-labels td { font-size: 7pt; font-weight: bold; }
+  html body .print-document .template-bank td:first-child,
+  html body .print-document .template-bank td:last-child,
+  html body .print-document .template-labels + tr td { background: #bfbfbf !important; }
+  html body .print-document .template-total td { font-weight: bold; border-bottom: 1.5pt solid #000; }
+  html body .print-document .cert-template td.template-note { height: 90pt; font-style: italic; font-weight: bold; text-decoration: underline; border: 0; white-space: normal; }
+  html body .print-document .template-sign { padding: 10pt 2pt 2pt; font: italic 9pt Arial, sans-serif; line-height: 1.7; }
+  html body .cert-template { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+#compararResultado .diff-warn { color: #965b08; }
+#compararResultado details { margin-top: 12px; }
+#compararResultado li { margin: 5px 0; overflow-wrap: anywhere; }
+.hero-actions > label[hidden] { display: none !important; }
+.cert-station-picker { min-width: 230px; }
+.cert-station-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 8px 10px 10px; border: 1px solid #cbd8e6; border-radius: 8px; background: #fff; }
+.cert-station-options legend { padding: 0 4px; color: #294562; font-size: 11px; font-weight: 750; }
+.cert-station-options label { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 12px; border: 1px solid #ccd9e5; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 700; }
+.cert-station-options label:has(input:checked) { background: #eaf3ff; border-color: #1762a4; color: #102d55; }
+.cert-station-options input { width: 18px; height: 18px; margin: 0; accent-color: #1762a4; }
+.cert-station-options label:focus-within { outline: 2px solid #1762a4; outline-offset: 2px; }
+#certPeajesResumen { display: block; margin-top: 6px; color: #294562; font-size: 11px; }
+.cert-planillas-list { white-space: normal; min-width: 220px; }
+.cert-planillas-list div { padding: 4px 0; line-height: 1.5; }
+/* Acciones compartidas y estados de carga para Certificados y Dashboard. */
+body .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:9px 14px;border:1px solid #cbd8e5;border-radius:8px;background:#fff;color:#24415e;font:700 11px Inter,Arial,sans-serif;text-decoration:none;cursor:pointer;transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
+body .btn:hover:not(:disabled){transform:translateY(-1px);border-color:#9db4ca;background:#f7faff;color:#173858;box-shadow:0 4px 12px #18335412}
+body .btn.primary{background:#1762a4;border-color:#1762a4;color:#fff}
+body .btn.primary:hover:not(:disabled){background:#124f85;border-color:#124f85;color:#fff}
+body .btn.success{background:#16814a;border-color:#16814a;color:#fff}
+body .btn.success:hover:not(:disabled){background:#116b3c;border-color:#116b3c;color:#fff}
+body .btn:focus-visible{outline:3px solid #8ebbe2;outline-offset:2px}
+body .btn:disabled{transform:none;box-shadow:none;opacity:.55;cursor:not-allowed}
+.cert-load-state{display:flex;min-height:240px;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;color:#60748a;font-size:12px;font-weight:650;text-align:center}
+.cert-load-state .zima-spinner{width:24px;height:24px;border:3px solid #dce8f4;border-right-color:transparent;color:#1762a4;margin:0;vertical-align:0}
+.cert-load-error{color:#8a3036}

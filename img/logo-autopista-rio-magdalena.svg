@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1191 393" role="img" aria-labelledby="title">
+  <title id="title">Autopista Río Magdalena</title>
+  <defs>
+    <clipPath id="mark"><circle cx="198" cy="179" r="108"/></clipPath>
+  </defs>
+  <g clip-path="url(#mark)">
+    <rect x="80" y="60" width="240" height="240" fill="#76b82a"/>
+    <path d="M85 155c20-70 75-105 135-95 49 8 82 40 99 85 21 55-7 118-60 145-55 28-129 11-164-38-20-28-26-64-10-97z" fill="#00b6df"/>
+    <path d="M95 134c16-27 28-13 28 10 0 25 9 44 25 39 20-6 32-31 46-47 22-25 58-41 83-22 17 13 13 36 1 52-19 26-44 37-65 51-20 14-30 33-16 50 17 21 57 18 81 5 22-12 39-36 54-58 6 54-20 102-70 124-55 24-119 10-154-26-40-42-48-119-13-178z" fill="#ffe000"/>
+    <path d="M214 154c23-28 49-56 78-43 29 13 35 48 30 77-6 38-32 68-62 84-25 13-58 14-75-5-17-19-5-43 13-61 18-18 34-34 16-52z" fill="#f39800"/>
+    <path d="M230 205c20-16 41-34 62-27 20 7 28 27 18 47-12 23-36 41-62 49-19 6-42 2-52-12-13-18 15-42 34-57z" fill="#786f69"/>
+  </g>
+  <g fill="#76b82a" font-family="Arial, Helvetica, sans-serif" font-weight="700">
+    <text x="357" y="218" font-size="116" letter-spacing="-3">Autopista</text>
+    <text x="357" y="342" font-size="116" letter-spacing="-3">Río Magdalena</text>
+  </g>
+</svg>
