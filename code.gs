@@ -1,0 +1,2620 @@
+/* CERTISOFZIMA: certificados manuales, accesos por usuario y soporte. */
+const ZIMA = {
+  "VERSION": "3.1.0-certificados",
+  "SPREADSHEET_PROPERTY": "ZIMA_SPREADSHEET_ID",
+  "SHEET_AUDITORIA": "AUDITORIA",
+  "SHEET_CONFIG": "CONFIG",
+  "SHEET_USUARIOS": "USUARIOS",
+  "SHEET_SOPORTE": "SOPORTE",
+  "SHEET_CERTIFICADOS_RECAUDO": "CERTIFICADOS_RECAUDO",
+  "CUENTA_AHORRO_NORDESTE": "69000005276",
+  "SESSION_PREFIX": "ZIMA_SESSION_",
+  "SESSION_SECONDS": 21600,
+  "USUARIOS_HEADERS": [
+    "ID",
+    "USUARIO",
+    "CONTRASENA",
+    "NOMBRE",
+    "ROL",
+    "PEAJE",
+    "ESTADO",
+    "FECHA_CREACION",
+    "ULTIMO_INGRESO",
+    "EMAIL",
+    "TELEFONO",
+    "CARGO",
+    "FOTO",
+    "FECHA_CAMBIO_CONTRASENA",
+    "HABILITADO_CERTIFICADOS",
+    "PERMISOS_CERTIFICADOS"
+  ],
+  "SOPORTE_HEADERS": [
+    "timestamp",
+    "tipo",
+    "titulo",
+    "mensaje",
+    "pagina",
+    "usuario",
+    "nombre",
+    "rol",
+    "peaje",
+    "navegador",
+    "captura",
+    "estado"
+  ],
+  "CERTIFICADOS_RECAUDO_HEADERS": [
+    "ID",
+    "PERIODO",
+    "PEAJE",
+    "CUENTA_AHORRO",
+    "REFERENCIA_TRANSBANK",
+    "OBSERVACION",
+    "DETALLE_JSON",
+    "TOTAL_PLANILLAS",
+    "TOTAL_RECAUDO_TRANSBANK",
+    "TOTAL_IPREV_TRANSBANK",
+    "VALOR_NETO_TRANSBANK",
+    "ESTADO_IPREV",
+    "ESTADO",
+    "CREADO_POR",
+    "CREADO_POR_NOMBRE",
+    "CREADO_EN",
+    "FECHA_RECAUDO",
+    "FECHA_ABONO",
+    "APROBADO_POR",
+    "APROBADO_POR_NOMBRE",
+    "APROBADO_EN",
+    "FECHA_DESDE",
+    "FECHA_HASTA"
+  ]
+};
+const TICKET_HEADERS = ["id","requestId","fecha","usuario","nombre","peaje","email","categoria","prioridad","titulo","mensaje","estado","respuesta","updatedAt","conversacion"];
+
+// Ejecutar desde el editor de Apps Script, una sola vez.
+// Antes, agregar ZIMA_ADMIN_PASSWORD_INICIAL en Propiedades de la secuencia de comandos.
+// Opcionales: ZIMA_ADMIN_USUARIO_INICIAL (granadmin), ZIMA_ADMIN_NOMBRE_INICIAL.
+function configurarPrimerGranAdmin(){
+ const props=PropertiesService.getScriptProperties();
+ const lock=LockService.getScriptLock();lock.waitLock(20000);
+ try{
+  if(props.getProperty('ZIMA_PRIMER_ADMIN_CONFIGURADO')==='SI')return {ok:true,message:'El primer gran administrador ya fue configurado. Ingrese con su cuenta; no se cambió su contraseña.'};
+  const usuario=String(props.getProperty('ZIMA_ADMIN_USUARIO_INICIAL')||'granadmin').trim();
+  const nombre=String(props.getProperty('ZIMA_ADMIN_NOMBRE_INICIAL')||'Gran Administrador').trim();
+  const password=String(props.getProperty('ZIMA_ADMIN_PASSWORD_INICIAL')||'');
+  if(!/^[a-zA-Z0-9._-]{3,80}$/.test(usuario))throw Error('El usuario debe tener entre 3 y 80 letras, números, puntos, guiones o guiones bajos.');
+  if(password.trim().length<8)throw Error('Agregue la propiedad ZIMA_ADMIN_PASSWORD_INICIAL con su contraseña de al menos 8 caracteres y vuelva a ejecutar configurarPrimerGranAdmin.');
+  let id=String(props.getProperty(ZIMA.SPREADSHEET_PROPERTY)||'').trim();
+  if(!id){
+   const ss=SpreadsheetApp.getActiveSpreadsheet()||SpreadsheetApp.create('CERTISOFZIMA · Certificados');
+   id=ss.getId();props.setProperty(ZIMA.SPREADSHEET_PROPERTY,id);
+  }
+  const configuracion=setupSistema(id);
+  const sh=prepararHojaUsuarios_(getSpreadsheet_());
+  const existentes=obtenerUsuariosDesdeHoja_(sh);
+  if(existentes.some(esGranAdministrador_))throw Error('Ya existe un gran administrador. Ingrese con esa cuenta; no se creó ni modificó otro administrador.');
+  if(existentes.some(function(u){return String(u.USUARIO||'').trim().toLowerCase()===usuario.toLowerCase()}))throw Error('Ese usuario ya existe. Elija otro ZIMA_ADMIN_USUARIO_INICIAL; no se modificó la cuenta existente.');
+  const now=new Date();
+  const item={ID:Utilities.getUuid(),USUARIO:usuario,CONTRASENA:hashContrasena_(password),NOMBRE:nombre,ROL:'GRAN_ADMIN',PEAJE:'TODOS',ESTADO:'ACTIVO',FECHA_CREACION:now,FECHA_CAMBIO_CONTRASENA:now,CARGO:'Gran Administrador',HABILITADO_CERTIFICADOS:'SI',PERMISOS_CERTIFICADOS:JSON.stringify(['panel','certificados','historial','soporte','usuarios'])};
+  const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(function(h){return String(h).trim()});
+  sh.appendRow(headers.map(function(h){const value=item[h]==null?'':item[h];return typeof value==='string'&&/^[=+@-]/.test(value)?"'"+value:value}));
+  SpreadsheetApp.flush();
+  props.setProperty('ZIMA_GRAN_ADMIN_USUARIO',usuario);
+  props.setProperty('ZIMA_PRIMER_ADMIN_CONFIGURADO','SI');
+  props.deleteProperty('ZIMA_ADMIN_PASSWORD_INICIAL');
+  const resultado={ok:true,usuario:usuario,spreadsheetUrl:configuracion.spreadsheetUrl,message:'Gran administrador creado con acceso completo. Ingrese al sistema y abra Usuarios y permisos para habilitar a Recaudo, Beatriz y Soporte.'};
+  console.log(JSON.stringify(resultado));
+  return resultado;
+ }finally{lock.releaseLock()}
+}
+
+function setupSistema(spreadsheetId){
+ const props=PropertiesService.getScriptProperties();
+ const entrada=String(spreadsheetId||props.getProperty(ZIMA.SPREADSHEET_PROPERTY)||'').trim();
+ const enlace=entrada.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+ const id=enlace?enlace[1]:entrada;
+ let ss=null;
+ if(id){
+  try{ss=SpreadsheetApp.openById(id)}catch(error){throw Error('No se pudo abrir la base configurada. Revise ZIMA_SPREADSHEET_ID y los permisos sobre esa hoja. No se cambió la base.')}
+ }else{
+  ss=SpreadsheetApp.getActiveSpreadsheet();
+  if(!ss)throw Error('Falta vincular la base existente. En Configuración del proyecto > Propiedades de la secuencia de comandos, agregue ZIMA_SPREADSHEET_ID con el ID de su hoja de cálculo y vuelva a ejecutar setupSistema. También puede ejecutar esta función desde un proyecto vinculado a esa hoja.');
+ }
+ props.setProperty(ZIMA.SPREADSHEET_PROPERTY,ss.getId());
+ prepararHojaUsuarios_(ss);prepararHojaCertificadosRecaudo_(ss);prepararHojaAuditoria_(ss);prepararHojaSoporte_(ss);hojaTickets_();
+ return {ok:true,version:ZIMA.VERSION,spreadsheetId:ss.getId(),spreadsheetUrl:ss.getUrl(),message:'Certificados configurados. Los usuarios existentes se conservan; el gran administrador habilita sus accesos.'};
+}
+
+function prepararHojaAuditoria_(ss) {
+
+  let sh =
+    ss.getSheetByName(
+      ZIMA.SHEET_AUDITORIA
+    );
+
+  if (!sh) {
+    sh = ss.insertSheet(
+      ZIMA.SHEET_AUDITORIA
+    );
+  }
+
+  if (sh.getLastRow() === 0) {
+
+    sh
+      .getRange(
+        1,
+        1,
+        1,
+        7
+      )
+      .setValues([[
+        'timestamp',
+        'accion',
+        'id',
+        'codigo',
+        'usuario',
+        'detalle',
+        'email'
+      ]]);
+
+    sh.setFrozenRows(1);
+
+    sh
+      .getRange(
+        1,
+        1,
+        1,
+        7
+      )
+      .setFontWeight('bold');
+  }
+
+  return sh;
+}
+
+function prepararHojaUsuarios_(ss) {
+
+  let sh =
+    ss.getSheetByName(
+      ZIMA.SHEET_USUARIOS
+    );
+
+  if (!sh) {
+    sh = ss.insertSheet(
+      ZIMA.SHEET_USUARIOS
+    );
+  }
+
+  if (sh.getLastRow() === 0) {
+
+    sh
+      .getRange(
+        1,
+        1,
+        1,
+        ZIMA.USUARIOS_HEADERS.length
+      )
+      .setValues([
+        ZIMA.USUARIOS_HEADERS
+      ]);
+
+    sh
+      .getRange(
+        1,
+        1,
+        1,
+        ZIMA.USUARIOS_HEADERS.length
+      )
+      .setFontWeight('bold');
+
+    sh.setFrozenRows(1);
+  }
+
+  const currentHeaders =
+    sh
+      .getRange(
+        1,
+        1,
+        1,
+        Math.max(
+          sh.getLastColumn(),
+          1
+        )
+      )
+      .getValues()[0]
+      .map(function(header) {
+        return String(header || '').trim();
+      });
+
+  ZIMA.USUARIOS_HEADERS.forEach(function(header) {
+    if (currentHeaders.indexOf(header) === -1) {
+      sh
+        .getRange(
+          1,
+          sh.getLastColumn() + 1
+        )
+        .setValue(header)
+        .setFontWeight('bold');
+      currentHeaders.push(header);
+    }
+  });
+
+  return sh;
+}
+
+function prepararHojaSoporte_(ss) {
+
+  let sh =
+    ss.getSheetByName(
+      ZIMA.SHEET_SOPORTE
+    );
+
+  if (!sh) {
+    sh = ss.insertSheet(
+      ZIMA.SHEET_SOPORTE
+    );
+  }
+
+  if (sh.getLastRow() === 0) {
+    sh
+      .getRange(
+        1,
+        1,
+        1,
+        ZIMA.SOPORTE_HEADERS.length
+      )
+      .setValues([
+        ZIMA.SOPORTE_HEADERS
+      ]);
+
+    sh.setFrozenRows(1);
+
+    sh
+      .getRange(
+        1,
+        1,
+        1,
+        ZIMA.SOPORTE_HEADERS.length
+      )
+      .setFontWeight('bold');
+  }
+
+  return sh;
+}
+
+function prepararHojaCertificadosRecaudo_(ss) {
+  let sh = ss.getSheetByName(ZIMA.SHEET_CERTIFICADOS_RECAUDO);
+  if (!sh) sh = ss.insertSheet(ZIMA.SHEET_CERTIFICADOS_RECAUDO);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, ZIMA.CERTIFICADOS_RECAUDO_HEADERS.length)
+      .setValues([ZIMA.CERTIFICADOS_RECAUDO_HEADERS]);
+  } else {
+    const headers = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].map(function(value) { return String(value || '').trim(); });
+    ZIMA.CERTIFICADOS_RECAUDO_HEADERS.forEach(function(header) {
+      if (headers.indexOf(header) === -1) {
+        sh.getRange(1, sh.getLastColumn() + 1).setValue(header).setFontWeight('bold');
+        headers.push(header);
+      }
+    });
+  }
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, ZIMA.CERTIFICADOS_RECAUDO_HEADERS.length).setFontWeight('bold');
+  return sh;
+}
+
+function leerConfigMap_(
+  sh
+) {
+
+  const map = {};
+
+  if (
+    !sh ||
+    sh.getLastRow() < 2
+  ) {
+    return map;
+  }
+
+  const values =
+    sh
+      .getRange(
+        1,
+        1,
+        sh.getLastRow(),
+        Math.max(
+          sh.getLastColumn(),
+          2
+        )
+      )
+      .getValues();
+
+  values.slice(1).forEach(
+    function(row) {
+
+      const key =
+        String(
+          row[0] ||
+          ''
+        )
+          .trim()
+          .toUpperCase();
+
+      if (key) {
+        map[key] =
+          row[1];
+      }
+    }
+  );
+
+  return map;
+}
+
+function obtenerValorConfig_(
+  parametro
+) {
+
+  try {
+
+    const ss =
+      getSpreadsheet_();
+
+    const sh =
+      ss.getSheetByName(
+        ZIMA.SHEET_CONFIG
+      );
+
+    const config =
+      leerConfigMap_(
+        sh
+      );
+
+    return String(
+      config[
+        String(
+          parametro ||
+          ''
+        )
+          .trim()
+          .toUpperCase()
+      ] ||
+      ''
+    ).trim();
+
+  } catch (e) {
+
+    return '';
+  }
+}
+
+function crearUsuariosIniciales_(){/* Se conservan las cuentas existentes; no se crean cuentas ni contraseñas predeterminadas. */}
+
+function obtenerUsuariosDesdeHoja_(sh) {
+
+  if (
+    !sh ||
+    sh.getLastRow() < 2
+  ) {
+    return [];
+  }
+
+  const cantidadColumnas =
+    Math.max(sh.getLastColumn(), ZIMA.USUARIOS_HEADERS.length);
+
+  const datos =
+    sh
+      .getRange(
+        1,
+        1,
+        sh.getLastRow(),
+        cantidadColumnas
+      )
+      .getValues();
+
+  const encabezados =
+    datos.shift();
+
+  return datos
+    .filter(function(fila) {
+
+      return String(
+        fila[1] || ''
+      ).trim() !== '';
+
+    })
+    .map(function(fila) {
+
+      const obj = {};
+
+      encabezados.forEach(
+        function(campo, indice) {
+
+          obj[campo] =
+            fila[indice];
+
+        }
+      );
+
+      return obj;
+    });
+}
+
+function autenticarUsuario(usuario,password,portal){
+ const u=buscarUsuario_(usuario);
+ if(!u||!verificarContrasena_(password,u.CONTRASENA))return {ok:false,mensaje:'Usuario o contraseña incorrectos.'};
+ if(!cuentaHabilitada_(u))return {ok:false,mensaje:'Tu cuenta no está habilitada en Certificados. Solicita acceso al gran administrador.'};
+ const r=autenticarUsuarioBase_(usuario,password,portal);
+ if(r.ok){r.permisos=permisosCertificados_(u);r.granAdmin=esGranAdministrador_(u);r.usuarioData.permisos=r.permisos;r.usuarioData.granAdmin=r.granAdmin;}
+ return r;
+}
+
+function crearSesion_(usuarioSesion) {
+
+  const token =
+    Utilities.getUuid() +
+    '-' +
+    Utilities.getUuid();
+
+  const cache =
+    CacheService.getScriptCache();
+
+  cache.put(
+    ZIMA.SESSION_PREFIX + token,
+    JSON.stringify(
+      usuarioSesion
+    ),
+    ZIMA.SESSION_SECONDS
+  );
+
+  return token;
+}
+
+function obtenerSesion_(token) {
+
+  token =
+    String(
+      token || ''
+    ).trim();
+
+  if (!token) {
+    return null;
+  }
+
+  const cache =
+    CacheService.getScriptCache();
+
+  const raw =
+    cache.get(
+      ZIMA.SESSION_PREFIX + token
+    );
+
+  if (!raw) {
+    return null;
+  }
+
+  try {
+
+    return JSON.parse(raw);
+
+  } catch (e) {
+
+    return null;
+  }
+}
+
+function cerrarSesion_(token) {
+
+  token =
+    String(
+      token || ''
+    ).trim();
+
+  if (!token) {
+    return {
+      ok: true
+    };
+  }
+
+  CacheService
+    .getScriptCache()
+    .remove(
+      ZIMA.SESSION_PREFIX + token
+    );
+
+  return {
+    ok: true,
+    mensaje:
+      'Sesión cerrada correctamente.'
+  };
+}
+
+function obtenerContextoUsuario_(data){
+ data=data||{};const token=String(data.token||data.sessionToken||data.sesion||'').trim();
+ const s=obtenerSesion_(token);if(!s)return {ok:false,error:'La sesión ha expirado. Inicie sesión nuevamente.'};
+ const u=buscarUsuario_(s.usuario);
+ if(!u||String(u.ESTADO).toUpperCase()!=='ACTIVO'||!cuentaHabilitada_(u))return {ok:false,error:'Cuenta inactiva o sin acceso a Certificados.'};
+ const cambio=new Date(u.FECHA_CAMBIO_CONTRASENA).getTime();if(cambio&&(!s.loginAt||new Date(s.loginAt).getTime()<cambio))return {ok:false,error:'La contraseña cambió. Inicie sesión nuevamente.'};
+ return {ok:true,sesion:Object.assign({},s,{rol:u.ROL,peaje:u.PEAJE,nombre:u.NOMBRE,permisos:permisosCertificados_(u),granAdmin:esGranAdministrador_(u)})};
+}
+
+function buscarUsuario_(usuario) {
+
+  const ss =
+    getSpreadsheet_();
+
+  const sh =
+    prepararHojaUsuarios_(ss);
+
+  const usuarios =
+    obtenerUsuariosDesdeHoja_(sh);
+
+  usuario =
+    String(
+      usuario || ''
+    )
+      .trim()
+      .toLowerCase();
+
+  for (
+    let i = 0;
+    i < usuarios.length;
+    i++
+  ) {
+
+    const u =
+      usuarios[i];
+
+    if (
+      String(
+        u.USUARIO || ''
+      )
+        .trim()
+        .toLowerCase() ===
+      usuario
+    ) {
+
+      return u;
+    }
+  }
+
+  return null;
+}
+
+function actualizarPerfilPropio_(datos) {
+
+  datos =
+    datos || {};
+
+  const contexto =
+    obtenerContextoUsuario_(
+      datos
+    );
+
+  if (!contexto.ok) {
+    return contexto;
+  }
+
+  const sesion =
+    contexto.sesion;
+
+  const ss =
+    getSpreadsheet_();
+
+  const sh =
+    prepararHojaUsuarios_(ss);
+
+  const headers =
+    sh
+      .getRange(
+        1,
+        1,
+        1,
+        sh.getLastColumn()
+      )
+      .getValues()[0]
+      .map(function(header) {
+        return String(header || '').trim();
+      });
+
+  const col = function(name) {
+    const index =
+      headers.indexOf(name);
+
+    if (index === -1) {
+      throw new Error(
+        'Columna de usuario no configurada: ' +
+        name
+      );
+    }
+
+    return index + 1;
+  };
+
+  const datosHoja =
+    sh.getDataRange()
+      .getValues();
+
+  const usuarioSesion =
+    String(
+      sesion.usuario ||
+      ''
+    )
+      .trim()
+      .toLowerCase();
+
+  for (let i = 1; i < datosHoja.length; i++) {
+
+    if (
+      String(
+        datosHoja[i][col('USUARIO') - 1] ||
+        ''
+      )
+        .trim()
+        .toLowerCase() !==
+      usuarioSesion
+    ) {
+      continue;
+    }
+
+    const row =
+      i + 1;
+
+    const nombre =
+      String(
+        datos.nombre ||
+        datosHoja[i][col('NOMBRE') - 1] ||
+        sesion.nombre ||
+        sesion.usuario ||
+        ''
+      ).trim();
+
+    if (!nombre) {
+      throw new Error(
+        'El nombre es obligatorio.'
+      );
+    }
+
+    const email =
+      String(
+        datos.email ||
+        ''
+      ).trim();
+
+    const telefono =
+      String(
+        datos.telefono ||
+        ''
+      ).trim();
+
+    const cargo =
+      String(
+        datos.cargo ||
+        ''
+      ).trim();
+
+    const fotoUsuario =
+      String(
+        datos.foto ||
+        ''
+      ).trim();
+
+    sh.getRange(row, col('NOMBRE')).setValue(nombre);
+    sh.getRange(row, col('EMAIL')).setValue(email);
+    sh.getRange(row, col('TELEFONO')).setValue(telefono);
+    sh.getRange(row, col('CARGO')).setValue(cargo);
+    sh.getRange(row, col('FOTO')).setValue(fotoUsuario);
+
+    guardarFotoUsuarioPersistente_(
+      sesion.usuario,
+      fotoUsuario
+    );
+
+    const perfilActualizado = {
+      ok: true,
+      mensaje:
+        'Datos guardados correctamente.',
+      usuario:
+        sesion.usuario,
+      nombre:
+        nombre,
+      rol:
+        datosHoja[i][col('ROL') - 1] ||
+        sesion.rol ||
+        '',
+      peaje:
+        datosHoja[i][col('PEAJE') - 1] ||
+        sesion.peaje ||
+        '',
+      estado:
+        datosHoja[i][col('ESTADO') - 1] ||
+        sesion.estado ||
+        '',
+      email:
+        email,
+      telefono:
+        telefono,
+      cargo:
+        cargo,
+      foto:
+        fotoUsuario
+    };
+
+    actualizarSesionCacheSiCorresponde_(
+      datos,
+      perfilActualizado
+    );
+
+    return perfilActualizado;
+  }
+
+  throw new Error(
+    'Usuario no encontrado.'
+  );
+}
+
+function fotoKeyUsuario_(
+  usuario
+) {
+
+  return 'ZIMA_FOTO_' +
+    String(usuario || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_.-]/g, '_');
+}
+
+function guardarFotoUsuarioPersistente_(
+  usuario,
+  foto
+) {
+
+  const key =
+    fotoKeyUsuario_(
+      usuario
+    );
+
+  foto =
+    String(
+      foto || ''
+    ).trim();
+
+  try {
+
+    const props =
+      PropertiesService
+        .getScriptProperties();
+
+    if (foto) {
+      props.setProperty(
+        key,
+        foto
+      );
+    } else {
+      props.deleteProperty(
+        key
+      );
+    }
+
+  } catch (e) {}
+}
+
+function obtenerFotoUsuarioPersistente_(
+  usuario,
+  fotoHoja
+) {
+
+  fotoHoja =
+    String(
+      fotoHoja || ''
+    ).trim();
+
+  if (fotoHoja) {
+    return fotoHoja;
+  }
+
+  try {
+
+    return String(
+      PropertiesService
+        .getScriptProperties()
+        .getProperty(
+          fotoKeyUsuario_(
+            usuario
+          )
+        ) ||
+        ''
+    ).trim();
+
+  } catch (e) {
+
+    return '';
+  }
+}
+
+function actualizarSesionCacheSiCorresponde_(
+  datos,
+  perfil
+) {
+
+  const token =
+    String(
+      datos.token ||
+      datos.sessionToken ||
+      datos.sesion ||
+      ''
+    ).trim();
+
+  if (!token) {
+    return;
+  }
+
+  const sesionActual =
+    obtenerSesion_(
+      token
+    );
+
+  if (
+    !sesionActual ||
+    String(sesionActual.usuario || '').trim().toLowerCase() !==
+      String(perfil.usuario || '').trim().toLowerCase()
+  ) {
+    return;
+  }
+
+  const sesionNueva =
+    Object.assign(
+      {},
+      sesionActual,
+      {
+        usuario:
+          perfil.usuario,
+        nombre:
+          perfil.nombre,
+        rol:
+          perfil.rol,
+        peaje:
+          perfil.peaje,
+        estado:
+          perfil.estado,
+        email:
+          perfil.email || '',
+        telefono:
+          perfil.telefono || '',
+        cargo:
+          perfil.cargo || '',
+        foto:
+          perfil.foto || ''
+      }
+    );
+
+  CacheService
+    .getScriptCache()
+    .put(
+      ZIMA.SESSION_PREFIX + token,
+      JSON.stringify(sesionNueva),
+      ZIMA.SESSION_SECONDS
+    );
+}
+
+function obtenerPerfilUsuario_(params) {
+
+  const contexto =
+    obtenerContextoUsuario_(
+      params
+    );
+
+  if (!contexto.ok) {
+    return contexto;
+  }
+
+  const sesion =
+    contexto.sesion;
+
+  const usuarioHoja =
+    buscarUsuario_(
+      sesion.usuario
+    );
+
+  if (!usuarioHoja) {
+    return {
+      ok: false,
+      error:
+        'Usuario no encontrado.'
+    };
+  }
+
+  return {
+    ok: true,
+    usuario:
+      usuarioHoja.USUARIO ||
+      sesion.usuario,
+    nombre:
+      usuarioHoja.NOMBRE ||
+      sesion.nombre ||
+      usuarioHoja.USUARIO ||
+      '',
+    rol:
+      usuarioHoja.ROL ||
+      sesion.rol ||
+      '',
+    peaje:
+      usuarioHoja.PEAJE ||
+      sesion.peaje ||
+      '',
+    estado:
+      usuarioHoja.ESTADO ||
+      sesion.estado ||
+      '',
+    email:
+      usuarioHoja.EMAIL ||
+      '',
+    telefono:
+      usuarioHoja.TELEFONO ||
+      '',
+    cargo:
+      usuarioHoja.CARGO ||
+      '',
+    foto:
+      obtenerFotoUsuarioPersistente_(
+        usuarioHoja.USUARIO ||
+        sesion.usuario,
+        usuarioHoja.FOTO ||
+        ''
+      )
+  };
+}
+
+function obtenerColumnaCambioContrasena_(sh) {
+  const encabezados = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const indice = encabezados.map(function(valor) {
+    return String(valor || '').trim();
+  }).indexOf('FECHA_CAMBIO_CONTRASENA');
+  if (indice < 0) throw new Error('No se encontró la fecha de cambio de contraseña.');
+  return indice + 1;
+}
+
+function renovarContrasena_(datos) {
+  const usuario = String(datos.usuario || '').trim().toLowerCase();
+  const actual = String(datos.passwordActual || '');
+  const nueva = String(datos.nuevaContrasena || '');
+  if (!usuario || !actual) throw new Error('Ingrese usuario y contraseña actual.');
+  if (nueva.trim().length < 6) throw new Error('La nueva contraseña debe tener al menos 6 caracteres.');
+  if (nueva !== String(datos.confirmarContrasena || '')) throw new Error('Las contraseñas no coinciden.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = prepararHojaUsuarios_(getSpreadsheet_());
+    const filas = sh.getDataRange().getValues();
+    const columna = obtenerColumnaCambioContrasena_(sh);
+    for (let i = 1; i < filas.length; i++) {
+      if (String(filas[i][1] || '').trim().toLowerCase() !== usuario) continue;
+      if (String(filas[i][6]).trim().toUpperCase() !== 'ACTIVO' || !verificarContrasena_(actual, String(filas[i][2] || ''))) {
+        throw new Error('Usuario o contraseña actual incorrectos.');
+      }
+      if (verificarContrasena_(nueva, String(filas[i][2] || ''))) {
+        throw new Error('La nueva contraseña debe ser diferente de la actual.');
+      }
+      sh.getRange(i + 1, 3).setValue(hashContrasena_(nueva));
+      sh.getRange(i + 1, columna).setValue(new Date());
+      SpreadsheetApp.flush();
+      return { ok: true, mensaje: 'Contraseña guardada correctamente. Inicie sesión con la nueva contraseña.' };
+    }
+    throw new Error('Usuario o contraseña actual incorrectos.');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function listarUsuariosInterno_() {
+
+  const ss =
+    getSpreadsheet_();
+
+  const sh =
+    prepararHojaUsuarios_(ss);
+
+  crearUsuariosIniciales_(ss);
+
+  return obtenerUsuariosDesdeHoja_(sh)
+    .map(function(u) {
+      const copia = Object.assign({}, u);
+      delete copia.CONTRASENA;
+      return copia;
+    });
+}
+
+function doGet(e){const p=e&&e.parameter||{};try{const writes=['login','logout','crearusuario','actualizarusuario','guardarcertificadorecaudo','crearticket','actualizarticket','responderticket','actualizarperfil','soporte','reportarsoporte'];return jsonOutput_(writes.indexOf(String(p.action).toLowerCase())!==-1?apiPost(p):apiGet(p),p.callback)}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)},p.callback)}}
+
+function doPost(e){try{return jsonOutput_(apiPost(parsePost_(e)))}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)})}}
+
+function apiGet(data){
+ data=data||{};const a=String(data.action||'sesion').toLowerCase();
+ if(a==='sesion')return obtenerSesionRespuesta_(data);
+ if(a==='usuarios')return listarUsuariosAutorizados_(data);
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ if(a==='certificadosrecaudo')return listarCertificadosRecaudo_(data);
+ if(a==='perfil')return obtenerPerfilUsuario_(data);
+ if(a==='tickets'&&tienePermiso_(c.sesion,'soporte'))return listarTickets_(data);
+ if(a==='auditoria'&&esGranAdministrador_(c.sesion))return listarAuditoria_(data);
+ return {ok:false,error:'Acción no disponible en Certificados.'};
+}
+
+function obtenerSesionRespuesta_(data){const c=obtenerContextoUsuario_(data);return c.ok?Object.assign({ok:true},c.sesion):c}
+
+function apiPost(data){
+ data=data||{};const a=String(data.action||'').toLowerCase();
+ if(a==='login')return autenticarUsuario(data.usuario,data.password,data.portal);
+ if(a==='logout')return cerrarSesion_(data.token||data.sessionToken||data.sesion);
+ if(a==='renovarcontrasena')return renovarContrasena_(data);
+ if(['crearusuario','actualizarusuario'].indexOf(a)!==-1)return gestionarAccesos_(a,data);
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ if(a==='guardarcertificadorecaudo'&&tienePermiso_(c.sesion,'certificados'))return guardarCertificadoRecaudo_(data);
+ if(a==='actualizarperfil')return actualizarPerfilPropio_(data);
+ if(tienePermiso_(c.sesion,'soporte')){
+  if(a==='crearticket')return crearTicket_(data);
+  if(a==='responderticket'||a==='actualizarticket')return actualizarTicket_(data);
+  if(a==='soporte'||a==='reportarsoporte')return registrarSoporte_(data);
+ }
+ return {ok:false,error:'Acción no disponible o sin permiso en Certificados.'};
+}
+
+function puedeCertificarRecaudo_(s){return tienePermiso_(s,'certificados')}
+
+function getCertificadosRecaudoSheet_() {
+  const ss = getSpreadsheet_();
+  return prepararHojaCertificadosRecaudo_(ss);
+}
+
+function leerCertificadosRecaudo_() {
+  const sh = getCertificadosRecaudoSheet_();
+  if (sh.getLastRow() < 2) return [];
+  const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(value) { return String(value || '').trim(); });
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, headers.length).getValues();
+  return rows.map(function(row, index) {
+    const item = {rowNumber:index + 2};
+    headers.forEach(function(header, index) { item[header] = row[index]; });
+    return item;
+  }).filter(function(item) { return String(item.ID || '').trim(); });
+}
+
+function listarCertificadosRecaudo_(params) {
+  const ctx = obtenerContextoUsuario_(params || {});
+  if (!ctx.ok) return ctx;
+  if (!["panel","historial","certificados"].some(function(p){return tienePermiso_(ctx.sesion,p)})) return {ok:false,error:'Este espacio está disponible solo para Jefe de Recaudo, Administración central y Soporte.'};
+  const registrosIpRev = [];
+  const rows = leerCertificadosRecaudo_().map(function(item) {
+    let detalle = [];
+    try { detalle = JSON.parse(String(item.DETALLE_JSON || '[]')); } catch (e) {}
+    const fechaRecaudo = normalizeDateString_(item.FECHA_RECAUDO) || (/^\d{4}-\d{2}-\d{2}$/.test(String(item.PERIODO || '')) ? String(item.PERIODO) : '');
+    const fechaDesde = normalizeDateString_(item.FECHA_DESDE) || fechaRecaudo;
+    const fechaHasta = normalizeDateString_(item.FECHA_HASTA) || fechaRecaudo;
+    const totalIpRevCertificado = item.TOTAL_IPREV_TRANSBANK === '' || item.TOTAL_IPREV_TRANSBANK == null
+      ? detalle.reduce(function(total, row) { return total + number_(row.totalIpRev == null ? row.ipRev : row.totalIpRev); }, 0)
+      : number_(item.TOTAL_IPREV_TRANSBANK);
+    const totalEntregadoCertificado = detalle.length
+      ? detalle.reduce(function(total, row) { return total + number_(row.totalEntregado == null ? row.totalRecaudo : row.totalEntregado); }, 0)
+      : number_(item.TOTAL_RECAUDO_TRANSBANK);
+    const totalRecaudoCertificado = detalle.length
+      ? totalEntregadoCertificado + totalIpRevCertificado
+      : number_(item.TOTAL_RECAUDO_TRANSBANK);
+    const totalCertificado = item.VALOR_NETO_TRANSBANK === '' || item.VALOR_NETO_TRANSBANK == null
+      ? (detalle.length ? totalEntregadoCertificado + totalIpRevCertificado : totalRecaudoCertificado)
+      : number_(item.VALOR_NETO_TRANSBANK);
+    const ipRevPorDia = {};
+    registrosIpRev.forEach(function(registro) {
+      const fecha = normalizeDateString_(registro.FECHA);
+      if (fecha >= fechaDesde && fecha <= fechaHasta && peajesCertificado_(item.PEAJE).indexOf(normalizarPeaje_(registro.PEAJE)) !== -1 && !ipRevPorDia[fecha+'|'+normalizarPeaje_(registro.PEAJE)]) ipRevPorDia[fecha+'|'+normalizarPeaje_(registro.PEAJE)] = registro;
+    });
+    const registrosDelPeaje = Object.keys(ipRevPorDia).map(function(fecha) { return ipRevPorDia[fecha]; });
+    const totalIpRevPeaje = registrosDelPeaje.length
+      ? registrosDelPeaje.reduce(function(total, registro) { return total + number_(registro.TOTAL_IPREV); }, 0)
+      : null;
+    const diferenciaIpRev = totalIpRevPeaje == null ? null : totalIpRevCertificado - totalIpRevPeaje;
+    const aprobado = String(item.ESTADO || '').toUpperCase() === 'APROBADO';
+    const estadoIpRev = totalIpRevPeaje == null ? 'SIN REGISTRO IPREV' : (diferenciaIpRev === 0 ? (aprobado ? 'APROBADO · COINCIDE' : 'COINCIDE') : 'CON DIFERENCIA');
+    return {
+      id:String(item.ID || ''), periodo:String(item.PERIODO || ''), fechaDesde:fechaDesde, fechaHasta:fechaHasta, fechaRecaudo:fechaRecaudo, fechaAbono:normalizeDateString_(item.FECHA_ABONO), peaje:String(item.PEAJE || ''),
+      cuentaAhorro:String(item.CUENTA_AHORRO || ''), referencia:String(item.REFERENCIA_TRANSBANK || ''),
+      observacion:String(item.OBSERVACION || ''), detalle:detalle,
+      totalPlanillas:number_(item.TOTAL_PLANILLAS), estado:String(item.ESTADO || ''),
+      totalEntregadoTransbank:totalEntregadoCertificado,
+      totalRecaudoTransbank:totalRecaudoCertificado,
+      totalIpRevTransbank:totalIpRevCertificado,
+      valorNetoTransbank:totalCertificado,
+      totalIpRevPeaje:totalIpRevPeaje,
+      diasIpRev:registrosDelPeaje.length,
+      diferenciaIpRev:diferenciaIpRev,
+      estadoIpRev:estadoIpRev,
+      creadoPor:String(item.CREADO_POR || ''), creadoPorNombre:String(item.CREADO_POR_NOMBRE || ''),
+      creadoEn:item.CREADO_EN instanceof Date ? item.CREADO_EN.toISOString() : String(item.CREADO_EN || '')
+    };
+  }).sort(function(a, b) { return String(b.creadoEn).localeCompare(String(a.creadoEn)); });
+  return {ok:true,rows:rows,usuario:ctx.sesion.usuario,nombre:ctx.sesion.nombre,rol:ctx.sesion.rol,peaje:ctx.sesion.peaje};
+}
+
+function nombrePeajeCanonico_(value) {
+  const key = normalizarPeaje_(value);
+  return {FRAGUA:'Fragua',ZARAGOZA:'Zaragoza','SANTA ISABEL':'Santa Isabel'}[key] || String(value || '').trim();
+}
+
+function prepararDetalleCertificadoManual_(data) {
+  const peajes = peajesCertificado_(data.peaje);
+  if (!peajes.length || peajes.length > 2 || peajes.some(function(p,i) { return ['FRAGUA','ZARAGOZA'].indexOf(p) === -1 || peajes.indexOf(p) !== i; })) return {ok:false,error:'Solo se permite certificar Fragua, Zaragoza o ambos.'};
+  const dias = (Date.parse(data.fechaHasta+'T00:00:00Z') - Date.parse(data.fechaDesde+'T00:00:00Z')) / 86400000;
+  if (!Number.isInteger(dias) || dias < 0 || dias > 2) return {ok:false,error:'Seleccione un período de hasta tres días.'};
+  let entries = data.detalleCorregido;
+  if (typeof entries === 'string') { try { entries = JSON.parse(entries); } catch(e) { entries = null; } }
+  if (!Array.isArray(entries) || entries.length !== (dias+1)*peajes.length) return {ok:false,error:'Complete una fila por día y peaje seleccionado.'};
+  const keys = {}, detalle = [];
+  for (let i=0;i<entries.length;i++) {
+    const row = entries[i], peaje = normalizarPeaje_(row.peaje), fecha = String(row.fechaRecaudo || ''), abono = String(row.fechaAbono || '');
+    const key = peaje+'|'+fecha;
+    function fechaValida(f) { const d = new Date(f+'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(f) && !isNaN(d.getTime()) && d.toISOString().slice(0,10) === f; }
+    if (peajes.indexOf(peaje) === -1 || keys[key] || !fechaValida(fecha) || fecha < data.fechaDesde || fecha > data.fechaHasta || !fechaValida(abono)) return {ok:false,error:'Revise fechas, peajes y filas duplicadas.'};
+    const valores = [row.totalEntregado,row.totalIpRev];
+    if (valores.some(function(v) { return v === null || v === '' || v === undefined || !['string','number'].includes(typeof v) || String(v).trim() === '' || !Number.isSafeInteger(Number(v)) || Number(v) < 0; })) return {ok:false,error:'Digite entregado y FOSEVI en pesos enteros, iguales o mayores que cero.'};
+    const entregado = Number(row.totalEntregado), fosevi = Number(row.totalIpRev);
+    if (!Number.isSafeInteger(entregado+fosevi)) return {ok:false,error:'El total supera el máximo permitido.'};
+    keys[key] = true;
+    detalle.push({peaje:peaje==='FRAGUA'?'Fragua':'Zaragoza',fechaRecaudo:fecha,fechaAbono:abono,cuentaAhorro:'69000005276',totalEntregado:entregado,totalIpRev:fosevi,totalRecaudo:entregado+fosevi,valorTotal:entregado+fosevi,origen:'MANUAL'});
+  }
+  if (!Number.isSafeInteger(detalle.reduce(function(s,d){return s+d.valorTotal;},0))) return {ok:false,error:'El total supera el máximo permitido.'};
+  return {ok:true,detalle:detalle};
+}
+
+function guardarCertificadoRecaudo_(data) {
+  data = data || {};
+  const ctx = obtenerContextoUsuario_(data);
+  if (!ctx.ok) return ctx;
+  const sesion = ctx.sesion;
+  if (!puedeCertificarRecaudo_(sesion)) return {ok:false,error:'Este espacio está disponible solo para Jefe de Recaudo, Administración central y Soporte.'};
+
+  const fechaDesde = String(data.fechaDesde || '').trim();
+  const fechaHasta = String(data.fechaHasta || '').trim();
+  const peajeSolicitado = String(data.peaje || '').trim();
+  function fechaValida(fecha) { const d = new Date(fecha + 'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(fecha) && !isNaN(d.getTime()) && d.toISOString().slice(0,10) === fecha; }
+  if (!fechaValida(fechaDesde) || !fechaValida(fechaHasta) || fechaDesde > fechaHasta) return {ok:false,error:'Seleccione un intervalo de fechas válido.'};
+  if ((new Date(fechaHasta + 'T00:00:00Z') - new Date(fechaDesde + 'T00:00:00Z')) / 86400000 > 2) return {ok:false,error:'Cada certificación puede cubrir máximo tres días consecutivos. Divida el intervalo.'};
+  if (!peajeSolicitado) return {ok:false,error:'Seleccione un peaje.'};
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = getCertificadosRecaudoSheet_();
+    const manual = prepararDetalleCertificadoManual_(data);
+    if (!manual.ok) return manual;
+    const fila = {detalleDiario:manual.detalle,cantidadPlanillas:0};
+    const certificadoId = String(data.certificadoId || '').trim();
+    const certificadosExistentes = leerCertificadosRecaudo_();
+    const certificadoEditar = certificadoId ? certificadosExistentes.find(function(cert) { return String(cert.ID || '') === certificadoId; }) : null;
+    if (certificadoId && !certificadoEditar) return {ok:false,error:'No se encontró el certificado que desea corregir.'};
+    if (fila.aprobado && (!certificadoEditar || String(certificadoEditar.ESTADO || '').toUpperCase() !== 'APROBADO')) return {ok:false,error:'Este intervalo ya tiene una certificación aprobada. Use Editar desde el historial para corregirla.'};
+    if (certificadoEditar && (normalizeDateString_(certificadoEditar.FECHA_DESDE) !== fechaDesde || normalizeDateString_(certificadoEditar.FECHA_HASTA) !== fechaHasta || normalizarPeaje_(certificadoEditar.PEAJE) !== normalizarPeaje_(peajeSolicitado))) return {ok:false,error:'El certificado seleccionado no corresponde al peaje y las fechas consultadas.'};
+    const cuentaAhorro = '69000005276';
+    const solapado = certificadosExistentes.some(function(cert) {
+      const inicio = normalizeDateString_(cert.FECHA_DESDE), fin = normalizeDateString_(cert.FECHA_HASTA);
+      return String(cert.ID || '') !== certificadoId && String(cert.ESTADO || '').toUpperCase() === 'APROBADO' && peajesCertificado_(cert.PEAJE).some(function(p) {return peajesCertificado_(peajeSolicitado).indexOf(p) !== -1;}) && inicio && fin && fechaDesde <= fin && fechaHasta >= inicio;
+    });
+    if (solapado) return {ok:false,error:'El intervalo se cruza con días de otra certificación ya aprobada para este peaje.'};
+    const detalle = fila.detalleDiario;
+    const totalEntregado = detalle.reduce(function(total, dia) { return total + number_(dia.totalEntregado == null ? dia.totalRecaudo : dia.totalEntregado); }, 0);
+    const totalIpRev = detalle.reduce(function(total, dia) { return total + number_(dia.totalIpRev); }, 0);
+    const totalRecaudo = totalEntregado + totalIpRev;
+    const totalNeto = totalRecaudo;
+    detalle.forEach(function(dia) {
+      dia.totalRecaudo = number_(dia.totalEntregado == null ? dia.totalRecaudo : dia.totalEntregado) + number_(dia.totalIpRev);
+      dia.valorTotal = dia.totalRecaudo;
+      dia.valorRecaudoCertificado = dia.totalRecaudo;
+    });
+    detalle.forEach(function(dia) { dia.cuentaAhorro = cuentaAhorroCertificacion_(dia.peaje,dia.cuentaAhorro || cuentaAhorro); });
+    const fechaAbono = detalle.length ? detalle[0].fechaAbono : '';
+    const id = certificadoEditar ? String(certificadoEditar.ID) : siguienteConsecutivoRecaudo_(certificadosExistentes);
+    const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(value) { return String(value || '').trim(); });
+    const item = {
+      ID:id, PERIODO:fechaDesde + ' / ' + fechaHasta, FECHA_DESDE:fechaDesde, FECHA_HASTA:fechaHasta, FECHA_RECAUDO:'', FECHA_ABONO:fechaAbono, PEAJE:peajeSolicitado.split(' + ').map(nombrePeajeCanonico_).join(' + '), CUENTA_AHORRO:cuentaAhorro,
+      REFERENCIA_TRANSBANK:'', OBSERVACION:'',
+      DETALLE_JSON:JSON.stringify(detalle), TOTAL_PLANILLAS:fila.cantidadPlanillas,
+      TOTAL_RECAUDO_TRANSBANK:totalRecaudo, TOTAL_IPREV_TRANSBANK:totalIpRev,
+      VALOR_NETO_TRANSBANK:totalNeto, ESTADO_IPREV:'APROBADO',
+      ESTADO:'APROBADO', APROBADO_POR:sesion.usuario,
+      APROBADO_POR_NOMBRE:sesion.nombre || sesion.usuario, APROBADO_EN:new Date(),
+      CREADO_POR:certificadoEditar ? certificadoEditar.CREADO_POR : sesion.usuario,
+      CREADO_POR_NOMBRE:certificadoEditar ? certificadoEditar.CREADO_POR_NOMBRE : (sesion.nombre || sesion.usuario),
+      CREADO_EN:certificadoEditar ? certificadoEditar.CREADO_EN : new Date()
+    };
+    const safe = function(value) { const text = String(value == null ? '' : value); return /^[=+@-]/.test(text) ? "'" + text : text; };
+    const numeric = ['TOTAL_PLANILLAS','TOTAL_RECAUDO_TRANSBANK','TOTAL_IPREV_TRANSBANK','VALOR_NETO_TRANSBANK'];
+    const dates = ['CREADO_EN','APROBADO_EN'];
+    const valoresFila = headers.map(function(header) { return numeric.indexOf(header) !== -1 || dates.indexOf(header) !== -1 ? (item[header] == null ? '' : item[header]) : safe(item[header]); });
+    if (certificadoEditar) sh.getRange(certificadoEditar.rowNumber, 1, 1, valoresFila.length).setValues([valoresFila]);
+    else sh.appendRow(valoresFila);
+    registrarAuditoria_(certificadoEditar ? 'CERTIFICADO_RECAUDO_CORREGIDO' : 'CERTIFICADO_RECAUDO', {id:id,peaje:peajeSolicitado,usuario:sesion.usuario}, (certificadoEditar ? 'Certificado corregido' : 'Certificación') + ' del ' + fechaDesde + ' al ' + fechaHasta + ' guardado con importes ingresados manualmente.');
+    return {ok:true,id:id,actualizado:!!certificadoEditar,estado:item.ESTADO,estadoIpRev:'APROBADO',fechaDesde:fechaDesde,fechaHasta:fechaHasta,fechaAbono:fechaAbono,totalPlanillas:fila.cantidadPlanillas,totalEntregado:totalEntregado,totalRecaudo:totalRecaudo,totalIpRev:totalIpRev,totalIpRevPeaje:null,diferenciaIpRev:null,totalNeto:totalNeto,detalle:detalle,aprobadoPorNombre:item.APROBADO_POR_NOMBRE};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function esUsuarioSoporte_(sesion) {
+  return String(sesion && (sesion.rol || sesion.ROL) || '').trim().toUpperCase() === 'SOPORTE';
+}
+
+function puedeGestionarSoporte_(s){return tienePermiso_(s,'soporte')&&(esGranAdministrador_(s)||esUsuarioSoporte_(s))}
+
+function listarUsuariosAutorizados_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el gran administrador puede gestionar usuarios.'};
+ return {ok:true,usuarios:listarUsuariosInterno_().map(function(u){u.permisos=permisosCertificados_(u);u.habilitado=cuentaHabilitada_(u);u.granAdmin=esGranAdministrador_(u);return u})};
+}
+
+function gestionarAccesos_(action,data){
+ data=data||{};const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el gran administrador puede gestionar usuarios y permisos.'};
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  const sh=prepararHojaUsuarios_(getSpreadsheet_()),rows=sh.getDataRange().getValues(),headers=rows[0].map(String);
+  const index=rows.findIndex(function(r,i){return i>0&&String(r[headers.indexOf('USUARIO')]).trim().toLowerCase()===String(data.usuario||'').trim().toLowerCase()});
+  const previous=index<0?null:buscarUsuario_(data.usuario);
+  if(previous&&esGranAdministrador_(previous))return {ok:false,error:'La cuenta del gran administrador mantiene todos sus accesos y no puede deshabilitarse desde esta pantalla.'};
+  if(action!=='crearusuario'&&index<0)return {ok:false,error:'Usuario no encontrado.'};
+  if(action==='crearusuario'&&index>=0)return {ok:false,error:'Ese usuario ya existe.'};
+  const role=String(data.rol||previous&&previous.ROL||'JEFE').toUpperCase();
+  if(['JEFE','SOPORTE'].indexOf(role)<0)return {ok:false,error:'Seleccione Jefatura o Soporte.'};
+  let p=data.permisos;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){return {ok:false,error:'Permisos no válidos.'}}}
+  if(!Array.isArray(p)||p.some(function(k){return ['panel','certificados','historial','soporte'].indexOf(k)<0}))return {ok:false,error:'Seleccione permisos válidos.'};
+  const enabled=data.habilitado===true||data.habilitado==='true';
+  if(enabled&&!p.length)return {ok:false,error:'Seleccione al menos un acceso para habilitar la cuenta.'};
+  const name=String(data.nombre||'').trim(),password=String(data.password||'');
+  if(!name||!String(data.usuario||'').trim())return {ok:false,error:'Complete usuario y nombre.'};
+  if((!previous||password)&&password.length<6)return {ok:false,error:'La contraseña debe tener al menos 6 caracteres.'};
+  const item=Object.assign({},previous||{ID:Utilities.getUuid(),USUARIO:String(data.usuario).trim(),FECHA_CREACION:new Date(),PEAJE:'TODOS',ESTADO:'ACTIVO'},
+   {NOMBRE:name,ROL:role,ESTADO:enabled?'ACTIVO':(previous&&previous.ESTADO||'ACTIVO'),HABILITADO_CERTIFICADOS:enabled?'SI':'NO',PERMISOS_CERTIFICADOS:JSON.stringify(p)});
+  if(password){item.CONTRASENA=hashContrasena_(password);item.FECHA_CAMBIO_CONTRASENA=new Date()}
+  const values=headers.map(function(k){const v=item[k]==null?'':item[k];return typeof v==='string'&&/^[=+@-]/.test(v)?"'"+v:v});
+  if(previous)sh.getRange(index+1,1,1,headers.length).setValues([values]);else sh.appendRow(values);
+  registrarAuditoria_('USER_PERMISSIONS',{usuario:c.sesion.usuario},'Accesos de '+item.USUARIO+': '+p.join(', ')+'; habilitado: '+enabled);
+  return {ok:true,mensaje:'Usuario y permisos guardados.'};
+ }finally{lock.releaseLock()}
+}
+
+function listarAuditoria_(data) {
+  const ctx = obtenerContextoUsuario_(data);
+  if (!ctx.ok) return ctx;
+  if (!puedeGestionarSoporte_(ctx.sesion)) return {ok:false,error:'No tiene permiso para consultar auditoría.'};
+  const sh = getSpreadsheet_().getSheetByName(ZIMA.SHEET_AUDITORIA);
+  if (!sh || sh.getLastRow() < 2) return {ok:true,rows:[]};
+  const inicio = Math.max(2,sh.getLastRow()-199);
+  const rows = sh.getRange(inicio,1,sh.getLastRow()-inicio+1,7).getValues().reverse().map(function(row) {
+    let ingreso = {};
+    if (row[1] === 'PEAJE_LOGIN') {try {const decoded = JSON.parse(row[5]);if (decoded && typeof decoded === 'object') ingreso = decoded;} catch (_) {}}
+    const tecnico = /^USER_/.test(String(row[1])) || row[1] === 'TICKET_UPDATE';
+    const detalle = row[1] === 'PEAJE_LOGIN' ? 'Ingreso al sistema · '+String(ingreso.peaje || '') : esUsuarioSoporte_(ctx.sesion) && !tecnico ? 'Movimiento de planilla (datos financieros reservados).' : row[5];
+    return {fecha:row[0] instanceof Date ? row[0].toISOString() : String(row[0] || ''),accion:row[1],id:row[2],codigo:row[3],usuario:row[4],detalle:detalle,peaje:String(ingreso.peaje || ''),nombre:String(ingreso.nombre || '')};
+  });
+  return {ok:true,rows:rows};
+}
+
+function hashContrasena_(password) {
+
+  password =
+    String(
+      password == null
+        ? ''
+        : password
+    );
+
+  const bytes =
+    Utilities.computeDigest(
+      Utilities.DigestAlgorithm.SHA_256,
+      password,
+      Utilities.Charset.UTF_8
+    );
+
+  return bytes
+    .map(function(byte) {
+      const v =
+        byte < 0
+          ? byte + 256
+          : byte;
+
+      return ('0' + v.toString(16))
+        .slice(-2);
+    })
+    .join('');
+}
+
+function esHashContrasena_(value) {
+
+  return /^[a-f0-9]{64}$/i.test(
+    String(value || '').trim()
+  );
+}
+
+function verificarContrasena_(
+  password,
+  almacenada
+) {
+
+  password =
+    String(
+      password == null
+        ? ''
+        : password
+    );
+
+  almacenada =
+    String(
+      almacenada == null
+        ? ''
+        : almacenada
+    ).trim();
+
+  if (!password || !almacenada) {
+    return false;
+  }
+
+  // Compatibilidad con instalaciones anteriores.
+  if (!esHashContrasena_(almacenada)) {
+    return almacenada === password;
+  }
+
+  return (
+    hashContrasena_(password)
+      .toLowerCase() ===
+    almacenada.toLowerCase()
+  );
+}
+
+function normalizarPeaje_(value) {
+
+  const nombre = String(
+    value ||
+    ''
+  )
+    .trim()
+    .replace(
+      /\s+/g,
+      ' '
+    )
+    .toUpperCase();
+
+  const estacion=nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^PEAJES?\s+(?:DE\s+)?/,'').replace(/^LA FRAGUA$/,'FRAGUA');
+  return ['FRAGUA','ZARAGOZA','SANTA ISABEL'].indexOf(estacion)!==-1?estacion:nombre;
+}
+
+function cuentaAhorroCertificacion_(peaje,actual) {
+  return ['FRAGUA','ZARAGOZA'].indexOf(normalizarPeaje_(peaje))!==-1?ZIMA.CUENTA_AHORRO_NORDESTE:String(actual||'').trim();
+}
+
+function number_(value) {
+
+  if (
+    typeof value ===
+    'number'
+  ) {
+
+    return isFinite(
+      value
+    )
+      ? value
+      : 0;
+  }
+
+  if (
+    value == null ||
+    value === ''
+  ) {
+
+    return 0;
+  }
+
+  let s =
+    String(
+      value
+    ).trim();
+
+  s =
+    s.replace(
+      /[^\d,.-]/g,
+      ''
+    );
+
+  if (
+    s.indexOf('.') !== -1 &&
+    s.indexOf(',') !== -1
+  ) {
+
+    s =
+      s
+        .replace(
+          /\./g,
+          ''
+        )
+        .replace(
+          ',',
+          '.'
+        );
+
+  } else if (
+    s.indexOf('.') !== -1
+  ) {
+
+    /*
+     * Si viene algo como 8.000.000,
+     * se interpreta como 8000000.
+     */
+
+    if (
+      /^\d{1,3}(\.\d{3})+$/.test(
+        s
+      )
+    ) {
+
+      s =
+        s.replace(
+          /\./g,
+          ''
+        );
+
+    } else {
+
+      s =
+        s.replace(
+          ',',
+          '.'
+        );
+    }
+
+  } else {
+
+    s =
+      s.replace(
+        ',',
+        '.'
+      );
+  }
+
+  const n =
+    Number(s);
+
+  return isFinite(n)
+    ? n
+    : 0;
+}
+
+function normalizeDateString_(
+  value
+) {
+
+  if (!value) {
+    return '';
+  }
+
+  if (
+    Object.prototype.toString.call(
+      value
+    ) ===
+      '[object Date]' &&
+    !isNaN(
+      value.getTime()
+    )
+  ) {
+
+    return Utilities.formatDate(
+      value,
+      Session.getScriptTimeZone(),
+      'yyyy-MM-dd'
+    );
+  }
+
+  const s =
+    String(
+      value
+    ).trim();
+
+  if (
+    /^\d{4}-\d{2}-\d{2}$/.test(
+      s
+    )
+  ) {
+
+    return s;
+  }
+
+  const d =
+    new Date(s);
+
+  if (
+    isNaN(
+      d.getTime()
+    )
+  ) {
+
+    return '';
+  }
+
+  return Utilities.formatDate(
+    d,
+    Session.getScriptTimeZone(),
+    'yyyy-MM-dd'
+  );
+}
+
+function registrarAuditoria_(
+  accion,
+  row,
+  detalle
+) {
+
+  const ss =
+    getSpreadsheet_();
+
+  const sh =
+    ss.getSheetByName(
+      ZIMA.SHEET_AUDITORIA
+    );
+
+  if (!sh) {
+    return;
+  }
+
+  const email =
+    obtenerUsuario_();
+
+  sh.appendRow([
+
+    new Date(),
+
+    accion,
+
+    row.id ||
+      '',
+
+    row.codigo ||
+      '',
+
+    row.usuario ||
+      '',
+
+    detalle ||
+      '',
+
+    email
+
+  ]);
+}
+
+function hojaTickets_() {
+  const ss = getSpreadsheet_();
+  let sh = ss.getSheetByName('ZIMATICKETS');
+  if (!sh) sh = ss.insertSheet('ZIMATICKETS');
+  if (!sh.getLastRow()) {
+    sh.appendRow(TICKET_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, TICKET_HEADERS.length).setFontWeight('bold');
+  }
+  sh.getRange(1, 15, 1, 1).setValues([['conversacion']]);
+  return sh;
+}
+
+function leerTickets_(sh) {
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,TICKET_HEADERS.length).getValues().map(function(row) {
+    const item = {};
+    TICKET_HEADERS.forEach(function(key,index) { item[key] = row[index] instanceof Date ? row[index].toISOString() : row[index]; });
+    try { item.conversacion = JSON.parse(item.conversacion || '[]'); } catch (_) { item.conversacion = []; }
+    if (!Array.isArray(item.conversacion)) item.conversacion = [];
+    if (!item.conversacion.length && item.respuesta) {
+      item.conversacion.push({usuario:'Soporte',rol:'ADMIN',mensaje:item.respuesta,fecha:item.updatedAt || item.fecha});
+    }
+    return item;
+  });
+}
+
+function listarTickets_(datos) {
+  const ctx = obtenerContextoUsuario_(datos);
+  if (!ctx.ok) return ctx;
+  const admin = puedeGestionarSoporte_(ctx.sesion);
+  const sh = getSpreadsheet_().getSheetByName('ZIMATICKETS');
+  const rows = (sh ? leerTickets_(sh) : []).filter(function(row) {
+    return admin || String(row.usuario).trim().toLowerCase() === String(ctx.sesion.usuario).trim().toLowerCase();
+  }).reverse().map(function(row) { delete row.requestId; return row; });
+  return {ok:true,rows:rows,admin:admin};
+}
+
+function crearTicket_(datos) {
+  const ctx = obtenerContextoUsuario_(datos);
+  if (!ctx.ok) return ctx;
+  const titulo = String(datos.titulo || '').trim();
+  const mensaje = String(datos.mensaje || '').trim();
+  const email = String(datos.email || ctx.sesion.email || '').trim();
+  const categoria = String(datos.categoria || 'OTRO');
+  const prioridad = String(datos.prioridad || 'NORMAL');
+  const requestId = String(datos.requestId || '').trim();
+  if (titulo.length < 5 || titulo.length > 120) throw Error('El asunto debe tener entre 5 y 120 caracteres.');
+  if (mensaje.length < 15 || mensaje.length > 6000) throw Error('Describa su caso con entre 15 y 6000 caracteres.');
+  if (!emailValido_(email)) throw Error('Ingrese un correo de contacto válido.');
+  if (['ACCESO','CERTIFICADOS','INFORMES','OTRO'].indexOf(categoria) < 0 || ['NORMAL','ALTA'].indexOf(prioridad) < 0) throw Error('Categoría o prioridad no válida.');
+  if (!/^[a-zA-Z0-9-]{8,100}$/.test(requestId)) throw Error('Falta la identificación del envío. Recargue el portal.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  let ticket;
+  try {
+    const sh = hojaTickets_();
+    const anterior = leerTickets_(sh).find(function(row) { return row.requestId === requestId && String(row.usuario).toLowerCase() === String(ctx.sesion.usuario).toLowerCase(); });
+    if (anterior) return {ok:true,id:anterior.id,yaRegistrado:true};
+    ticket = {id:'ZT-'+Utilities.getUuid().toUpperCase(),requestId:requestId,fecha:new Date().toISOString(),usuario:ctx.sesion.usuario,nombre:ctx.sesion.nombre || '',peaje:ctx.sesion.peaje || '',email:email,categoria:categoria,prioridad:prioridad,titulo:titulo,mensaje:mensaje,estado:'ABIERTO',respuesta:'',updatedAt:new Date().toISOString()};
+    sh.appendRow(TICKET_HEADERS.map(function(key) {
+      const value = String(ticket[key] || '');
+      return /^[=+@-]/.test(value) ? "'"+value : value;
+    }));
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  try {
+    const destino = obtenerEmailNotificacion_(ctx.sesion);
+    if (!destino) throw Error('No hay correo de soporte configurado.');
+    MailApp.sendEmail({
+      to:destino,replyTo:email,subject:'[ZimaTicket] '+ticket.id+' · '+titulo,
+      body:['Nuevo ZimaTicket',ticket.id,'Usuario: '+ticket.usuario,'Peaje: '+ticket.peaje,'Contacto: '+email,'Categoría: '+categoria,'Prioridad: '+prioridad,'Asunto: '+titulo,'',mensaje].join('\n')
+    });
+    return {ok:true,id:ticket.id,correoEnviado:true};
+  } catch (e) {
+    console.error(errorMessage_(e));
+    return {ok:true,id:ticket.id,correoEnviado:false,mensaje:'El ticket quedó registrado. El correo no pudo enviarse; el administrador puede consultarlo en ZimaTicket.'};
+  }
+}
+
+function actualizarTicket_(datos) {
+  const ctx = obtenerContextoUsuario_(datos);
+  if (!ctx.ok) return ctx;
+  const admin = puedeGestionarSoporte_(ctx.sesion);
+  const respuesta = String(datos.respuesta || '').trim();
+  const requestId = String(datos.requestId || '').trim();
+  if (respuesta.length > 6000) throw Error('La respuesta no puede superar 6000 caracteres.');
+  if (!admin && !respuesta) throw Error('Escriba una respuesta.');
+  if (!admin && !/^[a-zA-Z0-9-]{8,100}$/.test(requestId)) throw Error('Falta la identificación del envío.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = hojaTickets_();
+    const rows = leerTickets_(sh);
+    const index = rows.findIndex(function(row) { return String(row.id) === String(datos.id); });
+    if (index < 0) throw Error('Ticket no encontrado.');
+    const ticket = rows[index];
+    if (!admin && String(ticket.usuario).trim().toLowerCase() !== String(ctx.sesion.usuario).trim().toLowerCase()) {
+      return {ok:false,error:'No tiene permiso para responder este ticket.'};
+    }
+    const conversacion = ticket.conversacion;
+    if (requestId && conversacion.some(function(m) { return m.requestId === requestId && m.usuario === ctx.sesion.usuario; })) {
+      return {ok:true,yaRegistrado:true};
+    }
+    const estado = admin ? String(datos.estado || ticket.estado) : 'ABIERTO';
+    if (['ABIERTO','EN_PROCESO','RESUELTO'].indexOf(estado) < 0) throw Error('Estado no válido.');
+    if (admin && estado === 'RESUELTO' && !respuesta && !ticket.respuesta) throw Error('Escriba la solución antes de resolver el ticket.');
+    const fecha = new Date().toISOString();
+    if (respuesta) conversacion.push({usuario:ctx.sesion.usuario,nombre:ctx.sesion.nombre || '',rol:ctx.sesion.rol,mensaje:respuesta,fecha:fecha,requestId:requestId});
+    // Google Sheets admite hasta 50.000 caracteres por celda.
+    const historial = JSON.stringify(conversacion);
+    if (historial.length > 49000) throw Error('La conversación alcanzó su límite. Cree un nuevo ticket para continuar.');
+    const ultimaRespuesta = admin && respuesta ? respuesta : ticket.respuesta || '';
+    sh.getRange(index+2,12,1,4).setValues([[estado,/^[=+@-]/.test(ultimaRespuesta)?"'"+ultimaRespuesta:ultimaRespuesta,fecha,historial]]);
+    SpreadsheetApp.flush();
+    registrarAuditoria_('TICKET_UPDATE',{id:ticket.id,usuario:ctx.sesion.usuario},'Ticket actualizado · Estado: '+estado);
+    return {ok:true};
+  } finally { lock.releaseLock(); }
+}
+
+function recortarSoporte_(
+  value,
+  max
+) {
+
+  value =
+    String(
+      value == null
+        ? ''
+        : value
+    );
+
+  max =
+    max ||
+    6000;
+
+  if (value.length <= max) {
+    return value;
+  }
+
+  return value.substring(0, max) +
+    '\n...[recortado]';
+}
+
+function registrarSoporte_(
+  data
+) {
+
+  data =
+    data ||
+    {};
+
+  let contexto =
+    null;
+
+  try {
+    contexto =
+      obtenerContextoUsuario_(
+        data
+      );
+  } catch (e) {
+    contexto =
+      null;
+  }
+
+  const sesion =
+    contexto &&
+    contexto.ok
+      ? contexto.sesion
+      : {
+        usuario:
+          data.usuario ||
+          data.user ||
+          '',
+
+        nombre:
+          data.nombre ||
+          data.name ||
+          '',
+
+        rol:
+          data.rol ||
+          data.role ||
+          '',
+
+        peaje:
+          data.peaje ||
+          ''
+      };
+
+  const fecha =
+    Utilities.formatDate(
+      new Date(),
+      Session.getScriptTimeZone(),
+      'yyyy-MM-dd HH:mm:ss'
+    );
+
+  const tipo =
+    String(
+      data.tipo ||
+      data.type ||
+      'manual'
+    ).trim();
+
+  const titulo =
+    String(
+      data.titulo ||
+      data.title ||
+      'Solicitud de soporte'
+    ).trim();
+
+  const mensaje =
+    recortarSoporte_(
+      data.mensaje ||
+      data.message ||
+      data.error ||
+      ''
+    );
+
+  const captura =
+    recortarSoporte_(
+      data.captura ||
+      data.capture ||
+      data.detalle ||
+      ''
+    );
+
+  const pagina =
+    String(
+      data.pagina ||
+      data.page ||
+      ''
+    ).trim();
+
+  const navegador =
+    String(
+      data.navegador ||
+      data.userAgent ||
+      ''
+    ).trim();
+
+  try {
+    const sh =
+      prepararHojaSoporte_(
+        getSpreadsheet_()
+      );
+
+    sh.appendRow([
+      new Date(),
+      tipo,
+      titulo,
+      mensaje,
+      pagina,
+      sesion.usuario || '',
+      sesion.nombre || '',
+      sesion.rol || '',
+      sesion.peaje || '',
+      navegador,
+      captura,
+      'ABIERTO'
+    ]);
+  } catch (e) {
+    console.error(
+      'No fue posible guardar el soporte en hoja: ' +
+      errorMessage_(
+        e
+      )
+    );
+  }
+
+  const asunto =
+    'ZIMA 360 - Soporte ' +
+    tipo.toUpperCase() +
+    ' - ' +
+    titulo;
+
+  const html =
+    '<div style="font-family:Arial,sans-serif;color:#172033;line-height:1.45">' +
+    '<div style="border-left:5px solid #f4c20d;padding:4px 0 4px 14px;margin-bottom:16px">' +
+    '<div style="font-size:12px;color:#6b7280;font-weight:bold;letter-spacing:1px;text-transform:uppercase">ZIMA 360</div>' +
+    '<div style="font-size:20px;font-weight:800;color:#111827">Reporte de soporte en linea</div>' +
+    '</div>' +
+    '<table style="border-collapse:collapse;width:100%;max-width:760px">' +
+    filaHtmlPlanillaPdf_('Fecha', fecha) +
+    filaHtmlPlanillaPdf_('Tipo', tipo) +
+    filaHtmlPlanillaPdf_('Titulo', titulo) +
+    filaHtmlPlanillaPdf_('Mensaje', mensaje) +
+    filaHtmlPlanillaPdf_('Pagina', pagina) +
+    filaHtmlPlanillaPdf_('Usuario', sesion.usuario || '') +
+    filaHtmlPlanillaPdf_('Nombre', sesion.nombre || '') +
+    filaHtmlPlanillaPdf_('Rol', sesion.rol || '') +
+    filaHtmlPlanillaPdf_('Peaje', sesion.peaje || '') +
+    filaHtmlPlanillaPdf_('Navegador', navegador) +
+    '</table>' +
+    '<p style="margin:18px 0 8px;color:#4b5563"><b>Captura tecnica del error</b></p>' +
+    '<pre style="white-space:pre-wrap;background:#f6f8fb;border:1px solid #d8dee8;padding:12px;border-radius:6px;max-width:760px">' +
+    htmlEscape_(
+      captura ||
+      'Sin captura tecnica.'
+    ) +
+    '</pre>' +
+    '</div>';
+
+  const texto =
+    [
+      'ZIMA 360 - Reporte de soporte',
+      'Fecha: ' + fecha,
+      'Tipo: ' + tipo,
+      'Titulo: ' + titulo,
+      'Mensaje: ' + mensaje,
+      'Pagina: ' + pagina,
+      'Usuario: ' + (sesion.usuario || ''),
+      'Nombre: ' + (sesion.nombre || ''),
+      'Rol: ' + (sesion.rol || ''),
+      'Peaje: ' + (sesion.peaje || ''),
+      'Navegador: ' + navegador,
+      '',
+      'Captura tecnica:',
+      captura
+    ].join('\n');
+
+  const destinatarios =
+    obtenerEmailsUsuariosNotificacion_(
+      sesion
+    );
+
+  if (!destinatarios.length) {
+    return {
+      ok: false,
+      error:
+        'No hay correos de soporte configurados.'
+    };
+  }
+
+  MailApp.sendEmail({
+    to:
+      destinatarios.join(','),
+
+    subject:
+      asunto.substring(0, 240),
+
+    body:
+      texto,
+
+    htmlBody:
+      html
+  });
+
+  return {
+    ok: true,
+    enviadoA:
+      destinatarios.join(','),
+    fecha:
+      fecha
+  };
+}
+
+function emailValido_(
+  value
+) {
+
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    String(
+      value ||
+      ''
+    ).trim()
+  );
+}
+
+function extraerEmails_(
+  value
+) {
+
+  const emails = [];
+
+  String(
+    value ||
+    ''
+  )
+    .split(/[,\s;]+/)
+    .forEach(function(email) {
+
+      email =
+        String(
+          email ||
+          ''
+        ).trim();
+
+      if (
+        emailValido_(
+          email
+        ) &&
+        emails.indexOf(email) === -1
+      ) {
+        emails.push(email);
+      }
+    });
+
+  return emails;
+}
+
+function obtenerEmailsUsuariosNotificacion_(
+  sesion
+) {
+
+  const emails = [];
+
+  const agregar = function(value) {
+
+    extraerEmails_(
+      value
+    ).forEach(function(email) {
+      if (emails.indexOf(email) === -1) {
+        emails.push(email);
+      }
+    });
+  };
+
+  agregar(
+    obtenerValorConfig_(
+      'CORREOS_NOTIFICACION'
+    ) ||
+    'sistemaplanillaszima@gmail.com'
+  );
+
+  return emails;
+}
+
+function obtenerEmailNotificacion_(
+  sesion
+) {
+
+  return obtenerEmailsUsuariosNotificacion_(
+    sesion
+  ).join(',');
+}
+
+function notificarSeguimientoAcceso_(datos) {
+  datos = datos || {};
+  try {
+    const usuario = String(datos.usuario || '').trim();
+    const evento = String(datos.evento || 'SEGUIMIENTO').trim().toUpperCase();
+    if (!usuario) return {ok:false, enviado:false, error:'Falta el usuario.'};
+
+    // Evita correos repetidos por intentos sucesivos de inicio de sesión.
+    const cache = CacheService.getScriptCache();
+    const clave = 'ZIMA_ACCESS_MAIL_' + (usuario + '_' + evento).toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+    if (cache.get(clave)) return {ok:true, enviado:false, omitido:true};
+
+    const destinatarios = obtenerEmailsUsuariosNotificacion_(null);
+    if (!destinatarios.length) return {ok:false, enviado:false, error:'No hay destinatarios configurados.'};
+    const fecha = Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm:ss');
+    const estado = String(datos.estado || 'SIN ESTADO').trim().toUpperCase();
+    const vencimiento = datos.venceContrasena
+      ? Utilities.formatDate(new Date(datos.venceContrasena), 'America/Bogota', 'yyyy-MM-dd')
+      : 'No aplica';
+    const asunto = 'ZIMA 360 - Seguimiento de acceso - ' + usuario + ' - ' + evento;
+    const lineas = [
+      'Seguimiento de cuenta ZIMA 360', '',
+      'Evento: ' + evento,
+      'Usuario: ' + usuario,
+      'Nombre: ' + String(datos.nombre || usuario),
+      'Rol: ' + String(datos.rol || ''),
+      'Peaje: ' + String(datos.peaje || ''),
+      'Estado de la cuenta: ' + estado,
+      'Cambio de contraseña pendiente: ' + (evento === 'CAMBIO_PENDIENTE' ? 'Sí' : 'No'),
+      'Fecha límite / vencimiento: ' + vencimiento,
+      'Detalle: ' + String(datos.detalle || ''),
+      'Fecha del evento (Bogotá): ' + fecha,
+      '',
+      'Por seguridad, este correo no contiene la contraseña ni su hash.'
+    ];
+    const filas = [
+      ['Evento', evento], ['Usuario', usuario], ['Nombre', datos.nombre || usuario],
+      ['Rol', datos.rol || ''], ['Peaje', datos.peaje || ''], ['Estado de la cuenta', estado],
+      ['Cambio de contraseña pendiente', evento === 'CAMBIO_PENDIENTE' ? 'Sí' : 'No'],
+      ['Fecha límite / vencimiento', vencimiento], ['Detalle', datos.detalle || ''],
+      ['Fecha del evento (Bogotá)', fecha]
+    ].map(function(fila) { return filaHtmlPlanillaPdf_(fila[0], fila[1]); }).join('');
+    const html = '<div style="font-family:Arial,sans-serif;color:#172033;line-height:1.5;max-width:680px">' +
+      '<h2 style="color:#103b70">Seguimiento de cuenta ZIMA 360</h2>' +
+      '<table style="border-collapse:collapse;width:100%">' + filas + '</table>' +
+      '<p style="padding:12px;background:#fff7df;border-radius:8px">Por seguridad, este correo no contiene la contraseña ni su hash.</p></div>';
+    MailApp.sendEmail({to:destinatarios.join(','),subject:asunto,body:lineas.join('\n'),htmlBody:html});
+    cache.put(clave, '1', 43200);
+    return {ok:true,enviado:true,destinatarios:destinatarios.join(',')};
+  } catch (e) {
+    console.error('No fue posible enviar seguimiento de acceso: ' + errorMessage_(e));
+    return {ok:false,enviado:false,error:errorMessage_(e)};
+  }
+}
+
+function htmlEscape_(
+  value
+) {
+
+  return String(
+    value == null
+      ? ''
+      : value
+  )
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function filaHtmlPlanillaPdf_(
+  label,
+  value
+) {
+
+  return '<tr>' +
+    '<th>' +
+    htmlEscape_(
+      label
+    ) +
+    '</th>' +
+    '<td>' +
+    htmlEscape_(
+      value
+    ) +
+    '</td>' +
+    '</tr>';
+}
+
+function obtenerUsuario_() {
+
+  try {
+
+    const email =
+      Session
+        .getActiveUser()
+        .getEmail();
+
+    if (email) {
+      return email;
+    }
+
+  } catch (e) {}
+
+  return 'Usuario ZIMA';
+}
+
+function getSpreadsheet_() {
+
+  const id =
+    PropertiesService
+      .getScriptProperties()
+      .getProperty(
+        ZIMA.SPREADSHEET_PROPERTY
+      );
+
+  if (!id) {
+
+    throw new Error(
+      'ZIMA 360 no está configurado. Ejecute setupSistema() una vez.'
+    );
+  }
+
+  try {
+
+    return SpreadsheetApp.openById(
+      id
+    );
+
+  } catch (e) {
+
+    throw new Error(
+      'No se pudo abrir la hoja de ZIMA 360. Verifique los permisos.'
+    );
+  }
+}
+
+function parsePost_(e) {
+
+  if (!e) {
+    return {};
+  }
+
+  if (
+    e.postData &&
+    e.postData.contents
+  ) {
+
+    const raw =
+      String(
+        e.postData.contents
+      ).trim();
+
+    if (raw) {
+
+      try {
+
+        return JSON.parse(
+          raw
+        );
+
+      } catch (jsonError) {}
+    }
+  }
+
+  const params =
+    e.parameter ||
+    {};
+
+  const result = {};
+
+  Object.keys(
+    params
+  ).forEach(
+    function(key) {
+
+      result[key] =
+        params[key];
+
+    }
+  );
+
+  return result;
+}
+
+function jsonOutput_(
+  obj,
+  callback
+) {
+
+  callback =
+    String(
+      callback || ''
+    ).trim();
+
+  if (
+    callback &&
+    /^[A-Za-z_$][0-9A-Za-z_$]*(?:\.[A-Za-z_$][0-9A-Za-z_$]*)*$/.test(callback)
+  ) {
+
+    return ContentService
+      .createTextOutput(
+        callback +
+        '(' +
+        JSON.stringify(obj) +
+        ');'
+      )
+      .setMimeType(
+        ContentService.MimeType.JAVASCRIPT
+      );
+  }
+
+  return ContentService
+    .createTextOutput(
+      JSON.stringify(
+        obj
+      )
+    )
+    .setMimeType(
+      ContentService.MimeType.JSON
+    );
+}
+
+function errorMessage_(
+  error
+) {
+
+  return error &&
+    error.message
+    ? error.message
+    : String(
+        error ||
+        'Error desconocido.'
+      );
+}
+
+function peajesCertificado_(valor) {
+  return String(valor || '').split(' + ').map(function(p) { return normalizarPeaje_(p); }).filter(Boolean).sort();
+}
+
+function siguienteConsecutivoRecaudo_(existentes) {
+  const props=PropertiesService.getScriptProperties();
+  const max=existentes.reduce(function(n,c) {const m=String(c.ID||'').match(/^CR-(\d+)$/);return m?Math.max(n,Number(m[1])):n;},Number(props.getProperty('CERTIFICADO_RECAUDO_CONSECUTIVO')||0));
+  const next=max+1;
+  props.setProperty('CERTIFICADO_RECAUDO_CONSECUTIVO',String(next));
+  return 'CR-'+String(next).padStart(8,'0');
+}
+
+function esGranAdministrador_(s){
+ if(!s)return false;const rol=String(s.rol||s.ROL||'').trim().toUpperCase();
+ const usuario=String(s.usuario||s.USUARIO||'').trim().toLowerCase();
+ const propietario=String(PropertiesService.getScriptProperties().getProperty('ZIMA_GRAN_ADMIN_USUARIO')||'admin').trim().toLowerCase();
+ const cargo=String(s.cargo||s.CARGO||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+ return rol==='GRAN_ADMIN'||(['ADMIN','ADMINISTRADOR'].indexOf(rol)!==-1&&(usuario===propietario||/GRAN\s*ADMIN/.test(cargo)));
+}
+
+function permisosCertificados_(u){
+ const todos=['panel','certificados','historial','soporte','usuarios'];if(esGranAdministrador_(u))return todos;
+ let p=u.PERMISOS_CERTIFICADOS||u.permisos||[];if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p=[]}}
+ return Array.isArray(p)?todos.filter(function(k){return k!=='usuarios'&&p.indexOf(k)!==-1}):[];
+}
+
+function cuentaHabilitada_(u){return esGranAdministrador_(u)||(['JEFE','SOPORTE'].indexOf(String(u.ROL||u.rol||'').trim().toUpperCase())!==-1&&String(u.HABILITADO_CERTIFICADOS||'').toUpperCase()==='SI')}
+
+function tienePermiso_(s,p){return esGranAdministrador_(s)||permisosCertificados_(s).indexOf(p)!==-1}
+
+function autenticarUsuarioBase_(
+  usuario,
+  password,
+  portal
+) {
+
+  try {
+
+    const ss =
+      getSpreadsheet_();
+
+    const sh =
+      prepararHojaUsuarios_(ss);
+
+    crearUsuariosIniciales_(ss);
+
+    usuario =
+      String(
+        usuario || ''
+      ).trim();
+
+    password =
+      String(
+        password || ''
+      );
+
+    if (
+      !usuario ||
+      !password
+    ) {
+
+      return {
+        ok: false,
+        mensaje:
+          'Ingrese usuario y contraseña.'
+      };
+    }
+
+    const lastRow =
+      sh.getLastRow();
+
+    if (lastRow < 2) {
+
+      return {
+        ok: false,
+        mensaje:
+          'No hay usuarios registrados en la hoja USUARIOS.'
+      };
+    }
+
+    const columnaCambio = obtenerColumnaCambioContrasena_(sh);
+    const datos =
+      sh
+        .getRange(
+          2,
+          1,
+          lastRow - 1,
+          Math.max(sh.getLastColumn(), ZIMA.USUARIOS_HEADERS.length)
+        )
+        .getValues();
+
+    for (
+      let i = 0;
+      i < datos.length;
+      i++
+    ) {
+
+      const fila =
+        datos[i];
+
+      const usuarioBD =
+        String(
+          fila[1] || ''
+        ).trim();
+
+      const passwordBD =
+        String(
+          fila[2] || ''
+        ).trim();
+
+      const nombre =
+        String(
+          fila[3] || ''
+        ).trim();
+
+      const rol =
+        String(
+          fila[4] || ''
+        )
+          .trim()
+          .toUpperCase();
+
+      const peaje =
+        String(
+          fila[5] || ''
+        ).trim();
+
+      const estado =
+        String(
+          fila[6] || ''
+        )
+          .trim()
+          .toUpperCase();
+
+      const email =
+        String(
+          fila[9] || ''
+        ).trim();
+
+      const telefono =
+        String(
+          fila[10] || ''
+        ).trim();
+
+      const cargo =
+        String(
+          fila[11] || ''
+        ).trim();
+
+      const foto =
+        obtenerFotoUsuarioPersistente_(
+          usuarioBD,
+          String(
+            fila[12] || ''
+          ).trim()
+        );
+
+      const usuarioCoincide =
+        usuarioBD.toLowerCase() ===
+        usuario.toLowerCase();
+
+      const passwordCoincide =
+        verificarContrasena_(
+          password,
+          passwordBD
+        );
+
+      if (
+        usuarioCoincide &&
+        passwordCoincide
+      ) {
+
+        // Si el usuario venía de una versión anterior
+        // con contraseña en texto plano, la migramos
+        // automáticamente al primer inicio de sesión.
+        if (
+          passwordCoincide &&
+          !esHashContrasena_(passwordBD)
+        ) {
+          sh
+            .getRange(i + 2, 3)
+            .setValue(
+              hashContrasena_(password)
+            );
+        }
+
+        if (
+          estado !==
+          'ACTIVO'
+        ) {
+
+          notificarSeguimientoAcceso_({
+            usuario: usuarioBD,
+            nombre: nombre,
+            rol: rol,
+            peaje: peaje,
+            estado: estado,
+            evento: 'ACCESO_INACTIVO',
+            detalle: 'Se intentó iniciar sesión con una cuenta inactiva.'
+          });
+
+          return {
+            ok: false,
+            mensaje:
+              'El usuario "' +
+              usuarioBD +
+              '" se encuentra INACTIVO.'
+          };
+        }
+
+        if (String(portal || '').toLowerCase() === 'soporte' &&
+            ['SOPORTE', 'ADMIN', 'ADMINISTRADOR'].indexOf(rol) === -1) {
+          return {ok: false, mensaje: 'Este acceso es exclusivo de Soporte y administradores. Use el ingreso general de ZIMA 360.'};
+        }
+
+        sh
+          .getRange(
+            i + 2,
+            9
+          )
+          .setValue(
+            new Date()
+          );
+
+        const usuarioSesion = {
+          usuario:
+            usuarioBD,
+
+          nombre:
+            nombre ||
+            usuarioBD,
+
+          rol:
+            rol ||
+            'PEAJE',
+
+          peaje:
+            peaje ||
+            'TODOS',
+
+          estado:
+            estado,
+
+          email:
+            email,
+
+          telefono:
+            telefono,
+
+          cargo:
+            cargo,
+
+          foto:
+            foto,
+
+          loginAt:
+            new Date().toISOString()
+        };
+
+        const token =
+          crearSesion_(
+            usuarioSesion
+          );
+
+        return {
+
+          ok: true,
+
+          token:
+            token,
+
+          sessionToken:
+            token,
+
+          sesion:
+            token,
+
+          usuario:
+            usuarioBD,
+
+          nombre:
+            nombre ||
+            usuarioBD,
+
+          rol:
+            rol ||
+            'PEAJE',
+
+          peaje:
+            peaje ||
+            'TODOS',
+
+          estado:
+            estado,
+
+          email:
+            email,
+
+          telefono:
+            telefono,
+
+          cargo:
+            cargo,
+
+          foto:
+            foto,
+
+          usuarioData: {
+            usuario:
+              usuarioBD,
+
+            nombre:
+              nombre ||
+              usuarioBD,
+
+            rol:
+              rol ||
+              'PEAJE',
+
+            peaje:
+              peaje ||
+              'TODOS',
+
+            estado:
+              estado,
+
+            email:
+              email,
+
+            telefono:
+              telefono,
+
+            cargo:
+              cargo,
+
+            foto:
+              foto
+          },
+
+          mensaje:
+            'Inicio de sesión correcto.'
+        };
+      }
+    }
+
+    return {
+      ok: false,
+      mensaje:
+        'Usuario o contraseña incorrectos.'
+    };
+
+  } catch (error) {
+
+    console.error(error);
+
+    return {
+      ok: false,
+      mensaje:
+        'No fue posible validar el usuario: ' +
+        errorMessage_(error)
+    };
+  }
+}

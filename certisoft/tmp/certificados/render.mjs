@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+const require=createRequire('C:/Users/USUARIO/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/index.js');
+const {FileBlob,SpreadsheetFile}=await import(pathToFileURL(require.resolve('@oai/artifact-tool')).href);
+const input=process.argv[2], name=process.argv[3];
+const wb=await SpreadsheetFile.importXlsx(await FileBlob.load(input));
+const sheet=wb.worksheets.getItemAt(0);
+console.log((await wb.inspect({kind:'table',range:`'${sheet.name}'!B10:H16`,include:'values,formulas',maxChars:1500,tableMaxRows:7,tableMaxCols:7})).ndjson);
+const preview=await wb.render({sheetName:sheet.name,range:'B2:H28',scale:1.5,format:'png'});
+await fs.writeFile(name,new Uint8Array(await preview.arrayBuffer()));

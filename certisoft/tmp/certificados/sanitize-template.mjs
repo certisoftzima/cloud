@@ -1,0 +1,14 @@
+import fs from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+const require=createRequire('C:/Users/USUARIO/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/index.js');
+const {FileBlob,SpreadsheetFile}=await import(pathToFileURL(require.resolve('@oai/artifact-tool')).href);
+const wb=await SpreadsheetFile.importXlsx(await FileBlob.load('zima360-main/assets/templates/certificacion-recaudo.xlsx'));
+const s=wb.worksheets.getItemAt(0);
+s.getRange('B10:H15').clear({applyTo:'contents'});
+s.getRange('I1:K45').clear({applyTo:'contents'});
+s.getRange('B6').values=[['RESUMEN DE RECAUDOS']];
+wb.recalculate();
+const exported=await SpreadsheetFile.exportXlsx(wb);
+await exported.save('tmp/certificados/plantilla-limpia.xlsx');
+console.log('Plantilla sin las cifras del certificado de ejemplo.');

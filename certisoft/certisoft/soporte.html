@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>ZimaTicket · Centro de soporte</title>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="soporte.css">
+<link rel="stylesheet" href="zima-brand.css">
+  <link rel="stylesheet" href="zima-seasonal.css">
+<style>
+  body.rio-magdalena-theme{--green:#76b82a;--muted:#748487;--line:#e2e8ef}
+  body.rio-magdalena-theme .sidebar{background:linear-gradient(180deg,#10213b,#0d1728)!important;background-image:linear-gradient(180deg,#10213b,#0d1728)!important}
+  body.rio-magdalena-theme .nav-item.active{border-color:transparent!important;background:#1b5fa6!important;background-image:none!important;box-shadow:none!important;color:#fff!important}
+  body.rio-magdalena-theme .nav-item.active .nav-icon{color:#fff!important}
+  body.rio-magdalena-theme .brand-block{justify-content:center!important;gap:0!important}
+  body.rio-magdalena-theme .brand-symbol,body.rio-magdalena-theme .brand-copy{display:none!important}
+  body.rio-magdalena-theme .brand-logo-pair{width:212px!important;justify-content:center!important}
+  body.rio-magdalena-theme .brand-ani{width:212px!important;height:70px!important;border:0!important;padding:0!important}
+  body.rio-magdalena-theme .brand-ani img{width:208px!important;height:68px!important;max-width:none!important}
+  body.rio-magdalena-theme .top{background:linear-gradient(150deg,#103b2b 0%,#0d3045 58%,#17452f 100%)!important;border-bottom-color:rgba(255,255,255,.16)!important}
+  body.rio-magdalena-theme .brand img{width:210px;height:69px;object-fit:contain}
+  body.rio-magdalena-theme .top nav a,body.rio-magdalena-theme #sessionName{color:#e7f1e4!important}
+  body.rio-magdalena-theme .top nav a[aria-current]{color:#b5e36a!important}
+  body.rio-magdalena-theme .hero{background:linear-gradient(110deg,#092d50 0%,#0d4860 42%,#087647 78%,#056239 100%)!important}
+  body.rio-magdalena-theme .hero h1{color:#fff!important}
+  body.rio-magdalena-theme .hero p{color:#d8e8dc!important}
+  body.rio-magdalena-theme .hero-seal{border-left-color:rgba(255,255,255,.22)}
+  body.rio-magdalena-theme .hero-seal>i{color:#b8e17a;background:rgba(255,255,255,.1)}
+  body.rio-magdalena-theme .hero-seal span{color:#d4e5d7}
+  body.rio-magdalena-theme .hero-seal strong{color:#fff}
+  body.rio-magdalena-theme .stats>div:nth-child(1) .stat-icon,body.rio-magdalena-theme .stats>div:nth-child(2) .stat-icon{color:#558e24;background:#f1f8e8}
+  body.rio-magdalena-theme .stats>div:nth-child(3) .stat-icon{color:#168ba2;background:#e9f7f8}
+  body.rio-magdalena-theme .section-head .eyebrow,body.rio-magdalena-theme .panel-icon{color:#5b9229}
+  body.rio-magdalena-theme .conversation-button{color:#4e8522}
+  body.rio-magdalena-theme .cases .section-head{background:linear-gradient(110deg,#0d4938,#0c6245)}
+  body.rio-magdalena-theme .cases .section-head .eyebrow{color:#d3edb5}
+  body.rio-magdalena-theme .cases .section-head h2,body.rio-magdalena-theme .cases .section-head p{color:#fff}
+  body.rio-magdalena-theme .cases .section-head .secondary{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}
+  body.rio-magdalena-theme .compose .section-head{background:linear-gradient(110deg,#eff7e9,#f7fbf3)}
+  body.rio-magdalena-theme .compose .panel-icon{background:#76b82a;color:#fff}
+  body.rio-magdalena-theme .form-actions .primary{background:#16813b;border-color:#16813b}
+  body.rio-magdalena-theme .form-actions .primary:hover{background:#116c31}
+  body.rio-magdalena-theme .primary{background:#76b82a!important;border-color:#76b82a!important}
+  @media(max-width:1180px){body.zima-responsive-nav.zima-drawer-nav.rio-magdalena-theme .sidebar{background:linear-gradient(180deg,#10213b,#0d1728)!important;background-image:linear-gradient(180deg,#10213b,#0d1728)!important}body.zima-responsive-nav.zima-drawer-nav.rio-magdalena-theme .nav-item.active{background:#1b5fa6!important;background-image:none!important;color:#fff!important}}
+</style>
+<style id="zima-menu-logo-fix">
+body:not(:has(.login-wrapper)) .sidebar .brand-logo-pair{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;width:auto!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+body:not(:has(.login-wrapper)) .sidebar .brand-symbol,body.rio-magdalena-theme .sidebar .brand-symbol{display:grid!important;place-items:center!important;width:52px!important;min-width:52px!important;height:52px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
+body:not(:has(.login-wrapper)) .sidebar .brand-symbol img{display:block!important;width:48px!important;height:48px!important;max-width:none!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)) .sidebar .brand-concession{display:none!important}
+</style>  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu8">
+</head>
+<body class="cert-menu-pending">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-block"><div class="brand-symbol"><img src="img/logo-zima-menu.png" alt="ZIMA"></div>
+        
+        <div class="brand-copy"><div class="brand-name"><strong>CERTISOFZIMA</strong></div><div class="brand-caption">Gesti&oacute;n empresarial</div></div>
+      </div>
+      <div class="branch-card"><div class="branch-label">OFICINA</div><div class="branch-name" id="supportOffice">Peaje no asignado</div><div class="branch-status"><span></span> Operaci&oacute;n normal</div></div>
+      <nav class="main-nav" aria-label="Navegaci&oacute;n principal">
+        <div class="nav-title">MEN&Uacute; PRINCIPAL</div>
+        <a class="nav-item" href="dashboard.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span><span>Dashboard</span></a>
+        
+        
+        
+        <a class="nav-item" href="certificacion-recaudo.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 1.3 2.6-.1 1.1 2.4 2.2 1.4-.6 2.5.6 2.5-2.2 1.4-1.1 2.4-2.6-.1L12 20l-2.2-1.3-2.6.1-1.1-2.4-2.2-1.4.6-2.5-.6-2.5 2.2-1.4 1.1-2.4 2.6.1z"/><path d="m8.5 11.8 2.2 2.2 4.8-4.8"/></svg></span><span>Certificados</span></a>
+        <a class="nav-item" href="historial-certificados.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg></span><span>Historial de certificados</span></a>
+        <a class="nav-item active" href="soporte.html" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><path d="M5 13h2v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zm14 0h-2v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2zM17 19a5 5 0 0 1-5 3h-1"/></svg></span><span>ZimaTicket</span></a>
+        
+      </nav>
+      <div class="sidebar-bottom"><div class="secure-line"><span class="secure-dot"></span> Conexi&oacute;n segura</div><div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.0.0</span></div></div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar"><div class="topbar-left"><div class="breadcrumb"><a href="dashboard.html">Inicio</a><span>/</span><strong>ZimaTicket</strong></div></div><div class="topbar-right"><div class="connection"><span class="connection-dot"></span><span>Centro de soporte</span></div><div class="profile"><div class="avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></div><div class="profile-text"><strong id="sessionName">Usuario ZIMA</strong><span id="supportRole">Peaje</span></div></div></div></header>
+      <div class="support-content">
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section class="stats" aria-label="Resumen de tickets"><div><i class="bi bi-inbox stat-icon" aria-hidden="true"></i><span>Abiertos<small>Pendientes de revisión</small></span><strong id="openCount">—</strong></div><div><i class="bi bi-arrow-repeat stat-icon" aria-hidden="true"></i><span>En proceso<small>En manos de soporte</small></span><strong id="progressCount">—</strong></div><div><i class="bi bi-check2-circle stat-icon" aria-hidden="true"></i><span>Resueltos<small>Solicitudes atendidas</small></span><strong id="resolvedCount">—</strong></div></section>
+    <div class="layout">
+      <section class="card compose"><div class="section-head"><span class="panel-icon" aria-hidden="true"><i class="bi bi-pencil-square"></i></span><span class="eyebrow">NUEVA SOLICITUD</span><h2>Describe tu solicitud</h2><p>Incluye los detalles necesarios para que soporte pueda ayudarte.</p></div>
+        <form id="ticketForm">
+          <label for="subject">Asunto</label><input id="subject" required minlength="5" maxlength="120" placeholder="Ej. No puedo generar un certificado">
+          <div class="pair"><div><label for="category">Categoría</label><select id="category"><option value="CERTIFICADOS">Certificados</option><option value="ACCESO">Acceso y cuenta</option><option value="INFORMES">Informes</option><option value="OTRO">Otra consulta</option></select></div><div><label for="priority">Prioridad</label><select id="priority"><option value="NORMAL">Normal</option><option value="ALTA">Alta · impide operar</option></select></div></div>
+          <label for="email">Correo de contacto</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="tu@correo.com">
+          <label for="description">Descripción del caso</label><textarea id="description" required minlength="15" maxlength="6000" rows="6" placeholder="Incluye el número de certificado, el mensaje de error y los pasos para reproducirlo. No compartas contraseñas."></textarea>
+          <p class="helper"><i class="bi bi-shield-check" aria-hidden="true"></i> Tu usuario y peaje se incluyen automáticamente. Nunca compartas tu contraseña.</p>
+          <div class="form-actions"><button class="secondary clear-ticket" type="reset"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpiar</button><button class="primary" id="submitTicket" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Enviar solicitud</button></div>
+        </form>
+      </section>
+      <section class="card cases"><div class="section-head list-head"><div><span class="eyebrow">SEGUIMIENTO</span><h2 id="listTitle">Mis tickets</h2><p>Consulta estados y respuestas en un solo lugar.</p></div><button class="secondary" id="refresh" type="button"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar</button></div><div class="filter"><label class="filter-status" for="status"><i class="bi bi-filter" aria-hidden="true"></i> Estado</label><select id="status" aria-label="Filtrar tickets por estado"><option value="">Todos</option><option value="ABIERTO">Abiertos</option><option value="EN_PROCESO">En proceso</option><option value="RESUELTO">Resueltos</option></select><label class="ticket-search" for="ticketSearch"><i class="bi bi-search" aria-hidden="true"></i><input id="ticketSearch" type="search" placeholder="Buscar por asunto o código" autocomplete="off"></label></div><div id="tickets" aria-live="polite"><p class="empty"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Consultando tus tickets…</p></div></section>
+    </div>
+    <footer>CERTISOFZIMA · ZimaTicket <div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.0.0</span></div></footer>
+      </div>
+    </main>
+  </div>
+<dialog id="ticketDialog" class="ticket-dialog" aria-labelledby="conversationTitle">
+    <div class="conversation-head"><div><span class="eyebrow" id="conversationId"></span><h2 id="conversationTitle">Conversación</h2></div><button id="closeConversation" type="button" class="secondary" aria-label="Cerrar conversación">Cerrar</button></div>
+    <div id="conversationNotice" role="status" aria-live="polite"></div>
+    <div id="conversationMessages" class="conversation-messages"></div>
+    <form id="replyForm">
+      <div id="replyStateField"><label for="replyState">Estado</label><select id="replyState"><option value="ABIERTO">Abierto</option><option value="EN_PROCESO">En proceso</option><option value="RESUELTO">Resuelto</option></select></div>
+      <label for="replyMessage">Tu respuesta</label><textarea id="replyMessage" maxlength="6000" rows="3" placeholder="Escribe un mensaje para continuar el caso"></textarea>
+      <p id="replyHint" class="helper"></p><button id="sendReply" type="submit" class="primary">Enviar respuesta</button>
+    </form>
+  </dialog>
+  <script src="zima-ui.js"></script><script src="certificados-accesos.js?v=20261214-menu8"></script><script src="soporte.js"></script><script>
+(function(){
+  const ui=window.ZimaUI;
+  const sesion=ui&&typeof ui.getSupportSession==='function'?ui.getSupportSession():{};
+  if(String(sesion&&sesion.rol||'').trim().toUpperCase()!=='JEFE')return;
+  document.body.classList.add('jefe-menu-limpio');
+  const titulo=document.querySelector('.main-nav .nav-title');
+  if(titulo)titulo.textContent='CERTIFICADOS';
+  const linkDashboard=document.querySelector('.main-nav a[href="dashboard.html"]');
+  if(linkDashboard){linkDashboard.querySelector('span:last-child').textContent='Dashboard';}
+  const permitidos=['dashboard.html','certificacion-recaudo.html','historial-certificados.html','soporte.html'];
+  document.querySelectorAll('.main-nav > .nav-item').forEach(function(item){
+    const href=String(item.getAttribute('href')||'').replace(/^.*\//,'');
+    const visible=permitidos.indexOf(href)!==-1;
+    item.hidden=!visible;
+    item.style.setProperty('display',visible?'flex':'none','important');
+  });
+})();
+</script>
+</body>
+</html>
