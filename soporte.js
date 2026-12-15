@@ -1,7 +1,7 @@
-﻿(async function(){
+(async function(){
   if (!await ZimaAccess.ready) return;
   'use strict';
-  const API_URL='https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec';
+  const API_URL='https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec';
   const $=id=>document.getElementById(id);
   const esc=ZimaUI.escapeHtml;
   const session=ZimaUI.getSupportSession();
@@ -18,6 +18,7 @@
   $('sessionName').textContent=session.nombre||session.usuario||'Usuario ZIMA';
   ZimaUI.renderAvatar(document.querySelector('.profile .avatar'),session.foto,String(session.nombre||session.usuario||'U').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase());
   $('supportRole').textContent=session.rol||'Peaje';
+  $('supportLogout')?.addEventListener('click',()=>ZimaUI.confirmLogout({detail:(session.nombre||session.usuario||'Usuario ZIMA')+' · '+(session.peaje||session.office||'Soporte'),redirect:'login.html'}));
   const globalOffice=!session.peaje||['TODOS','ADMINISTRACION CENTRAL','ADMINISTRACIÃ“N CENTRAL'].includes(String(session.peaje).trim().toUpperCase());
   const adminLink=document.querySelector('.admin-only');
   if(adminLink)adminLink.hidden=!(['ADMIN','ADMINISTRADOR'].includes(String(session.rol).toUpperCase())&&globalOffice);

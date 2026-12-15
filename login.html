@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -564,7 +564,7 @@
     <div class="login-card">
 
       <!-- LOGO -->
-      <div class="logo-container"><img src="img/zima-eagle-gradient.png" alt="ZIMA, águila azul" class="logo" width="1536" height="1024"><h1>CERTISOF</h1>
+      <div class="logo-container"><img src="img/zima-eagle-gradient.png" alt="ZIMA, �guila azul" class="logo" width="1536" height="1024"><h1>CERTISOF</h1>
         
         <!-- CAMBIO SANTA ISABEL: este bloque elige el logo antes de mostrar el formulario. -->
         <script>
@@ -581,7 +581,7 @@
             const logo = null;
             if (logo) {
               logo.src = 'img/logo-autopista-rio-magdalena.svg';
-              logo.alt = 'Autopista Río Magdalena';
+              logo.alt = 'Autopista R�o Magdalena';
             }
           })();
         </script>
@@ -662,7 +662,7 @@
           <span class="notice-symbol"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></span>
           <span><strong>Acceso pendiente de actualizaci&oacute;n</strong>Tu contrase&ntilde;a requiere renovaci&oacute;n. C&aacute;mbiala ahora para ingresar; hasta completar este paso no podr&aacute;s abrir el sistema.</span>
         </div>
-        <h2 class="password-change-title">Crea una nueva contraseña</h2>
+        <h2 class="password-change-title">Crea una nueva contrase�a</h2>
         <p class="password-change-intro">
           Su contrase&ntilde;a cumpli&oacute; tres meses de vigencia o no tiene fecha registrada.
           Guarde una nueva para continuar. Debe tener al menos 6 caracteres y ser diferente de la actual.
@@ -719,7 +719,7 @@
     <div class="login-success-box" role="status" aria-live="polite" aria-atomic="true">
       <div class="login-loading-content" aria-hidden="true">
         
-        <img class="login-loading-logo" src="img/zima-eagle-gradient.png" alt="ZIMA, águila azul" width="1536" height="1024">
+        <img class="login-loading-logo" src="img/zima-eagle-gradient.png" alt="ZIMA, �guila azul" width="1536" height="1024">
         <div class="login-loading-progress"><span></span></div>
         <div class="login-loading-status"><span class="login-loading-spinner"></span><span>Cargando sistema...</span></div>
       </div>
@@ -738,11 +738,11 @@
 <script>
 
 /* ============================================================
-   CONFIGURACIÓN DEL BACKEND
+   CONFIGURACI�N DEL BACKEND
    ============================================================ */
 
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec";
+  "https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec";
 
 try {
   localStorage.setItem("ZIMA_API_URL", API_URL);
@@ -771,7 +771,7 @@ function mostrarCarga(boton, formulario, activo, mensaje) {
   formulario.setAttribute('aria-busy', String(activo));
   document.getElementById('requestFeedback').hidden = !activo || formulario === loginForm;
   if (formulario === loginForm) {
-    // Si aún no sabemos el peaje, espera la respuesta para abrir la pantalla con el logo correcto.
+    // Si a�n no sabemos el peaje, espera la respuesta para abrir la pantalla con el logo correcto.
     const abierto = (activo && window.__zimaLoginSantaIsabel === true) || loginButtonText.textContent === 'ACCESO CORRECTO';
     loginSuccessModal.classList[abierto ? 'add' : 'remove']('open');
     loginSuccessModal.setAttribute('aria-hidden', String(!abierto));
@@ -799,23 +799,23 @@ passwordChangeForm.addEventListener('submit', async function (event) {
   if (savePasswordButton.disabled) return;
   limpiarMensaje();
   if (newPassword.value.trim().length < 6) {
-    mostrarMensaje('La nueva contraseña debe tener al menos 6 caracteres.', 'error');
+    mostrarMensaje('La nueva contrase�a debe tener al menos 6 caracteres.', 'error');
     newPassword.focus();
     return;
   }
   if (newPassword.value !== confirmPassword.value) {
-    mostrarMensaje('Las contraseñas no coinciden.', 'error');
+    mostrarMensaje('Las contrase�as no coinciden.', 'error');
     confirmPassword.focus();
     return;
   }
   if (newPassword.value === passwordActual.value) {
-    mostrarMensaje('La nueva contraseña debe ser diferente de la actual.', 'error');
+    mostrarMensaje('La nueva contrase�a debe ser diferente de la actual.', 'error');
     newPassword.focus();
     return;
   }
   savePasswordButton.disabled = true;
   savePasswordText.textContent = 'GUARDANDO...';
-  mostrarCarga(savePasswordButton, passwordChangeForm, true, 'Guardando su nueva contraseña. Espere un momento…');
+  mostrarCarga(savePasswordButton, passwordChangeForm, true, 'Guardando su nueva contrase�a. Espere un momento�');
   try {
     const respuesta = await fetch(API_URL, {
       method: 'POST',
@@ -833,20 +833,20 @@ passwordChangeForm.addEventListener('submit', async function (event) {
     if (!respuesta.ok) throw new Error('El servidor no pudo confirmar el guardado.');
     const resultado = await respuesta.json();
     if (!resultado || resultado.ok !== true) {
-      mostrarMensaje((resultado && (resultado.error || resultado.mensaje)) || 'No se pudo guardar la contraseña.', 'error');
+      mostrarMensaje((resultado && (resultado.error || resultado.mensaje)) || 'No se pudo guardar la contrase�a.', 'error');
       return;
     }
     passwordChangeForm.reset();
     passwordChangeForm.hidden = true;
     loginForm.hidden = false;
     passwordInput.value = '';
-    mostrarMensaje('Contraseña guardada correctamente. Ingrese con su nueva contraseña.', 'success');
+    mostrarMensaje('Contrase�a guardada correctamente. Ingrese con su nueva contrase�a.', 'success');
     passwordInput.focus();
   } catch (error) {
-    mostrarMensaje('No se pudo confirmar el guardado. Verifique su conexión; si ya se guardó, vuelva e ingrese con la nueva contraseña.', 'error');
+    mostrarMensaje('No se pudo confirmar el guardado. Verifique su conexi�n; si ya se guard�, vuelva e ingrese con la nueva contrase�a.', 'error');
   } finally {
     savePasswordButton.disabled = false;
-    savePasswordText.textContent = 'GUARDAR NUEVA CONTRASEÑA';
+    savePasswordText.textContent = 'GUARDAR NUEVA CONTRASE�A';
     mostrarCarga(savePasswordButton, passwordChangeForm, false);
   }
 });
@@ -883,7 +883,7 @@ let anuncioCallback =
 
 
 /* ============================================================
-   MOSTRAR / OCULTAR CONTRASEÑA
+   MOSTRAR / OCULTAR CONTRASE�A
    ============================================================ */
 
 togglePassword.addEventListener("click", function () {
@@ -892,16 +892,16 @@ togglePassword.addEventListener("click", function () {
 
     passwordInput.type = "text";
     togglePassword.innerHTML = '<i class="bi bi-eye-slash" aria-hidden="true"></i>';
-    togglePassword.setAttribute('aria-label', 'Ocultar contraseña');
-    togglePassword.setAttribute('title', 'Ocultar contraseña');
+    togglePassword.setAttribute('aria-label', 'Ocultar contrase�a');
+    togglePassword.setAttribute('title', 'Ocultar contrase�a');
     togglePassword.setAttribute('aria-pressed', 'true');
 
   } else {
 
     passwordInput.type = "password";
     togglePassword.innerHTML = '<i class="bi bi-eye" aria-hidden="true"></i>';
-    togglePassword.setAttribute('aria-label', 'Mostrar contraseña');
-    togglePassword.setAttribute('title', 'Mostrar contraseña');
+    togglePassword.setAttribute('aria-label', 'Mostrar contrase�a');
+    togglePassword.setAttribute('title', 'Mostrar contrase�a');
     togglePassword.setAttribute('aria-pressed', 'false');
 
   }
@@ -1054,7 +1054,7 @@ document.addEventListener(
 
 
 /* ============================================================
-   GUARDAR SESIÓN
+   GUARDAR SESI�N
    ============================================================ */
 
 function guardarSesion(datos) {
@@ -1315,7 +1315,7 @@ loginForm.addEventListener(
 
     loginButtonText.textContent =
       "VALIDANDO...";
-    mostrarCarga(loginButton, loginForm, true, 'Verificando sus credenciales. Espere un momento…');
+    mostrarCarga(loginButton, loginForm, true, 'Verificando sus credenciales. Espere un momento�');
 
 
     try {
@@ -1372,7 +1372,7 @@ loginForm.addEventListener(
         );
 
         throw new Error(
-          "El servidor no devolvió una respuesta válida."
+          "El servidor no devolvi� una respuesta v�lida."
         );
 
       }
@@ -1428,14 +1428,14 @@ loginForm.addEventListener(
     } catch (error) {
 
       console.error(
-        "Error de conexión:",
+        "Error de conexi�n:",
         error
       );
 
 
       mostrarMensaje(
         "No fue posible conectar con CERTISOFZIMA. " +
-        "Verifique que este login esté siendo abierto desde el sistema.",
+        "Verifique que este login est� siendo abierto desde el sistema.",
         "error"
       );
 
@@ -1474,7 +1474,7 @@ window.addEventListener(
 
 
 /* ============================================================
-   SI YA EXISTE SESIÓN
+   SI YA EXISTE SESI�N
    ============================================================ */
 
 (function comprobarSesion() {
@@ -1488,7 +1488,7 @@ window.addEventListener(
 
     if (usuario) {
 
-      // No redirigimos automáticamente
+      // No redirigimos autom�ticamente
       // para evitar bloquear el login.
 
     }

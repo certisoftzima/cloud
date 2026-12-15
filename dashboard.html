@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -17,8 +17,24 @@
     body.jefe-certificados .sidebar .jefe-hide{display:none}
     @media print{@page{size:letter landscape;margin:8mm}.sidebar,.topbar,.page{display:none!important}body{background:#fff!important;color:#111}.shell,.main{display:block!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important}.print-document{display:block!important;position:static!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;color:#111;font:10px Arial,sans-serif}.cert-sheet{display:block!important;width:100%;border:2px solid #111;break-inside:avoid;page-break-inside:avoid}.cert-head{display:grid;grid-template-columns:22% 1fr 14%;min-height:82px}.cert-logo,.cert-title,.cert-code{display:grid;place-items:center;text-align:center;border-right:2px solid #111;padding:5px}.cert-logo img{max-width:100%;max-height:72px;object-fit:contain}.cert-title{font-size:16px;line-height:1.2}.cert-code{border-right:0;font-size:9px;line-height:1.5}.cert-info{width:100%;border-collapse:collapse!important;font-size:10px!important}.cert-info td{border:1px solid #111!important;padding:3px 6px!important}.cert-info td:first-child{width:38%}.cert-info td:last-child{text-align:center;background:#ccc}.cert-company{text-align:center;padding:14px 4px 9px;line-height:1.35}.cert-band{padding:4px;text-align:center;background:#ccc;border-top:3px solid #111;border-bottom:2px solid #111;font-weight:bold}.cert-bank{text-align:center;background:#203c68;color:#fff;padding:4px;font-weight:bold;border-bottom:1px solid #111}.print-document table{min-width:0;width:100%;border-collapse:collapse;font-size:8.5px}.print-document th,.print-document td{padding:4px 5px;border:1px solid #111;white-space:normal}.print-document thead th{position:static;background:#102e61;color:#fff;text-align:center}.print-document td.money,.print-document tfoot td{text-align:right}.print-document tfoot td{font-weight:bold}.cert-note{margin:16px 20px 8px;text-align:center;font-style:italic;font-weight:bold;text-decoration:underline}.cert-sign{margin:42px 0 8px 4px;font-weight:bold;font-style:italic;line-height:1.7}.cert-foot{display:none}}
   .hero-actions .field-wrap span{display:block;color:#52657b;font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.hero-actions .field-wrap .field{min-width:155px}</style>
-  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu9">
+  <link rel="stylesheet" href="jefe-menu.css?v=20261215-panel-submenu4">
   <link rel="stylesheet" href="certificados.css?v=20261214-ui2">
+<style id="dashboard-tables-compact">
+  #refresh{display:none!important}
+  .dashboard-overview{align-items:start;gap:14px}
+  .dashboard-overview>.panel{min-width:0;align-self:start}
+  .dashboard-overview>.panel .table-wrap{max-height:360px;overflow:auto;overscroll-behavior:contain}
+  .dashboard-overview>.panel table{width:100%;min-width:0;table-layout:auto}
+  .dashboard-overview>.panel th,.dashboard-overview>.panel td{padding:9px 11px;white-space:nowrap}
+  #monthly tr.monthly-data-row{cursor:pointer;transition:background-color .14s ease,box-shadow .14s ease}
+  #monthly tr.monthly-data-row:hover{background:#f4f8fc}
+  #monthly tr.monthly-data-row:focus{outline:2px solid #5790c3;outline-offset:-2px;background:#f1f7fd}
+  #monthly tr.monthly-data-row.is-selected{background:#edf5fc;box-shadow:inset 3px 0 #1762a4}
+  #recent tr{transition:background-color .14s ease}
+  #recent tr:hover{background:#f7faff}
+  #monthly .empty,#recent .empty{padding:22px 14px!important;color:#74869a;font-size:11px;text-align:center}
+  @media(max-width:760px){.dashboard-overview>.panel .table-wrap{max-height:310px}.dashboard-overview>.panel th,.dashboard-overview>.panel td{padding:8px 9px}}
+</style>
 <style>
 .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metric small{display:block;margin-top:7px;color:var(--muted);font-size:10px}.metric strong{overflow-wrap:anywhere}.metric strong.up,.up{color:var(--green)}.metric strong.down,.down{color:var(--red)}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px}.filters label{display:grid;gap:5px;color:#52657b;font-size:10px;font-weight:700}.filters select{height:38px;min-width:155px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:white;color:#22364f;font:600 11px Inter,Arial,sans-serif}.panel h2{margin:0;color:#173858;font-size:14px}.panel-head p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.5}.muted{color:var(--muted);font-size:10px}.chart-wrap{overflow-x:auto;padding:15px}.chart{width:100%;min-width:640px;display:block}.chart text{font:11px Inter,Arial,sans-serif;fill:#71849a}.chart .bar{fill:#1762a4}.chart .bar.current{fill:#f3c624}.chart .point{fill:#102d55}table{min-width:650px}.notice:not(:empty){display:block}.footer{padding:10px 0;color:var(--muted);font-size:10px}@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.filters label{flex:1;min-width:120px}.filters select{min-width:0;width:100%}.panel-head{align-items:flex-start;flex-wrap:wrap}}
 </style>
@@ -36,7 +52,7 @@
         <a class="nav-item jefe-ticket" href="soporte.html"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m5.6 5.6 4.3 4.3m4.2 4.2 4.3 4.3m0-12.8-4.3 4.3m-4.2 4.2-4.3 4.3"/></svg></span><span>ZimaTicket</span></a>
       </nav>
       <div class="sidebar-bottom">CERTISOFZIMA · Registro de certificaciones</div>
-    </aside><main class="main"><header class="topbar"><div class="breadcrumb">Inicio / Dashboard</div><div class="user-area"><div class="avatar" id="avatar">ZU</div><div class="user-meta"><strong id="userName">Usuario ZIMA</strong><span id="userRole">Jefatura</span></div><button class="logout zima-logout-button" type="button" id="logout" aria-label="Cerrar sesión"><i data-lucide="log-out"></i></button></div></header><div class="page"><section class="dashboard-heading"><div><div class="kicker">CONTROL DE CERTIFICACIONES</div><h1>Así se mueve lo certificado</h1><p>Compara los montos aprobados y su variación mes a mes.</p></div><button class="btn primary" id="refresh" type="button">Actualizar</button></section>
+    </aside><main class="main"><header class="topbar"><div class="breadcrumb">Inicio / Dashboard</div><div class="user-area"><div class="avatar" id="avatar">ZU</div><div class="user-meta"><strong id="userName">Usuario ZIMA</strong><span id="userRole">Jefatura</span></div><button class="logout zima-logout-button" type="button" id="logout" aria-label="Cerrar sesión"><i data-lucide="log-out"></i></button></div></header><div class="page">
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <div class="filters"><label>Año<select id="year"></select></label><label>Peaje<select id="peaje"><option value="">Todos los peajes</option></select></label><label>Mes de comparación<select id="month"></select></label></div>
 <div class="dashboard-overview"><section class="metrics dashboard-stats" aria-label="Indicadores de certificados"><article class="metric"><span>Total certificado del año</span><strong id="total">—</strong><small>Certificados aprobados</small></article><article class="metric"><span id="monthLabel">Monto del mes</span><strong id="monthTotal">—</strong><small id="monthCount">—</small></article><article class="metric"><span>Variación frente al mes anterior</span><strong id="change">—</strong><small id="difference">—</small></article><article class="metric"><span>Certificados del año</span><strong id="count">—</strong><small id="average">—</small></article></section>
@@ -83,7 +99,7 @@
 .legend-line{width:16px;height:3px;border-radius:4px;background:linear-gradient(90deg,#54b5cc,#2873ba);box-shadow:0 0 6px #2873ba44}
 @media(max-width:620px){.dashboard-chart .chart-wrap{min-height:320px;padding:10px 12px 14px}.dashboard-chart .market-chart{height:270px}}
 </style>
-<script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261214-menu9"></script><script src="dashboard-certificados-core.js"></script><script src="dashboard-certificados.js?v=20261214-chart2"></script>
+<script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261215-reports"></script><script src="dashboard-certificados-core.js"></script><script src="dashboard-certificados.js?v=20261214-chart2"></script>
 </body></html>
 
 

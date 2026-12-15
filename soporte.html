@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -52,7 +52,91 @@ body:not(:has(.login-wrapper)) .sidebar .brand-logo-pair{display:flex!important;
 body:not(:has(.login-wrapper)) .sidebar .brand-symbol,body.rio-magdalena-theme .sidebar .brand-symbol{display:grid!important;place-items:center!important;width:52px!important;min-width:52px!important;height:52px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
 body:not(:has(.login-wrapper)) .sidebar .brand-symbol img{display:block!important;width:48px!important;height:48px!important;max-width:none!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)) .sidebar .brand-concession{display:none!important}
-</style>  <link rel="stylesheet" href="jefe-menu.css?v=20261214-menu9">
+</style>  <link rel="stylesheet" href="jefe-menu.css?v=20261215-panel-submenu4">
+<style id="zimaticket-compose-polish">
+  .support-content{max-width:1500px;padding:26px clamp(18px,2.4vw,34px) 30px}
+  .layout{grid-template-columns:minmax(370px,.88fr) minmax(0,1.12fr);gap:20px}
+  .compose{position:relative;border:1px solid #d8e5ef;border-radius:18px;background:linear-gradient(160deg,#fff 0%,#fbfdff 76%,#f1f7fb 100%);box-shadow:0 14px 36px #12365712,0 2px 8px #12365708}
+  .compose:before{position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#0b5871,#2184a1 56%,#9bc7d1);content:""}
+  .compose .section-head{position:relative;padding:25px 26px 19px;border-bottom:1px solid #e8eff4;background:linear-gradient(115deg,#eef6fa 0%,#f8fbfd 70%,#f2f8fa 100%)}
+  .compose .section-head .eyebrow{display:inline-flex;margin:0 0 3px;padding:6px 9px;border:1px solid #d8e7ef;border-radius:999px;background:#fff;color:#17617b;font-size:9px;letter-spacing:1.2px}
+  .compose .section-head h2{margin:7px 0 5px;color:#173651;font-size:21px;letter-spacing:-.45px}
+  .compose .section-head p{max-width:390px;color:#687f91;font-size:12px;line-height:1.55}
+  .compose .panel-icon{width:44px;height:44px;border:1px solid #d7e7ed;background:#e5f1f5;color:#11627b;box-shadow:inset 0 1px #fff}
+  .compose form{padding:7px 26px 24px}
+  .compose form>label,.compose .pair label{margin:17px 0 7px;color:#36536c;font-size:10px;font-weight:800;letter-spacing:.045em}
+  .compose input,.compose select,.compose textarea{border:1px solid #d8e3ec;border-radius:10px;background:#fff;color:#1d3852;font-size:12px;box-shadow:0 2px 5px #17385808;transition:border-color .16s,box-shadow .16s,background .16s}
+  .compose input,.compose select{min-height:43px;padding:10px 12px}
+  .compose textarea{min-height:155px;padding:12px 13px;line-height:1.65;resize:vertical}
+  .compose input:hover,.compose select:hover,.compose textarea:hover{border-color:#b8cbd9}
+  .compose input:focus,.compose select:focus,.compose textarea:focus{outline:none;border-color:#36839b;background:#fff;box-shadow:0 0 0 4px #18718c17,0 3px 9px #1738580a}
+  .compose input::placeholder,.compose textarea::placeholder{color:#91a1ae}
+  .compose .pair{gap:13px}
+  .compose .pair>div{min-width:0}
+  .compose .helper{display:flex;gap:8px;margin:12px 0 9px;padding:10px 11px;border:1px solid #e1ebf1;border-radius:10px;background:#f5f9fb;color:#61798d;font-size:10px;line-height:1.55}
+  .compose .helper i{flex:0 0 auto;margin-top:1px;color:#1b7890}
+  .compose .support-expectation{display:flex;gap:10px;margin-top:11px;padding:12px 13px;border:1px solid #dbe9ef;border-radius:11px;background:linear-gradient(110deg,#eff7fa,#f8fbfc);color:#5f7687;font-size:10px;line-height:1.55}
+  .compose .support-expectation>i{flex:0 0 auto;color:#14718a;font-size:15px}
+  .compose .support-expectation strong{color:#274e68;font-size:10px}
+  .compose .form-actions{margin-top:17px;gap:10px}
+  .compose .form-actions .clear-ticket{min-height:44px;border:1px solid #d8e4ec;border-radius:10px;background:#fff;color:#536d82;font-size:11px;transition:background .16s,border-color .16s}
+  .compose .form-actions .clear-ticket:hover{border-color:#bdcfdd;background:#f5f9fc;color:#244b68}
+  .compose .form-actions .primary{min-height:46px;border:1px solid #0b5871;border-radius:10px;background:linear-gradient(110deg,#0b5871,#117995);box-shadow:0 7px 16px #0b587126;color:#fff;font-size:11px;letter-spacing:.02em;transition:transform .16s,box-shadow .16s,filter .16s}
+  .compose .form-actions .primary:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 10px 20px #0b58712e}
+  .compose .form-actions .primary:active{transform:translateY(0)}
+  .compose input:required:valid,.compose textarea:required:valid{border-color:#c9ddd4}
+  @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr);gap:16px}.compose{order:0}.cases{order:1}}
+  @media(max-width:620px){.support-content{padding:16px 12px 24px}.compose{border-radius:15px}.compose .section-head{padding:21px 18px 16px}.compose form{padding:6px 18px 19px}.compose .pair{grid-template-columns:1fr;gap:0}.compose textarea{min-height:135px}.compose .form-actions{grid-template-columns:1fr 1.5fr}}
+  @media(prefers-reduced-motion:reduce){.compose input,.compose select,.compose textarea,.compose .form-actions button{transition:none}}
+  /* Acabado profesional del formulario de solicitud */
+  .compose{border-color:#d9e3ed;border-radius:14px;background:#fff;box-shadow:0 10px 28px #18334f0d,0 1px 3px #18334f08}
+  .compose:before{height:3px;background:#1762a4}
+  .compose .section-head{padding:22px 25px 18px;background:linear-gradient(115deg,#123b60,#155477);border:0;color:#fff}
+  .compose .section-head .eyebrow{margin:0;padding:0;border:0;border-radius:0;background:none;color:#b9dbe9;font-size:9px;font-weight:800;letter-spacing:1.35px}
+  .compose .section-head h2{margin:8px 0 5px;color:#fff;font-size:20px;font-weight:700;letter-spacing:-.3px}
+  .compose .section-head p{color:#d8e7ef;font-size:11px;line-height:1.55}
+  .compose .panel-icon{width:40px;height:40px;border:1px solid #ffffff32;border-radius:11px;background:#ffffff16;color:#fff;box-shadow:none}
+  .compose form{padding:0 25px 22px}
+  .form-context{display:flex;align-items:center;gap:10px;margin:0 -25px 2px;padding:13px 25px;border-bottom:1px solid #e9eef3;background:#f7f9fb}
+  .context-icon{display:grid;width:32px;height:32px;flex:0 0 32px;place-items:center;border:1px solid #dbe6ef;border-radius:9px;background:#fff;color:#1762a4;font-size:14px}
+  .form-context>span:nth-child(2){display:grid;gap:3px}
+  .form-context strong{color:#29445d;font-size:11px;font-weight:750}
+  .form-context small{color:#75879a;font-size:10px}
+  .form-context em{margin-left:auto;color:#7b8997;font-size:9px;font-style:normal;white-space:nowrap}
+  .compose form>label,.compose .pair label{margin:15px 0 6px;color:#334c65;font-size:10px;font-weight:750;letter-spacing:.015em}
+  .compose label[for="subject"]:after,.compose label[for="email"]:after,.compose label[for="description"]:after{content:" *";color:#c44848}
+  .compose input,.compose select,.compose textarea{border-color:#d6e0e9;border-radius:8px;background:#fff;color:#253e56;box-shadow:none;font-size:11px}
+  .compose input,.compose select{min-height:40px;padding:9px 11px}
+  .compose textarea{min-height:140px;padding:11px 12px;line-height:1.6}
+  .compose input:hover,.compose select:hover,.compose textarea:hover{border-color:#b5c5d4}
+  .compose input:focus,.compose select:focus,.compose textarea:focus{border-color:#347aa9;box-shadow:0 0 0 3px #1762a417}
+  .compose .helper{margin:11px 0 8px;padding:9px 10px;border-color:#e1e8ef;border-radius:8px;background:#f7f9fb;color:#61758a;font-size:9px}
+  .compose .helper i{color:#1762a4}
+  .compose .support-expectation{margin-top:9px;padding:10px 11px;border-color:#dce6ed;border-radius:8px;background:#f4f8fb;color:#5e7285;font-size:9px}
+  .compose .support-expectation>i{color:#1762a4}
+  .compose .support-expectation strong{color:#29445d;font-size:10px}
+  .compose .form-actions{margin-top:14px}
+  .compose .form-actions .clear-ticket{min-height:40px;border-color:#d8e1e9;border-radius:8px;background:#fff;color:#51677d;font-size:10px}
+  .compose .form-actions .primary{min-height:42px;border-color:#145b91;border-radius:8px;background:#145b91;box-shadow:0 4px 10px #145b911c;font-size:10px}
+  .compose .form-actions .primary:hover:not(:disabled){background:#104c7b;box-shadow:0 7px 15px #145b9126}
+  .topbar .zima-logout-button{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;padding:0;border:1px solid #cbd9e7;border-radius:9px;background:#edf4fa;color:#173858;box-shadow:0 2px 6px #17385816;transition:background .16s,border-color .16s,color .16s,transform .16s}
+  .topbar .zima-logout-button:hover{transform:translateY(-1px);border-color:#9db8d0;background:#dfeefa;color:#0c477e}
+  .topbar .zima-logout-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .topbar .zima-logout-button:focus-visible{outline:3px solid #83b5d2;outline-offset:2px}
+  .topbar-right{gap:16px}
+  .topbar .profile{display:flex;flex:0 0 auto;align-items:center;gap:10px;min-width:0;padding:5px 0;border:0;background:transparent;box-shadow:none}
+  .topbar .profile .avatar{display:grid;width:40px;height:40px;min-width:40px;flex:0 0 40px;overflow:hidden;place-items:center;border:2px solid #dce8f3;border-radius:50%;background:#eaf1f8;color:#173858;font-size:12px;box-shadow:0 2px 7px #102d5518}
+  .topbar .profile .avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+  .topbar .profile-text{display:flex;min-width:0;flex-direction:column;gap:4px;align-items:flex-start}
+  .topbar .profile-text strong{display:block;max-width:190px;overflow:hidden;padding:0;background:transparent;border:0;border-radius:0;color:#173858;font-size:12px;font-weight:750;line-height:1.25;text-overflow:ellipsis;white-space:nowrap;box-shadow:none}
+  .topbar .profile-text span{display:block;color:#71849a;font-size:10px;line-height:1.2}
+  body .topbar .breadcrumb,body .topbar .breadcrumb a,body .topbar .breadcrumb strong{color:#d9e6f2!important}
+  body .topbar .breadcrumb span{color:#88a4bf!important}
+  body .topbar #sessionName{max-width:190px;margin:0;padding:0!important;overflow:hidden;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;font-size:12px;font-weight:750;line-height:1.25;text-overflow:ellipsis;white-space:nowrap;box-shadow:none!important}
+  body .topbar #supportRole{color:#c4d5e6!important;font-size:10px;line-height:1.2}
+  @media(max-width:620px){.compose .section-head{padding:19px 18px 16px}.compose form{padding:0 18px 18px}.form-context{margin:0 -18px 2px;padding:11px 18px}.form-context small{max-width:220px}.compose textarea{min-height:125px}}
+  @media(max-width:700px){.topbar-right{gap:9px}.topbar .profile{gap:7px}.topbar .profile .avatar{width:36px;height:36px;min-width:36px;flex-basis:36px}.topbar .profile-text strong{max-width:120px}.topbar .profile-text span{display:block!important}.topbar .connection{display:none}}
+</style>
 </head>
 <body class="cert-menu-pending">
   <div class="app-shell">
@@ -75,13 +159,14 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
       <div class="sidebar-bottom"><div class="secure-line"><span class="secure-dot"></span> Conexi&oacute;n segura</div><div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.0.0</span></div></div>
     </aside>
     <main class="main-content">
-      <header class="topbar"><div class="topbar-left"><div class="breadcrumb"><a href="dashboard.html">Inicio</a><span>/</span><strong>ZimaTicket</strong></div></div><div class="topbar-right"><div class="connection"><span class="connection-dot"></span><span>Centro de soporte</span></div><div class="profile"><div class="avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></div><div class="profile-text"><strong id="sessionName">Usuario ZIMA</strong><span id="supportRole">Peaje</span></div></div></div></header>
+      <header class="topbar"><div class="topbar-left"><div class="breadcrumb"><a href="dashboard.html">Inicio</a><span>/</span><strong>ZimaTicket</strong></div></div><div class="topbar-right"><div class="connection"><span class="connection-dot"></span><span>Centro de soporte</span></div><div class="profile"><div class="avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></div><div class="profile-text"><strong id="sessionName">Usuario ZIMA</strong><span id="supportRole">Peaje</span></div></div><button class="zima-logout-button" id="supportLogout" type="button" aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg></button></div></header>
       <div class="support-content">
     <div id="notice" role="status" aria-live="polite"></div>
     <section class="stats" aria-label="Resumen de tickets"><div><i class="bi bi-inbox stat-icon" aria-hidden="true"></i><span>Abiertos<small>Pendientes de revisión</small></span><strong id="openCount">—</strong></div><div><i class="bi bi-arrow-repeat stat-icon" aria-hidden="true"></i><span>En proceso<small>En manos de soporte</small></span><strong id="progressCount">—</strong></div><div><i class="bi bi-check2-circle stat-icon" aria-hidden="true"></i><span>Resueltos<small>Solicitudes atendidas</small></span><strong id="resolvedCount">—</strong></div></section>
     <div class="layout">
       <section class="card compose"><div class="section-head"><span class="panel-icon" aria-hidden="true"><i class="bi bi-pencil-square"></i></span><span class="eyebrow">NUEVA SOLICITUD</span><h2>Describe tu solicitud</h2><p>Incluye los detalles necesarios para que soporte pueda ayudarte.</p></div>
         <form id="ticketForm">
+          <div class="form-context"><span class="context-icon"><i class="bi bi-card-checklist" aria-hidden="true"></i></span><span><strong>Datos de la solicitud</strong><small>Completa la información para que podamos ayudarte.</small></span><em>* Obligatorio</em></div>
           <label for="subject">Asunto</label><input id="subject" required minlength="5" maxlength="120" placeholder="Ej. No puedo generar un certificado">
           <div class="pair"><div><label for="category">Categoría</label><select id="category"><option value="CERTIFICADOS">Certificados</option><option value="ACCESO">Acceso y cuenta</option><option value="INFORMES">Informes</option><option value="OTRO">Otra consulta</option></select></div><div><label for="priority">Prioridad</label><select id="priority"><option value="NORMAL">Normal</option><option value="ALTA">Alta · impide operar</option></select></div></div>
           <label for="email">Correo de contacto</label><input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="tu@correo.com">
@@ -117,7 +202,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
     <div class="success-ticket-code"><span>CÓDIGO DE SEGUIMIENTO</span><strong id="ticketSuccessCode"></strong></div>
     <div class="success-dialog-actions"><button id="closeTicketSuccess" class="secondary" type="button">Cerrar</button><button id="viewNewTicket" class="primary" type="button"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Ver seguimiento</button></div>
   </dialog>
-  <script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261214-menu9"></script><script src="soporte.js?v=20261214-ticket3"></script><script>
+  <script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261215-reports"></script><script src="soporte.js?v=20261214-ticket3"></script><script>
 (function(){
   const ui=window.ZimaUI;
   const sesion=ui&&typeof ui.getSupportSession==='function'?ui.getSupportSession():{};

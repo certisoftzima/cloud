@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   function registerAppServiceWorker() {
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('./service-worker.js').catch(function (error) {
@@ -680,7 +680,7 @@
   function installAdminTicketNotifications(launcher, openSupport) {
     const session = getSupportSession();
     if (!session.token || !/^(ADMIN|ADMINISTRADOR|SOPORTE)$/.test(String(session.rol).trim().toUpperCase()) || /\/login(?:-soporte)?\.html$/i.test(location.pathname)) return;
-    const endpoint = 'https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec';
+    const endpoint = 'https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec';
     const key = 'ZIMA_ADMIN_TICKETS_REVIEWED:' + String(session.usuario).trim().toLowerCase();
     let seen = new Set();
     try {
@@ -751,7 +751,7 @@
       menuBadges.forEach(({link, count}) => {
         count.textContent = text;
         count.hidden = total === 0;
-        link.setAttribute('aria-label', 'ZimaTicket' + (total ? ' · ' + total + ' tickets pendientes' : ''));
+        link.setAttribute('aria-label', 'ZimaTicket' + (total ? ' � ' + total + ' tickets pendientes' : ''));
       });
     }
     const alert = document.createElement('aside');
@@ -796,7 +796,7 @@
         if (!result || !result.ok || result.admin !== true) return;
         const pending = (result.rows || []).filter(row => row.estado === 'ABIERTO' || row.estado === 'EN_PROCESO');
         updateCounts(pending.length);
-        launcher.setAttribute('aria-label', 'Abrir soporte ZimaTicket' + (pending.length ? ' · ' + pending.length + ' tickets pendientes' : ''));
+        launcher.setAttribute('aria-label', 'Abrir soporte ZimaTicket' + (pending.length ? ' � ' + pending.length + ' tickets pendientes' : ''));
         const fresh = pending.filter(row => row.id && !seen.has(String(row.id)));
         attention = fresh;
         if (!pending.length) alert.hidden = true;
@@ -807,7 +807,7 @@
         alert.querySelector('strong').textContent = fresh.length === 1 ? 'Nuevo ZimaTicket' : fresh.length + ' nuevos ZimaTickets';
         alert.querySelector('p').textContent = fresh.length === 1
           ? String(fresh[0].nombre || fresh[0].usuario || 'Un usuario') + ': ' + String(fresh[0].titulo || 'Solicitud de soporte')
-          : 'Hay nuevas solicitudes de soporte esperando revisión del administrador.';
+          : 'Hay nuevas solicitudes de soporte esperando revisi�n del administrador.';
         alert.hidden = false;
         fresh.forEach(row => notified.add(String(row.id)));
         void ring();
@@ -845,7 +845,7 @@
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'zima-menu-close';
-    close.setAttribute('aria-label', 'Cerrar menú');
+    close.setAttribute('aria-label', 'Cerrar men�');
     close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
     sidebar.prepend(close);
     const backdrop = document.createElement('div');
@@ -863,8 +863,8 @@
       else sidebar.removeAttribute('aria-hidden');
       backdrop.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-      toggle.title = open ? 'Cerrar menú' : 'Abrir menú';
+      toggle.setAttribute('aria-label', open ? 'Cerrar men�' : 'Abrir men�');
+      toggle.title = open ? 'Cerrar men�' : 'Abrir men�';
       if (open) close.focus();
       else if (restoreFocus) toggle.focus();
     }
@@ -889,7 +889,7 @@
   }
 
   window.ZimaUI = {
-    apiUrl: 'https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec',
+    apiUrl: 'https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec',
     busy: busy,
     clearSession: clearSession,
     closeModal: closeModal,

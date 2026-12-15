@@ -1,8 +1,8 @@
-﻿(async () => {
+(async () => {
   if (!await ZimaAccess.ready) return;
   'use strict';
   const $ = id => document.getElementById(id);
-  const api = 'https://script.google.com/macros/s/AKfycbziLMUpoTmuPYGvnQUzEyQTWZehWobIQiKxC5UQTX53BVkPgixnATrt6olmZ8B74Rr3DA/exec';
+  const api = 'https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec';
   const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const now = new Date();
   const money = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
@@ -12,8 +12,8 @@
   let rows = [];
   let loaded = false;
   let loading = false;
-  function percentage(value) { return value === null ? 'Sin base de comparación' : `${value > 0 ? '+' : ''}${value.toLocaleString('es-CO',{maximumFractionDigits:1})} %`; }
-  function delta(value) { return `${value > 0 ? '+' : value < 0 ? '−' : ''}${money(Math.abs(value))}`; }
+  function percentage(value) { return value === null ? 'Sin comparacion disponible' : `${value > 0 ? '+' : ''}${value.toLocaleString('es-CO',{maximumFractionDigits:1})} %`; }
+  function delta(value) { return `${value > 0 ? '+' : value < 0 ? '-' : ''}${money(Math.abs(value))}`; }
   function jsonp(payload) {
     return new Promise((resolve,reject) => {
       const callback = '__certDashboard_' + Date.now();
@@ -49,10 +49,16 @@
     $('count').textContent = result.certificados.length;
     $('average').textContent = 'Promedio por certificado: ' + money(result.certificados.length ? result.total/result.certificados.length : 0);
     $('monthly').innerHTML = result.meses.map((m,i) => {
+      if (!m.cantidad && !m.total) return '';
       const p = i ? result.meses[i-1] : totals(year-1).meses[11];
       const d = DashboardCertificados.variacion(m.total,p.total);
-      return `<tr><td>${months[i]}</td><td>${m.cantidad}</td><td>${money(m.total)}</td><td class="${d.diferencia<0?'down':d.diferencia>0?'up':''}">${delta(d.diferencia)}</td><td>${percentage(d.porcentaje)}</td></tr>`;
-    }).join('');
+      return `<tr class="monthly-data-row${i===month?' is-selected':''}" data-month="${i}" tabindex="0" role="button" aria-label="Ver certificados de ${months[i]}"><td>${months[i]}</td><td>${m.cantidad}</td><td>${money(m.total)}</td><td class="${d.diferencia<0?'down':d.diferencia>0?'up':''}">${delta(d.diferencia)}</td><td>${percentage(d.porcentaje)}</td></tr>`;
+    }).join('') || '<tr><td colspan="5" class="empty">No hay actividad mensual para este año y peaje.</td></tr>';
+    $('monthly').querySelectorAll('.monthly-data-row').forEach(row => {
+      const selectMonth = () => { $('month').value = row.dataset.month; render(); };
+      row.addEventListener('click', selectMonth);
+      row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectMonth(); } });
+    });
     const recent = result.certificados.filter(c => Number(date(c).slice(5,7))-1 === month).sort((a,b) => date(b).localeCompare(date(a)));
     $('recent').innerHTML = recent.length ? recent.map(c => `<tr><td>${esc(c.id)}</td><td>${esc(c.peaje)}</td><td>${esc(c.fechaDesde || c.fechaRecaudo)} a ${esc(c.fechaHasta || c.fechaRecaudo)}</td><td>${money(Number(c.totalRecaudoTransbank))}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No hay certificados aprobados para este mes y peaje.</td></tr>';
     draw(result,year,month);
@@ -74,7 +80,6 @@
   async function load() {
     if (loading) return;
     loading = true;
-    ZimaUI.busy('refresh',true,'Actualizando…');
     $('notice').textContent = '';
     $('sync').textContent = 'Consultando certificados…';
     try {
@@ -95,7 +100,7 @@
       $('notice').textContent = (error.message || 'No fue posible actualizar.') + (loaded ? ' Se conservan los últimos datos cargados.' : '');
       $('sync').textContent = loaded ? 'Datos sin actualizar' : 'Sin datos disponibles';
       if(!loaded)$('chart').innerHTML='<div class="cert-load-state cert-load-error">No se pudo cargar el panel. Comprueba la conexión y vuelve a actualizar.</div>';
-    } finally { loading=false; ZimaUI.busy('refresh',false); }
+    } finally { loading=false; }
   }
   if (!session.token) { location.replace('login.html'); return; }
   $('userName').textContent = session.nombre || session.usuario || 'Usuario';
@@ -107,7 +112,9 @@
   $('month').value = now.getMonth();
   $('year').innerHTML = `<option>${now.getFullYear()}</option>`;
   ['year','month','peaje'].forEach(id=>$(id).addEventListener('change',render));
-  $('refresh').addEventListener('click',load);
   $('logout').addEventListener('click',()=> ZimaUI.confirmLogout({redirect:'login.html'}));
   load();
+    window.addEventListener('focus', () => { if (!document.hidden) load(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+    window.setInterval(() => { if (!document.hidden) load(); }, 60000);
 })();
