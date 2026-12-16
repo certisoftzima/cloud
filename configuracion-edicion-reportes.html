@@ -6,20 +6,20 @@
   <meta name="theme-color" content="#102d55">
   <title>Edición de reportes · CERTISOFZIMA</title>
   <link rel="stylesheet" href="zima-brand.css">
-  <link rel="stylesheet" href="jefe-menu.css?v=20261215-panel-submenu4">
+  <link rel="stylesheet" href="jefe-menu.css?v=20261215-clean10">
   <link rel="stylesheet" href="usuarios.css?v=20261215-panel-submenu4">
   <style>
     .report-config{max-width:900px;margin:44px auto;padding:0 24px;color:#183354;font-family:Arial,sans-serif}.report-config header{margin-bottom:24px}.report-config .eyebrow{color:#2870aa;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.report-config h1{margin:8px 0;color:#12365d;font-size:28px}.report-config header p{max-width:650px;color:#64758c;line-height:1.6}.report-config-card{padding:24px;border:1px solid #dce5ef;border-radius:14px;background:#fff;box-shadow:0 8px 24px #1833540a}.report-config-card h2{margin:0 0 7px;font-size:17px}.report-config-card>p{margin:0 0 18px;color:#64758c;line-height:1.5}.report-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.report-period{display:flex;align-items:center;gap:12px;min-height:66px;padding:14px;border:1px solid #dce5ef;border-radius:10px;background:#fbfdff;font-weight:700}.report-period:has(input:checked){border-color:#9bc5e5;background:#f0f7fd;color:#164e82}.report-period input{width:19px;height:19px;accent-color:#155ca1}.report-config-actions{display:flex;align-items:center;gap:14px;margin-top:20px}.report-config-actions button{margin:0;background:#155ca1;color:white}.report-config-note{font-size:12px;color:#64758c}.report-config-notice{min-height:20px;margin:14px 0 0;color:#216d4b;font-weight:700}.report-config-notice.error{color:#a42d32}@media(max-width:700px){.report-config{margin:20px auto;padding:0 14px}.report-config h1{font-size:23px}.report-periods{grid-template-columns:1fr}.report-config-card{padding:18px}}
   </style>
-</head>
+<style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script></head>
 <body class="jefe-menu-limpio cert-menu-pending">
   <aside class="sidebar"><div class="brand-block"><img src="img/logo-zima-menu.png" alt="ZIMA"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="Navegación principal"></nav><button id="logout" type="button">Cerrar sesión</button></aside>
   <main class="main report-config">
-    <header><div class="eyebrow">Panel · Configuración</div><h1>Edición de reportes</h1><p>Habilita los periodos en los que las cuentas con acceso al Panel podrán editar los datos de reportes.</p></header>
+    <header><div class="eyebrow">Usuarios y permisos · Configuración</div><h1>Edición de reportes</h1><p>Habilita los periodos en los que las cuentas con acceso a Reportes Excel podrán editar los datos de reportes.</p></header>
     <section class="report-config-card" aria-labelledby="period-title">
-      <h2 id="period-title">Periodos habilitados</h2><p>La selección se aplica de forma general a los usuarios con acceso al Panel.</p>
+      <h2 id="period-title">Periodos habilitados</h2><p>La selección se aplica de forma general a los usuarios con acceso a Reportes Excel.</p>
       <div class="report-periods">
-        <label class="report-period"><input type="checkbox" name="periodo" value="turno"> Por turno</label>
+        <label class="report-period"><input type="checkbox" name="periodo" value="turno" disabled> Por turno (requiere detalle de turnos)</label>
         <label class="report-period"><input type="checkbox" name="periodo" value="dia"> Por día</label>
         <label class="report-period"><input type="checkbox" name="periodo" value="mes"> Por mes</label>
         <label class="report-period"><input type="checkbox" name="periodo" value="anio"> Por año</label>
@@ -28,9 +28,9 @@
       <p id="notice" class="report-config-notice" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261215-reports"></script>
+  <script src="zima-ui.js?v=20261215-clean10"></script><script src="certificados-accesos.js?v=3.3.0"></script>
   <script>
-    (async function(){'use strict';if(!await ZimaAccess.ready)return;const notice=document.getElementById('notice'),save=document.getElementById('save'),checks=()=>Array.from(document.querySelectorAll('[name=periodo]'));try{const r=await ZimaAccess.api('configuracionedicionreportes');if(!r.ok)throw Error(r.error);checks().forEach(i=>i.checked=r.permisos.includes(i.value))}catch(e){notice.textContent=e.message;notice.classList.add('error')}save.addEventListener('click',async()=>{save.disabled=true;notice.textContent='Guardando…';notice.classList.remove('error');try{const r=await ZimaAccess.api('guardarpermisosedicionreportes',{permisos:checks().filter(i=>i.checked).map(i=>i.value)},true);if(!r.ok)throw Error(r.error);notice.textContent=r.mensaje}catch(e){notice.textContent=e.message;notice.classList.add('error')}finally{save.disabled=false}});document.getElementById('logout').addEventListener('click',()=>ZimaUI.confirmLogout())})();
+    (async function(){'use strict';if(!await ZimaAccess.ready)return;const notice=document.getElementById('notice'),save=document.getElementById('save'),checks=()=>Array.from(document.querySelectorAll('[name=periodo]'));try{const r=await ZimaAccess.api('configuracionedicionreportes');if(!r.ok)throw Error(r.error);checks().forEach(i=>i.checked=r.permisos.includes(i.value))}catch(e){notice.textContent=e.message;notice.classList.add('error')}save.addEventListener('click',async()=>{save.disabled=true;notice.textContent='Guardando…';notice.classList.remove('error');try{const r=await ZimaAccess.api('guardarpermisosedicionreportes',{permisos:checks().filter(i=>i.checked).map(i=>i.value)},true);if(!r.ok)throw Error(r.error);notice.textContent=r.mensaje;document.dispatchEvent(new CustomEvent('zima:periodos',{detail:r.permisos}))}catch(e){notice.textContent=e.message;notice.classList.add('error')}finally{save.disabled=false}});document.getElementById('logout').addEventListener('click',()=>ZimaUI.confirmLogout())})();
   </script>
 </body>
 </html>

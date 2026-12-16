@@ -4,8 +4,16 @@
  const $=id=>document.getElementById(id),esc=ReportesExcel.escape,user=String(ZimaAccess.usuario.usuario||ZimaUI.getSupportSession().usuario||'').trim().toLowerCase();
  let db=null,records=[],active=null,preview=null,opening=0,busy=false,dailyRows=[],tolls=[];
  const status=(message,error=false)=>{$('reportStatus').textContent=message;$('reportStatus').classList.toggle('error',error)};
- function openDatabase(){return new Promise((resolve,reject)=>{const request=indexedDB.open('CERTISOFZIMA_REPORTES',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('archivos'))request.result.createObjectStore('archivos',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(Error('No se pudo abrir el almacenamiento del navegador.'))})}
- function storage(mode,operation){return new Promise((resolve,reject)=>{const tx=db.transaction('archivos',mode),request=operation(tx.objectStore('archivos'));let result;request.onsuccess=()=>{result=request.result};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(Error('No se pudo guardar el archivo. Revisa el espacio disponible en el navegador.'));tx.onabort=()=>reject(Error('No se pudo completar el guardado del archivo.'))})}
+ const sessionFiles=new Map();
+ function openDatabase(){return Promise.resolve(true)}
+ function storage(mode,operation){return Promise.resolve(operation({getAll:()=>[...sessionFiles.values()],put:record=>sessionFiles.set(record.id,record),delete:id=>sessionFiles.delete(id)}))}
+ function clearPreview(){
+  ++opening;active=null;preview=null;
+  $('reportFrame').srcdoc='';$('reportFrame').hidden=true;$('documentEmpty').hidden=false;
+  $('importWarnings').hidden=true;$('importWarnings').innerHTML='';$('viewerTitle').textContent='Vista de la primera hoja';$('reportMeta').textContent='Selecciona un archivo para comenzar.';$('sourceSheet').textContent='';
+  $('reportDate').value='';$('reportToll').value='';$('reportFile').value='';
+  ['downloadOriginal','saveReport','reportDate','reportToll','reportZoom'].forEach(id=>$(id).disabled=true);
+ }
  async function refresh(){records=(await storage('readonly',s=>s.getAll())).filter(r=>r.owner===user).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));drawList()}
  function drawList(){
   $('reportCount').textContent=records.length;
@@ -31,14 +39,15 @@
   const request=++opening;status('Abriendo primera hoja…');try{const result=await ReportesExcel.read(await record.file.arrayBuffer());if(request!==opening)return;show(record,result);status(result.warnings.length?'Informe abierto con avisos. Revisa los detalles sobre el documento.':'Informe abierto. Se muestran los datos del archivo original.')}catch(e){if(request===opening)status(e.message,true)}
  }
  $('reportFile').addEventListener('change',async event=>{
-  const file=event.target.files[0];if(!file||busy)return;section('upload');
+  const file=event.target.files[0];if(!file||busy)return;clearPreview();section('upload');
   if(!/\.xlsx$/i.test(file.name)){status('Selecciona un archivo Excel .xlsx. No se cargó el archivo.',true);event.target.value='';return}
   if(file.size>20*1024*1024){status('El archivo supera el límite de 20 MB. No se cargó parcialmente.',true);event.target.value='';return}
-  busy=true;++opening;event.target.disabled=true;status('Leyendo y verificando la primera hoja del Excel…');
+  busy=true;const uploadRequest=++opening;event.target.disabled=true;status('Leyendo y verificando la primera hoja del Excel…');
   try{
    const buffer=await file.arrayBuffer(),result=await ReportesExcel.read(buffer);
    // La huella identifica el archivo exacto; no se modifica ni se vuelve a generar.
    const digest=await crypto.subtle.digest('SHA-256',buffer),hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''),id=user+':'+hash;
+   if(uploadRequest!==opening)return;
    const previous=records.find(r=>r.id===id),record=previous||{id,owner:user,name:file.name,size:file.size,createdAt:new Date().toISOString(),sheetName:result.name,file:new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),sha256:hash};
    if(!previous)await storage('readwrite',store=>store.put(record));
    await refresh();show(record,result);status(previous?'Este archivo ya estaba cargado. Se abrió su primera hoja.':result.warnings.length?'Archivo cargado con avisos. Revisa los detalles antes de usarlo.':'Excel cargado. La primera hoja está lista para revisar y guardar sus datos.');
@@ -110,14 +119,15 @@
   try{
    const response=await ZimaAccess.api('guardarinforme',{fecha:$('reportDate').value,peaje:$('reportToll').value,hash:record.sha256,archivo:record.name,hoja:source.name,detalle:{rowCount:source.rowCount,columnCount:source.columnCount,cells:source.cells,warnings:source.warnings}},true);
    if(!response.ok){
-    if(response.error==='Acción no disponible o sin permiso en Certificados.')throw Error('La implementación de Apps Script todavía no reconoce Guardar informe. Copia el code.gs versión 3.2.0-informes y actualiza la implementación seleccionando Nueva versión. Los datos del Excel siguen disponibles para reintentar.');
+    if(response.error==='Acción no disponible o sin permiso en Certificados.')throw Error('La implementación de Apps Script todavía no reconoce Guardar informe. Copia el code.gs versión 3.3.0 y actualiza la implementación seleccionando Nueva versión. Los datos del Excel siguen disponibles para reintentar.');
     throw Error(response.error||'No fue posible guardar el informe.');
    }
-   status(response.mensaje);await loadDaily();$('dailyDate').value=response.informe.fecha;$('dailyToll').value=response.informe.peaje;renderDaily();section('daily');await openDaily(response.informe.id);
+   await storage('readwrite',store=>store.delete(record.id));clearPreview();await refresh();status(response.mensaje);await loadDaily();$('dailyDate').value=response.informe.fecha;$('dailyToll').value=response.informe.peaje;renderDaily();section('daily');await openDaily(response.informe.id);
   }catch(e){status(e.message,true)}finally{busy=false;$('saveReport').disabled=!preview||!tolls.length;$('reportFile').disabled=!db}
  };
 
+ window.addEventListener('pagehide',()=>{sessionFiles.clear();records=[];clearPreview();drawList()});
  $('logout').onclick=()=>ZimaUI.confirmLogout();
  loadTolls();loadDaily();
- try{db=await openDatabase();await refresh();if(records.length)await openRecord(records[0].id)}catch(e){$('reportFile').disabled=true;status(e.message,true)}
+ try{db=await openDatabase();await refresh();clearPreview()}catch(e){$('reportFile').disabled=true;status(e.message,true)}
 })();

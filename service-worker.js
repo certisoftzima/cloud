@@ -1,5 +1,5 @@
 // CAMBIO SANTA ISABEL: versión nueva para que el navegador descargue el login actualizado.
-const CACHE_NAME = 'zima-shell-v5';
+const CACHE_NAME = 'zima-shell-v3.3.0';
 const APP_SHELL = ['./login.html', './manifest.webmanifest', './img/icons/zima-192.png', './img/icons/zima-512.png'];
 
 self.addEventListener('install', event => {

@@ -1,0 +1,13 @@
+@media print{
+ @page{size:A4 landscape;margin:16mm 12mm}
+ .sidebar,.no-print,#logout,#zimaSupportLauncher{display:none!important}
+ body{background:white!important;color:#142d48!important;font:10pt Arial!important}
+ body .main{margin:0!important;padding:0!important;width:100%!important}
+ .admin-page{max-width:none!important;margin:0!important;padding:0!important}
+ .admin-card{box-shadow:none!important;border:0!important;padding:0!important}
+ .admin-table-wrap{overflow:visible!important}
+ table{width:100%!important;border-collapse:collapse!important;font-size:9pt!important}
+ th,td{padding:8px!important;border-bottom:1px solid #ccd5df!important;overflow-wrap:anywhere}
+ thead{display:table-header-group}tfoot{display:table-row-group;font-weight:bold}
+ tr{break-inside:avoid}h1{font-size:22pt;color:#12365d}.eyebrow{font-weight:bold;letter-spacing:2px}
+}

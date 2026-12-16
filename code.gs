@@ -1,6 +1,6 @@
 /* CERTISOFZIMA: certificados manuales, accesos por usuario y soporte. */
 const ZIMA = {
-  "VERSION": "3.2.0-informes",
+  "VERSION": "3.3.0",
   "SPREADSHEET_PROPERTY": "ZIMA_SPREADSHEET_ID",
   "SHEET_AUDITORIA": "AUDITORIA",
   "SHEET_CONFIG": "CONFIG",
@@ -77,6 +77,8 @@ const ZIMA = {
   "VALORES_DIARIOS_HEADERS": ["ID","FECHA","ANIO","PEAJE","VEHICULOS","TARIFA_FOSEVI","TOTAL_FOSEVI","VALOR_TRANSBANK","CREADO_POR","CREADO_EN","ACTUALIZADO_POR","ACTUALIZADO_EN"]
 };
 const TICKET_HEADERS = ["id","requestId","fecha","usuario","nombre","peaje","email","categoria","prioridad","titulo","mensaje","estado","respuesta","updatedAt","conversacion"];
+// Se reutiliza únicamente durante esta ejecución, sin cachear permisos entre solicitudes.
+let ZIMA_SPREADSHEET_RUNTIME_ = null;
 
 // Ejecutar desde el editor de Apps Script, una sola vez.
 // Antes, agregar ZIMA_ADMIN_PASSWORD_INICIAL en Propiedades de la secuencia de comandos.
@@ -90,7 +92,7 @@ function configurarPrimerGranAdmin(){
   const nombre=String(props.getProperty('ZIMA_ADMIN_NOMBRE_INICIAL')||'Gran Administrador').trim();
   const password=String(props.getProperty('ZIMA_ADMIN_PASSWORD_INICIAL')||'');
   if(!/^[a-zA-Z0-9._-]{3,80}$/.test(usuario))throw Error('El usuario debe tener entre 3 y 80 letras, números, puntos, guiones o guiones bajos.');
-  if(password.trim().length<8)throw Error('Agregue la propiedad ZIMA_ADMIN_PASSWORD_INICIAL con su contraseña de al menos 8 caracteres y vuelva a ejecutar configurarPrimerGranAdmin.');
+  if(password.trim().length<12)throw Error('Agregue la propiedad ZIMA_ADMIN_PASSWORD_INICIAL con su contraseña de al menos 12 caracteres y vuelva a ejecutar configurarPrimerGranAdmin.');
   let id=String(props.getProperty(ZIMA.SPREADSHEET_PROPERTY)||'').trim();
   if(!id){
    const ss=SpreadsheetApp.getActiveSpreadsheet()||SpreadsheetApp.create('CERTISOFZIMA · Certificados');
@@ -459,9 +461,26 @@ function obtenerUsuariosDesdeHoja_(sh) {
     });
 }
 
-function autenticarUsuario(usuario,password,portal){
+function comprobarCredenciales_(usuario,password){
+ const lock=LockService.getScriptLock();lock.waitLock(30000);
+ try{
+ const props=PropertiesService.getScriptProperties(),key='LOGIN_GUARD_'+hashContrasena_(String(usuario||'').trim().toLowerCase());
+ let guard;try{guard=JSON.parse(props.getProperty(key)||'{}')}catch(e){guard={}}
+ const now=Date.now();
+ if(Number(guard.until)>now)return {ok:false,mensaje:'Acceso bloqueado temporalmente. Intenta en '+Math.ceil((guard.until-now)/60000)+' minutos.'};
  const u=buscarUsuario_(usuario);
- if(!u||!verificarContrasena_(password,u.CONTRASENA))return {ok:false,mensaje:'Usuario o contraseña incorrectos.'};
+ if(!u||!verificarContrasena_(password,u.CONTRASENA)){
+ guard.failures=Number(guard.failures||0)+1;
+ if(guard.failures>=5){guard.level=Math.min(6,Number(guard.level||0)+1);guard.until=now+30*60000*Math.pow(2,guard.level-1);guard.failures=0;}
+ props.setProperty(key,JSON.stringify(guard));
+ return {ok:false,mensaje:guard.until>now?'Acceso bloqueado por '+(30*Math.pow(2,guard.level-1))+' minutos.':'Usuario o contraseña incorrectos.'};
+ }
+ props.deleteProperty(key);return {ok:true,cuenta:u};
+ }finally{lock.releaseLock()}
+}
+function autenticarUsuario(usuario,password,portal){
+ const credentials=comprobarCredenciales_(usuario,password);if(!credentials.ok)return credentials;
+ const u=credentials.cuenta;
  if(!cuentaHabilitada_(u))return {ok:false,mensaje:'Tu cuenta no está habilitada en Certificados. Solicita acceso al gran administrador.'};
  const r=autenticarUsuarioBase_(usuario,password,portal);
  if(r.ok){r.permisos=permisosCertificados_(u);r.permisosEdicionReportes=permisosEdicionReportes_(u);r.granAdmin=esGranAdministrador_(u);r.usuarioData.permisos=r.permisos;r.usuarioData.permisosEdicionReportes=r.permisosEdicionReportes;r.usuarioData.granAdmin=r.granAdmin;}
@@ -469,6 +488,7 @@ function autenticarUsuario(usuario,password,portal){
 }
 
 function crearSesion_(usuarioSesion) {
+  usuarioSesion=Object.assign({},usuarioSesion,{lastActivity:Date.now()});
 
   const token =
     Utilities.getUuid() +
@@ -478,6 +498,10 @@ function crearSesion_(usuarioSesion) {
   const cache =
     CacheService.getScriptCache();
 
+  const accountKey='ZIMA_ACTIVE_'+hashContrasena_(String(usuarioSesion.usuario||'').trim().toLowerCase());
+  const previous=cache.get(accountKey);
+  if(previous)cache.remove(ZIMA.SESSION_PREFIX+previous);
+  cache.put(accountKey,token,ZIMA.SESSION_SECONDS);
   cache.put(
     ZIMA.SESSION_PREFIX + token,
     JSON.stringify(
@@ -514,7 +538,13 @@ function obtenerSesion_(token) {
 
   try {
 
-    return JSON.parse(raw);
+    const session=JSON.parse(raw),now=Date.now();
+    const accountKey='ZIMA_ACTIVE_'+hashContrasena_(String(session.usuario||'').trim().toLowerCase());
+    if(cache.get(accountKey)!==token||!session.lastActivity||now-Number(session.lastActivity)>=300000){cache.remove(ZIMA.SESSION_PREFIX+token);return null;}
+    session.lastActivity=now;
+    cache.put(accountKey,token,ZIMA.SESSION_SECONDS);
+    cache.put(ZIMA.SESSION_PREFIX+token,JSON.stringify(session),ZIMA.SESSION_SECONDS);
+    return session;
 
   } catch (e) {
 
@@ -554,7 +584,7 @@ function obtenerContextoUsuario_(data){
  const u=buscarUsuario_(s.usuario);
  if(!u||String(u.ESTADO).toUpperCase()!=='ACTIVO'||!cuentaHabilitada_(u))return {ok:false,error:'Cuenta inactiva o sin acceso a Certificados.'};
  const cambio=new Date(u.FECHA_CAMBIO_CONTRASENA).getTime();if(cambio&&(!s.loginAt||new Date(s.loginAt).getTime()<cambio))return {ok:false,error:'La contraseña cambió. Inicie sesión nuevamente.'};
- return {ok:true,sesion:Object.assign({},s,{rol:u.ROL,peaje:u.PEAJE,nombre:u.NOMBRE,PEAJES_CERTIFICADOS:u.PEAJES_CERTIFICADOS||'',permisos:permisosCertificados_(u),permisosEdicionReportes:permisosEdicionReportes_(u),granAdmin:esGranAdministrador_(u)})};
+ return {ok:true,sesion:Object.assign({},s,{rol:u.ROL,peaje:u.PEAJE,nombre:u.NOMBRE,foto:obtenerFotoUsuarioPersistente_(u.USUARIO,u.FOTO),PEAJES_CERTIFICADOS:u.PEAJES_CERTIFICADOS||'',permisos:permisosCertificados_(u),permisosEdicionReportes:permisosEdicionReportes_(u),granAdmin:esGranAdministrador_(u)})};
 }
 
 function buscarUsuario_(usuario) {
@@ -562,8 +592,8 @@ function buscarUsuario_(usuario) {
   const ss =
     getSpreadsheet_();
 
-  const sh =
-    prepararHojaUsuarios_(ss);
+  const sh = ss.getSheetByName(ZIMA.SHEET_USUARIOS);
+  if(!sh)return null;
 
   const usuarios =
     obtenerUsuariosDesdeHoja_(sh);
@@ -994,11 +1024,13 @@ function obtenerColumnaCambioContrasena_(sh) {
 }
 
 function renovarContrasena_(datos) {
+  const credentials=comprobarCredenciales_(datos.usuario,datos.passwordActual);
+  if(!credentials.ok)throw Error(credentials.mensaje);
   const usuario = String(datos.usuario || '').trim().toLowerCase();
   const actual = String(datos.passwordActual || '');
   const nueva = String(datos.nuevaContrasena || '');
   if (!usuario || !actual) throw new Error('Ingrese usuario y contraseña actual.');
-  if (nueva.trim().length < 6) throw new Error('La nueva contraseña debe tener al menos 6 caracteres.');
+  if (nueva.trim().length < 12) throw new Error('La nueva contraseña debe tener al menos 12 caracteres.');
   if (nueva !== String(datos.confirmarContrasena || '')) throw new Error('Las contraseñas no coinciden.');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -1039,17 +1071,19 @@ function listarUsuariosInterno_() {
     .map(function(u) {
       const copia = Object.assign({}, u);
       delete copia.CONTRASENA;
+      copia.FOTO = obtenerFotoUsuarioPersistente_(u.USUARIO,u.FOTO);
       return copia;
     });
 }
 
-function doGet(e){const p=e&&e.parameter||{};try{const writes=['login','logout','crearusuario','actualizarusuario','guardarpeajes','guardarpermisosedicionreportes','guardartarifafosevi','guardarvalordiario','guardarcertificadorecaudo','crearticket','actualizarticket','responderticket','actualizarperfil','soporte','reportarsoporte'];return jsonOutput_(writes.indexOf(String(p.action).toLowerCase())!==-1?apiPost(p):apiGet(p),p.callback)}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)},p.callback)}}
+function doGet(e){const p=e&&e.parameter||{};try{const writes=['login','logout','crearusuario','actualizarusuario','guardarpeajes','guardarpermisosedicionreportes','guardartarifafosevi','guardarvalordiario','guardarcertificadorecaudo','crearticket','actualizarticket','responderticket','actualizarperfil','soporte','reportarsoporte'];return jsonOutput_(writes.indexOf(String(p.action).toLowerCase())!==-1?{ok:false,error:'Esta operación requiere POST.'}:apiGet(p),p.callback)}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)},p.callback)}}
 
 function doPost(e){try{return jsonOutput_(apiPost(parsePost_(e)))}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)})}}
 
 function apiGet(data){
  data=data||{};const a=String(data.action||'sesion').toLowerCase();
  if(a==='sesion')return obtenerSesionRespuesta_(data);
+ if(a==='consolidadocertificados')return consolidadoCertificados_(data);
  if(a==='usuarios')return listarUsuariosAutorizados_(data);
  if(a==='peajes')return listarCatalogoPeajesAutorizado_(data);
  if(a==='configuracionedicionreportes')return obtenerConfiguracionEdicionReportes_(data);
@@ -1059,7 +1093,7 @@ function apiGet(data){
  if(a==='informesdiarios')return listarInformesDiarios_(data);
  if(a==='detalleinforme')return obtenerDetalleInforme_(data);
  const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
- if(a==='certificadosrecaudo')return listarCertificadosRecaudo_(data);
+ if(a==='certificadosrecaudo')return listarCertificadosRecaudo_(data,c);
  if(a==='perfil')return obtenerPerfilUsuario_(data);
  if(a==='tickets'&&tienePermiso_(c.sesion,'soporte'))return listarTickets_(data);
  if(a==='auditoria'&&esGranAdministrador_(c.sesion))return listarAuditoria_(data);
@@ -1067,6 +1101,14 @@ function apiGet(data){
 }
 
 function obtenerSesionRespuesta_(data){const c=obtenerContextoUsuario_(data);return c.ok?Object.assign({ok:true},c.sesion):c}
+
+function consolidadoCertificados_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ const periodos=leerConfiguracionEdicionReportes_();
+ if(['dia','mes','anio'].indexOf(data.periodo)===-1||periodos.indexOf(data.periodo)===-1||!tienePermiso_(c.sesion,'reportes'))return {ok:false,error:'Este periodo no está habilitado para tu cuenta.'};
+ const result=listarCertificadosRecaudo_(data,c);
+ return result.ok?Object.assign({},c.sesion,result):result;
+}
 
 function apiPost(data){
  data=data||{};const a=String(data.action||'').toLowerCase();
@@ -1099,7 +1141,8 @@ function getCertificadosRecaudoSheet_() {
 }
 
 function leerCertificadosRecaudo_() {
-  const sh = getCertificadosRecaudoSheet_();
+  const sh = getSpreadsheet_().getSheetByName(ZIMA.SHEET_CERTIFICADOS_RECAUDO);
+  if(!sh)return [];
   if (sh.getLastRow() < 2) return [];
   const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(value) { return String(value || '').trim(); });
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, headers.length).getValues();
@@ -1110,10 +1153,10 @@ function leerCertificadosRecaudo_() {
   }).filter(function(item) { return String(item.ID || '').trim(); });
 }
 
-function listarCertificadosRecaudo_(params) {
-  const ctx = obtenerContextoUsuario_(params || {});
+function listarCertificadosRecaudo_(params,contextoVerificado) {
+  const ctx = contextoVerificado || obtenerContextoUsuario_(params || {});
   if (!ctx.ok) return ctx;
-  if (!["panel","historial","certificados"].some(function(p){return tienePermiso_(ctx.sesion,p)})) return {ok:false,error:'Este espacio está disponible solo para Jefe de Recaudo, Administración central y Soporte.'};
+  if (!["panel","historial","certificados","reportes"].some(function(p){return tienePermiso_(ctx.sesion,p)})) return {ok:false,error:'Este espacio está disponible solo para usuarios con acceso a reportes o certificados.'};
   const registrosIpRev = [];
   const permitidos=peajesPermitidosUsuario_(ctx.sesion);
   const rows = leerCertificadosRecaudo_().filter(function(item){return peajesCertificado_(item.PEAJE).every(function(p){return permitidos.indexOf(p)!==-1})}).map(function(item) {
@@ -1349,7 +1392,7 @@ function gestionarAccesos_(action,data){
   if(role!=='GRAN_ADMIN'&&enabled&&!p.length)return {ok:false,error:'Seleccione al menos un acceso para habilitar la cuenta.'};
   const name=String(data.nombre||'').trim(),password=String(data.password||'');
   if(!name||!String(data.usuario||'').trim())return {ok:false,error:'Complete usuario y nombre.'};
-  if((!previous||password)&&password.length<6)return {ok:false,error:'La contraseña debe tener al menos 6 caracteres.'};
+  if((!previous||password)&&password.length<12)return {ok:false,error:'La contraseña debe tener al menos 12 caracteres.'};
   if(role!=='GRAN_ADMIN'&&enabled&&p.indexOf('certificados')!==-1&&!peajesPermitidos.length)return {ok:false,error:'Asigna al menos un peaje a quien puede generar certificados.'};
   const item=Object.assign({},previous||{ID:Utilities.getUuid(),USUARIO:String(data.usuario).trim(),FECHA_CREACION:new Date(),PEAJE:'TODOS',ESTADO:'ACTIVO'},
    {NOMBRE:name,ROL:role,ESTADO:enabled?'ACTIVO':(previous&&previous.ESTADO||'ACTIVO'),HABILITADO_CERTIFICADOS:enabled?'SI':'NO',PERMISOS_CERTIFICADOS:JSON.stringify(p),PEAJES_CERTIFICADOS:JSON.stringify(peajesPermitidos)});
@@ -2214,6 +2257,7 @@ function obtenerUsuario_() {
 }
 
 function getSpreadsheet_() {
+  if(ZIMA_SPREADSHEET_RUNTIME_)return ZIMA_SPREADSHEET_RUNTIME_;
 
   const id =
     PropertiesService
@@ -2231,9 +2275,10 @@ function getSpreadsheet_() {
 
   try {
 
-    return SpreadsheetApp.openById(
+    ZIMA_SPREADSHEET_RUNTIME_ = SpreadsheetApp.openById(
       id
     );
+    return ZIMA_SPREADSHEET_RUNTIME_;
 
   } catch (e) {
 
@@ -2365,12 +2410,11 @@ function esGranAdministrador_(s){
 function permisosCertificados_(u){
  const todos=['panel','certificados','historial','soporte','reportes','reportesConfig','tarifasFosevi','ingresoTransbank','auditoriaValores','usuarios'];if(esGranAdministrador_(u))return todos;
  let p=u.PERMISOS_CERTIFICADOS||u.permisos||[];if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p=[]}}
- return Array.isArray(p)?todos.filter(function(k){return k!=='usuarios'&&p.indexOf(k)!==-1}):[];
+ return Array.isArray(p)?todos.filter(function(k){return k!=='usuarios'&&(k!=='auditoriaValores'||esAdministradorValores_(u))&&p.indexOf(k)!==-1}):[];
 }
 
 function permisosEdicionReportes_(u){
  const todos=['turno','dia','mes','anio'];
- if(esGranAdministrador_(u))return todos;
  return leerConfiguracionEdicionReportes_();
 }
 
@@ -2462,7 +2506,7 @@ function guardarValorDiario_(data){
 function listarAuditoriaValores_(data){
  const c=obtenerContextoUsuario_(data);if(!c.ok)return c;if(!tienePermiso_(c.sesion,'auditoriaValores'))return {ok:false,error:'Tu cuenta no tiene permiso para consultar la auditoría de valores.'};
  const sh=getSpreadsheet_().getSheetByName(ZIMA.SHEET_AUDITORIA);if(!sh||sh.getLastRow()<2)return {ok:true,rows:[]};
- const start=Math.max(2,sh.getLastRow()-999),rows=sh.getRange(start,1,sh.getLastRow()-start+1,7).getValues().reverse().filter(function(r){return ['FOSEVI_RATE','DAILY_VALUES'].indexOf(String(r[1]||''))!==-1}).map(function(r){return {fecha:r[0] instanceof Date?r[0].toISOString():String(r[0]||''),accion:String(r[1]||''),id:String(r[2]||''),periodo:String(r[3]||''),usuario:String(r[4]||''),detalle:String(r[5]||'')}});
+ const start=Math.max(2,sh.getLastRow()-999),rows=sh.getRange(start,1,sh.getLastRow()-start+1,7).getValues().reverse().filter(function(r){return ['FOSEVI_RATE','DAILY_VALUES','CERTIFICADO_RECAUDO','CERTIFICADO_RECAUDO_CORREGIDO','CERTIFICADO_RECAUDO_ANULADO','INFORME_DIARIO'].indexOf(String(r[1]||''))!==-1}).map(function(r){return {fecha:r[0] instanceof Date?r[0].toISOString():String(r[0]||''),accion:String(r[1]||''),id:String(r[2]||''),periodo:String(r[3]||''),usuario:String(r[4]||''),detalle:String(r[5]||'')}});
  return {ok:true,rows:rows};
 }
 
@@ -2525,7 +2569,8 @@ function guardarInformeDiario_(data){
 
 function cuentaHabilitada_(u){return esGranAdministrador_(u)||(['JEFE','COORDINADOR_RECAUDO','SOPORTE'].indexOf(String(u.ROL||u.rol||'').trim().toUpperCase())!==-1&&String(u.HABILITADO_CERTIFICADOS||'').toUpperCase()==='SI')}
 
-function tienePermiso_(s,p){return esGranAdministrador_(s)||permisosCertificados_(s).indexOf(p)!==-1}
+function tienePermiso_(s,p){if(p==='auditoriaValores'&&!esAdministradorValores_(s))return false;return esGranAdministrador_(s)||permisosCertificados_(s).indexOf(p)!==-1}
+function esAdministradorValores_(s){return esGranAdministrador_(s)||['ADMIN','ADMINISTRADOR'].indexOf(String(s&&(s.rol||s.ROL)||'').toUpperCase())!==-1}
 
 function autenticarUsuarioBase_(
   usuario,

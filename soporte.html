@@ -52,7 +52,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-logo-pair{display:flex!important;
 body:not(:has(.login-wrapper)) .sidebar .brand-symbol,body.rio-magdalena-theme .sidebar .brand-symbol{display:grid!important;place-items:center!important;width:52px!important;min-width:52px!important;height:52px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
 body:not(:has(.login-wrapper)) .sidebar .brand-symbol img{display:block!important;width:48px!important;height:48px!important;max-width:none!important;object-fit:contain!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
 body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)) .sidebar .brand-concession{display:none!important}
-</style>  <link rel="stylesheet" href="jefe-menu.css?v=20261215-panel-submenu4">
+</style>  <link rel="stylesheet" href="jefe-menu.css?v=20261215-clean10">
 <style id="zimaticket-compose-polish">
   .support-content{max-width:1500px;padding:26px clamp(18px,2.4vw,34px) 30px}
   .layout{grid-template-columns:minmax(370px,.88fr) minmax(0,1.12fr);gap:20px}
@@ -137,7 +137,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
   @media(max-width:620px){.compose .section-head{padding:19px 18px 16px}.compose form{padding:0 18px 18px}.form-context{margin:0 -18px 2px;padding:11px 18px}.form-context small{max-width:220px}.compose textarea{min-height:125px}}
   @media(max-width:700px){.topbar-right{gap:9px}.topbar .profile{gap:7px}.topbar .profile .avatar{width:36px;height:36px;min-width:36px;flex-basis:36px}.topbar .profile-text strong{max-width:120px}.topbar .profile-text span{display:block!important}.topbar .connection{display:none}}
 </style>
-</head>
+<style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script></head>
 <body class="cert-menu-pending">
   <div class="app-shell">
     <aside class="sidebar">
@@ -156,7 +156,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
         <a class="nav-item active" href="soporte.html" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><path d="M5 13h2v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zm14 0h-2v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2zM17 19a5 5 0 0 1-5 3h-1"/></svg></span><span>ZimaTicket</span></a>
         
       </nav>
-      <div class="sidebar-bottom"><div class="secure-line"><span class="secure-dot"></span> Conexi&oacute;n segura</div><div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.0.0</span></div></div>
+      <div class="sidebar-bottom"><div class="secure-line"><span class="secure-dot"></span> Conexi&oacute;n segura</div><div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.3.0</span></div></div>
     </aside>
     <main class="main-content">
       <header class="topbar"><div class="topbar-left"><div class="breadcrumb"><a href="dashboard.html">Inicio</a><span>/</span><strong>ZimaTicket</strong></div></div><div class="topbar-right"><div class="connection"><span class="connection-dot"></span><span>Centro de soporte</span></div><div class="profile"><div class="avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></div><div class="profile-text"><strong id="sessionName">Usuario ZIMA</strong><span id="supportRole">Peaje</span></div></div><button class="zima-logout-button" id="supportLogout" type="button" aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg></button></div></header>
@@ -178,7 +178,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
       </section>
       <section class="card cases"><div class="section-head list-head"><div><span class="eyebrow">SEGUIMIENTO</span><h2 id="listTitle">Mis tickets</h2><p>Consulta estados y respuestas en un solo lugar.</p></div><button class="secondary" id="refresh" type="button"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar</button></div><div class="filter"><label class="filter-status" for="status"><i class="bi bi-filter" aria-hidden="true"></i> Estado</label><select id="status" aria-label="Filtrar tickets por estado"><option value="">Todos</option><option value="ABIERTO">Abiertos</option><option value="EN_PROCESO">En proceso</option><option value="RESUELTO">Resueltos</option></select><label class="ticket-search" for="ticketSearch"><i class="bi bi-search" aria-hidden="true"></i><input id="ticketSearch" type="search" placeholder="Buscar por asunto o código" autocomplete="off"></label></div><div id="tickets" aria-live="polite"><p class="empty"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Consultando tus tickets…</p></div></section>
     </div>
-    <footer>CERTISOFZIMA · ZimaTicket <div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.0.0</span></div></footer>
+    <footer>CERTISOFZIMA · ZimaTicket <div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.3.0</span></div></footer>
       </div>
     </main>
   </div>
@@ -202,7 +202,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
     <div class="success-ticket-code"><span>CÓDIGO DE SEGUIMIENTO</span><strong id="ticketSuccessCode"></strong></div>
     <div class="success-dialog-actions"><button id="closeTicketSuccess" class="secondary" type="button">Cerrar</button><button id="viewNewTicket" class="primary" type="button"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Ver seguimiento</button></div>
   </dialog>
-  <script src="zima-ui.js?v=20261214-welcome5"></script><script src="certificados-accesos.js?v=20261215-reports"></script><script src="soporte.js?v=20261214-ticket3"></script><script>
+  <script src="zima-ui.js?v=20261215-clean10"></script><script src="certificados-accesos.js?v=3.3.0"></script><script src="soporte.js?v=20261214-ticket3"></script><script>
 (function(){
   const ui=window.ZimaUI;
   const sesion=ui&&typeof ui.getSupportSession==='function'?ui.getSupportSession():{};

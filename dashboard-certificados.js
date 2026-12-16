@@ -1,8 +1,7 @@
 (async () => {
-  if (!await ZimaAccess.ready) return;
+
   'use strict';
   const $ = id => document.getElementById(id);
-  const api = 'https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec';
   const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const now = new Date();
   const money = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
@@ -12,28 +11,21 @@
   let rows = [];
   let loaded = false;
   let loading = false;
+  function pendingStatistics(){
+    ['total','monthTotal','change','count'].forEach(id=>$(id).textContent='Cargando estadísticas…');
+    ['monthCount','difference','average'].forEach(id=>$(id).textContent='Consultando certificados');
+    $('chart').innerHTML='<div class="stats-loading" role="status" aria-live="polite"><div class="stats-loading-lines" aria-hidden="true"><i></i><i></i><i></i></div><strong>Cargando estadísticas…</strong><span>Preparando la evolución de tus certificados.</span></div>';
+    $('monthly').innerHTML='<tr><td colspan="5" class="empty">Cargando comparación mensual…</td></tr>';
+    $('recent').innerHTML='<tr><td colspan="4" class="empty">Cargando certificados del mes…</td></tr>';
+  }
+  pendingStatistics();
   function percentage(value) { return value === null ? 'Sin comparacion disponible' : `${value > 0 ? '+' : ''}${value.toLocaleString('es-CO',{maximumFractionDigits:1})} %`; }
   function delta(value) { return `${value > 0 ? '+' : value < 0 ? '-' : ''}${money(Math.abs(value))}`; }
-  function jsonp(payload) {
-    return new Promise((resolve,reject) => {
-      const callback = '__certDashboard_' + Date.now();
-      const script = document.createElement('script');
-      const cleanup = () => { clearTimeout(timer); delete window[callback]; script.remove(); };
-      const timer = setTimeout(() => { cleanup(); reject(new Error('La consulta tardó demasiado. Vuelve a actualizar.')); },20000);
-      window[callback] = data => { cleanup(); resolve(data); };
-      script.onerror = () => { cleanup(); reject(new Error('No fue posible consultar los certificados.')); };
-      script.src = api + '?' + new URLSearchParams({...payload,callback});
-      document.head.appendChild(script);
-    });
-  }
-  async function request() {
-    const payload = {action:'certificadosrecaudo',soloCertificados:'true',usuario:session.usuario,rol:session.rol,peaje:session.peaje,token:session.token,sessionToken:session.token};
-    if (window.google?.script?.run) return new Promise((resolve,reject) => google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).apiGet(payload));
-    return jsonp(payload);
-  }
+  async function request() { return ZimaAccess.api('certificadosrecaudo',{soloCertificados:'true'}); }
   function totals(year) { return DashboardCertificados.resumen(rows,year,$('peaje').value); }
   function render() {
     if (!loaded) return;
+    document.body.classList.remove('dashboard-pending');
     const year = Number($('year').value), month = Number($('month').value);
     const result = totals(year);
     const previous = month ? result.meses[month-1] : totals(year-1).meses[11];
@@ -80,6 +72,7 @@
   async function load() {
     if (loading) return;
     loading = true;
+    if(!loaded)pendingStatistics();
     $('notice').textContent = '';
     $('sync').textContent = 'Consultando certificados…';
     try {
@@ -97,9 +90,15 @@
       render();
       $('sync').textContent = 'Actualizado: ' + new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
     } catch(error) {
-      $('notice').textContent = (error.message || 'No fue posible actualizar.') + (loaded ? ' Se conservan los últimos datos cargados.' : '');
-      $('sync').textContent = loaded ? 'Datos sin actualizar' : 'Sin datos disponibles';
-      if(!loaded)$('chart').innerHTML='<div class="cert-load-state cert-load-error">No se pudo cargar el panel. Comprueba la conexión y vuelve a actualizar.</div>';
+      $('notice').textContent = loaded ? 'La actualización está pendiente. Sigues viendo los datos de la última consulta.' : 'La consulta de certificados está pendiente. Puedes volver a intentarlo aquí.';
+      $('sync').textContent = loaded ? 'Última consulta disponible' : 'Consulta pendiente';
+      if(!loaded){
+        ['total','monthTotal','change','count'].forEach(id=>$(id).textContent='Consulta pendiente');
+        ['monthCount','difference','average'].forEach(id=>$(id).textContent='Sin datos confirmados');
+        $('chart').innerHTML='<div class="stats-loading"><strong>Estadísticas pendientes de actualización</strong><span>Pulsa Reintentar para volver a consultar.</span></div>';
+        $('monthly').innerHTML='<tr><td colspan="5" class="empty">Consulta pendiente.</td></tr>';$('recent').innerHTML='<tr><td colspan="4" class="empty">Consulta pendiente.</td></tr>';
+        $('notice').innerHTML='No pudimos actualizar los certificados. <button type="button" id="retryDashboard">Reintentar</button>';$('retryDashboard').onclick=load;
+      }
     } finally { loading=false; }
   }
   if (!session.token) { location.replace('login.html'); return; }
@@ -110,9 +109,11 @@
   if (window.lucide) window.lucide.createIcons();
   $('month').innerHTML = months.map((name,i)=>`<option value="${i}">${name}</option>`).join('');
   $('month').value = now.getMonth();
+  $('monthLabel').textContent='Certificado en '+months[now.getMonth()].toLowerCase();
   $('year').innerHTML = `<option>${now.getFullYear()}</option>`;
   ['year','month','peaje'].forEach(id=>$(id).addEventListener('change',render));
   $('logout').addEventListener('click',()=> ZimaUI.confirmLogout({redirect:'login.html'}));
+  if (!await ZimaAccess.ready) return;
   load();
     window.addEventListener('focus', () => { if (!document.hidden) load(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });

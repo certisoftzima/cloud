@@ -11,6 +11,12 @@
   function byId(target) {
     return typeof target === 'string' ? document.getElementById(target) : target;
   }
+  // Bootstrap Icons 1.11.3 · MIT. Sprite local compartido por todos los menús.
+  function icon(name) {
+    const allowed=['grid-1x2','file-earmark-spreadsheet','patch-check','clock-history','headset','people','person-circle','chevron-down','calendar-clean','calendar-day','calendar-month','calendar3','gear','shield-check','cash-stack','journal-check','signpost-split','box-arrow-right'];
+    if(allowed.indexOf(name)===-1)name='grid-1x2';
+    return '<svg class="zima-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="assets/bootstrap-icons.svg?v=20261215-clean10#'+name+'"></use></svg>';
+  }
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, function (char) {
@@ -27,15 +33,19 @@
   function renderAvatar(target, photo, fallback) {
     target = byId(target);
     if (!target) return;
-    target.replaceChildren();
-    if (photo) {
+    const version=(target._zimaAvatarVersion||0)+1;target._zimaAvatarVersion=version;
+    const silhouette = '<svg viewBox="0 0 48 48" aria-hidden="true" style="display:block;width:100%;height:100%;fill:#111;stroke:none"><circle cx="24" cy="15" r="10"/><path d="M5 43c1-11 8-17 19-17s18 6 19 17c-5 3-12 4-19 4S10 46 5 43z"/></svg>';
+    const showFallback = function () { if(target._zimaAvatarVersion===version)target.innerHTML = silhouette; };
+    showFallback();
+    photo=String(photo||'').trim();
+    if (/^(https?:\/\/|data:image\/(?:jpeg|jpg|png|webp|gif|avif);base64,)/i.test(photo)) {
       var image = document.createElement('img');
-      image.src = String(photo);
       image.alt = 'Foto de perfil';
+      image.decoding = 'async';
       image.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit';
-      target.appendChild(image);
-    } else {
-      target.textContent = String(fallback || 'U');
+      image.onload = function () { if(target._zimaAvatarVersion===version)target.replaceChildren(image); };
+      image.onerror = showFallback;
+      image.src = photo;
     }
   }
 
@@ -409,7 +419,7 @@
       if (!ok) return false;
 
       return Promise
-        .resolve(options.beforeClear ? options.beforeClear() : null)
+        .resolve(options.beforeClear ? options.beforeClear() : window.ZimaAccess ? window.ZimaAccess.api('logout',{},true) : null)
         .catch(function () {})
         .then(function () {
           clearSession(options.extraKeys);
@@ -680,7 +690,7 @@
   function installAdminTicketNotifications(launcher, openSupport) {
     const session = getSupportSession();
     if (!session.token || !/^(ADMIN|ADMINISTRADOR|SOPORTE)$/.test(String(session.rol).trim().toUpperCase()) || /\/login(?:-soporte)?\.html$/i.test(location.pathname)) return;
-    const endpoint = 'https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec';
+    const endpoint = 'https://script.google.com/macros/s/AKfycbx65dTxI4veQ-n9Ju1S3pmnQ0pMWWDufNUc4krr8bUGha7wKmeVZZ-FQjoQn-mwfVabgw/exec';
     const key = 'ZIMA_ADMIN_TICKETS_REVIEWED:' + String(session.usuario).trim().toLowerCase();
     let seen = new Set();
     try {
@@ -889,8 +899,9 @@
   }
 
   window.ZimaUI = {
-    apiUrl: 'https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec',
+    apiUrl: 'https://script.google.com/macros/s/AKfycbx65dTxI4veQ-n9Ju1S3pmnQ0pMWWDufNUc4krr8bUGha7wKmeVZZ-FQjoQn-mwfVabgw/exec',
     busy: busy,
+    icon: icon,
     clearSession: clearSession,
     closeModal: closeModal,
     confirm: confirmDialog,

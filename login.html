@@ -665,7 +665,7 @@
         <h2 class="password-change-title">Crea una nueva contrase�a</h2>
         <p class="password-change-intro">
           Su contrase&ntilde;a cumpli&oacute; tres meses de vigencia o no tiene fecha registrada.
-          Guarde una nueva para continuar. Debe tener al menos 6 caracteres y ser diferente de la actual.
+          Guarde una nueva para continuar. Debe tener al menos 12 caracteres y ser diferente de la actual.
         </p>
         <div class="field">
           <label for="changeUsuario">Usuario</label>
@@ -677,11 +677,11 @@
         </div>
         <div class="field">
           <label for="newPassword">Nueva contrase&ntilde;a</label>
-          <div class="input-box"><i class="bi bi-key field-icon" aria-hidden="true"></i><input id="newPassword" type="password" autocomplete="new-password" minlength="6" required></div>
+          <div class="input-box"><i class="bi bi-key field-icon" aria-hidden="true"></i><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required></div>
         </div>
         <div class="field">
           <label for="confirmPassword">Confirmar nueva contrase&ntilde;a</label>
-          <div class="input-box"><i class="bi bi-shield-check field-icon" aria-hidden="true"></i><input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" required></div>
+          <div class="input-box"><i class="bi bi-shield-check field-icon" aria-hidden="true"></i><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></div>
         </div>
         <button type="submit" class="login-button" id="savePasswordButton"><i class="bi bi-check2-circle button-icon" aria-hidden="true"></i><span id="savePasswordText">GUARDAR NUEVA CONTRASE&Ntilde;A</span></button>
       </form>
@@ -700,7 +700,7 @@
 
       <div class="connection">
         <i class="bi bi-shield-lock" aria-hidden="true"></i>
-         Version 3.0
+         Versi?n 3.3.0
       </div>
 
     </div>
@@ -734,7 +734,7 @@
     </div>
   </div>
 
-<script src="zima-ui.js?v=20261214-welcome5"></script>
+<script src="zima-ui.js?v=20261215-clean10"></script>
 <script>
 
 /* ============================================================
@@ -742,7 +742,7 @@
    ============================================================ */
 
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbz0aNQCNXh8SwhHlpfQvJPi1jts5gfbt20uVvIzsMstR-zxOqJsvxbJHd1EUFMy4aSKdQ/exec";
+  "https://script.google.com/macros/s/AKfycbx65dTxI4veQ-n9Ju1S3pmnQ0pMWWDufNUc4krr8bUGha7wKmeVZZ-FQjoQn-mwfVabgw/exec";
 
 try {
   localStorage.setItem("ZIMA_API_URL", API_URL);
@@ -798,8 +798,8 @@ passwordChangeForm.addEventListener('submit', async function (event) {
   event.preventDefault();
   if (savePasswordButton.disabled) return;
   limpiarMensaje();
-  if (newPassword.value.trim().length < 6) {
-    mostrarMensaje('La nueva contrase�a debe tener al menos 6 caracteres.', 'error');
+  if (newPassword.value.trim().length < 12) {
+    mostrarMensaje('La nueva contrase�a debe tener al menos 12 caracteres.', 'error');
     newPassword.focus();
     return;
   }
@@ -1166,62 +1166,6 @@ function guardarSesion(datos) {
 }
 
 
-function loginJsonp(usuario, password) {
-
-  return new Promise(function(resolve, reject) {
-
-    const callback =
-      "__zima_login_" +
-      Date.now() +
-      "_" +
-      Math.random().toString(36).slice(2);
-
-    const script =
-      document.createElement("script");
-
-    const query =
-      new URLSearchParams({
-        action: "login",
-        usuario: usuario,
-        password: password,
-        callback: callback
-      });
-
-    const timer =
-      setTimeout(function() {
-        cleanup();
-        reject(new Error("Tiempo agotado al conectar con CERTISOFZIMA."));
-      }, 20000);
-
-    function cleanup() {
-      clearTimeout(timer);
-      try {
-        delete window[callback];
-      } catch (e) {
-        window[callback] = undefined;
-      }
-      script.remove();
-    }
-
-    window[callback] = function(data) {
-      cleanup();
-      resolve(data);
-    };
-
-    script.onerror = function() {
-      cleanup();
-      reject(new Error("No fue posible acceder al Web App de CERTISOFZIMA."));
-    };
-
-    script.src =
-      API_URL + "?" + query.toString();
-
-    document.head.appendChild(script);
-
-  });
-}
-
-
 async function autenticarRemoto(usuario, password) {
 
   try {
@@ -1258,10 +1202,7 @@ async function autenticarRemoto(usuario, password) {
 
   } catch (error) {
 
-    return loginJsonp(
-      usuario,
-      password
-    );
+    throw new Error("No se pudo verificar el acceso mediante la conexión segura. Vuelve a intentar.");
   }
 }
 

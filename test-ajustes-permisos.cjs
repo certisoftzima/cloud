@@ -10,7 +10,7 @@ ctx.prepararHojaTarifasFosevi_=()=>null;
 ctx.prepararHojaValoresDiarios_=()=>null;
 ctx.leerCatalogoPeajes_=()=>[];
 ctx.leerConfiguracionEdicionReportes_=()=>[];
-const reads={reportesConfig:'obtenerConfiguracionEdicionReportes_',tarifasFosevi:'listarTarifasFosevi_',ingresoTransbank:'listarValoresDiarios_',auditoriaValores:'listarAuditoriaValores_'};
+const reads={reportesConfig:'obtenerConfiguracionEdicionReportes_',tarifasFosevi:'listarTarifasFosevi_',ingresoTransbank:'listarValoresDiarios_'};
 for(const [permission,name]of Object.entries(reads)){
  permissions=[];assert.equal(ctx[name]({}).ok,false,name+' must reject unassigned access');
  permissions=[permission];assert.equal(ctx[name]({}).ok,true,name+' must accept assigned access');

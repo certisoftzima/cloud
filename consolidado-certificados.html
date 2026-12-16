@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reportes de certificados · CERTISOFZIMA</title>
+<link rel="stylesheet" href="zima-brand.css"><link rel="stylesheet" href="jefe-menu.css?v=20261215-clean10"><link rel="stylesheet" href="panel-admin.css"><link rel="stylesheet" href="consolidado-certificados.css?v=20261215-reportes2"><link rel="stylesheet" href="reportes-impresion.css"><link rel="stylesheet" href="diario-planilla.css?v=20261215-diario7">
+<style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script></head>
+<body class="jefe-menu-limpio cert-menu-pending">
+<aside class="sidebar"><div class="brand-block"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="Navegación principal"></nav><button id="logout" type="button">Cerrar sesión</button></aside>
+<main class="main"><div class="admin-page consolidated-page">
+<header class="consolidated-header"><div><div class="eyebrow">Reportes Excel / Certificados</div><h1 id="title">Reporte de certificados</h1><p>Consulta y consolida el recaudo de los certificados aprobados.</p></div><span class="source-badge">Base central · Certificados</span></header>
+<section class="report-filter-card no-print" aria-labelledby="filterTitle">
+<div class="filter-heading"><div><h2 id="filterTitle">Selecciona tu consulta</h2><p>Los totales se actualizan al cambiar el periodo o el peaje.</p></div><button id="refresh" class="report-button secondary" type="button">Actualizar datos</button></div>
+<div class="report-controls">
+<div class="period-field"><label id="periodLabel" for="period">Fecha de recaudo</label><div class="period-picker"><button id="previousPeriod" type="button" aria-label="Periodo anterior">‹</button><input id="period" type="date" required><button id="nextPeriod" type="button" aria-label="Periodo siguiente">›</button></div></div>
+<label class="toll-field" for="toll"><span>Estación de recaudo</span><select id="toll"><option value="">Todos los peajes autorizados</option></select></label>
+<button id="pdf" class="report-button primary" type="button" disabled>Imprimir / Guardar PDF</button></div></section>
+<p id="status" class="report-feedback" role="status" aria-live="polite">Consultando certificados…</p>
+<section id="dailySheet" hidden aria-label="Planilla diaria de recaudo"></section><section class="report-metrics" aria-label="Resumen del periodo"><article><span>Entregado a Transbank</span><strong id="sumEntregado">—</strong></article><article><span>FOSEVI / IPREV</span><strong id="sumFosevi">—</strong></article><article class="total-metric"><span>Total de recaudo</span><strong id="sumTotal">—</strong></article></section>
+<section class="admin-card report-results" aria-labelledby="resultsTitle"><div class="results-heading"><div><h2 id="resultsTitle">Detalle del consolidado</h2><p id="issued">Los importes corresponden a las fechas de recaudo de cada certificado.</p></div><span id="recordCount" class="record-count">—</span></div>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th scope="col">Periodo</th><th scope="col">Peaje</th><th scope="col">Certificados de origen</th><th scope="col">Entregado a Transbank</th><th scope="col">FOSEVI / IPREV</th><th scope="col">Total recaudo</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="report-empty">Consultando certificados…</td></tr></tbody><tfoot id="totals"></tfoot></table></div>
+<p id="warnings" class="report-warning" hidden></p><p class="report-footnote">Fuente: detalle diario de certificados aprobados. Los certificados anulados no se incluyen.</p></section>
+</div></main><script src="zima-ui.js?v=20261215-clean10"></script><script src="certificados-accesos.js?v=3.3.0"></script><script src="consolidado-core.js"></script><script src="diario-planilla.js?v=20261215-diario7"></script><script src="consolidado-certificados.js?v=20261215-diario7"></script></body></html>
