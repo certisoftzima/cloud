@@ -4,16 +4,26 @@
  document.querySelectorAll('main').forEach(el=>el.inert=true);
  document.querySelectorAll('.sidebar').forEach(function(menu){menu.classList.add('cert-menu')});
  const routes={'dashboard.html':'panel','reportes.html':'reportes','configuracion-edicion-reportes.html':'reportesConfig','ajuste-fosevi.html':'tarifasFosevi','ingreso-transbank.html':'ingresoTransbank','auditoria-valores.html':'auditoriaValores','certificacion-recaudo.html':'certificados','historial-certificados.html':'historial','soporte.html':'soporte','usuarios.html':'usuarios','perfil.html':'perfil'};
- const labels={panel:'Panel',reportes:'Reportes Excel',reportesConfig:'Edición de reportes',tarifasFosevi:'Ajuste FOSEVI',ingresoTransbank:'Ingreso Transbank',auditoriaValores:'Auditoría de valores',certificados:'Certificados',historial:'Historial',soporte:'Soporte',usuarios:'Usuarios y permisos',perfil:'Mi perfil'};
+ routes['configuracion-sistema.html']='sistemaConfig';
+ const labels={sistemaConfig:'Configuraci\u00f3n de sistema',panel:'Panel',reportes:'Reportes Excel',reportesConfig:'Edición de reportes',tarifasFosevi:'Ajuste FOSEVI',ingresoTransbank:'Ingreso Transbank',auditoriaValores:'Auditoría de valores',certificados:'Certificados',historial:'Historial',soporte:'Soporte',usuarios:'Usuarios y permisos',perfil:'Mi perfil'};
  const adminSections=['reportesConfig','tarifasFosevi','ingresoTransbank','auditoriaValores'];
  routes['consolidado-certificados.html']='reportes';
  const session=ZimaUI.getSupportSession();
  let current={...session,permisos:Array.isArray(session.permisos)?session.permisos:[],granAdmin:session.granAdmin===true};
  const style=document.createElement('style');style.textContent='';document.head.append(style);
- function puede(p){if(p==='auditoriaValores'&&!current.granAdmin&&!['ADMIN','ADMINISTRADOR','GRAN_ADMIN'].includes(String(current.rol||'').toUpperCase()))return false;if(p==='usuarios'&&current&&adminSections.some(key=>current.permisos.includes(key)))return true;return Boolean(current&&(p==='perfil'||current.granAdmin||current.permisos.includes(p)))}
+ function puede(p){if(p==='sistemaConfig')return current.granAdmin===true;if(p==='auditoriaValores'&&!current.granAdmin&&!['ADMIN','ADMINISTRADOR','GRAN_ADMIN'].includes(String(current.rol||'').toUpperCase()))return false;if(p==='usuarios'&&current&&adminSections.some(key=>current.permisos.includes(key)))return true;return Boolean(current&&(p==='perfil'||current.granAdmin||current.permisos.includes(p)))}
  const pendingReads=new Map();
  function api(action,data={},write=false){
-  if(write)return requestOnce(action,data,true);
+  if(write)return requestOnce(action,data,true).then(result=>{
+   if(result?.ok){
+    if(action==='guardarconfiguracionsistema'&&result.config){
+     document.dispatchEvent(new CustomEvent('zima:system-config',{detail:result.config}));
+     try{localStorage.setItem('ZIMA_SYSTEM_CONFIG_CHANGED',JSON.stringify({revision:result.config.updatedAt,nonce:Date.now()+Math.random()}))}catch(e){}
+    }
+    document.dispatchEvent(new Event('zima:change'));
+   }
+   return result;
+  });
   const key=JSON.stringify([action,data]);
   if(pendingReads.has(key))return pendingReads.get(key);
   const pending=(async()=>{
@@ -79,10 +89,10 @@
      const row=document.createElement('div'),submenu=document.createElement('div');row.className='cert-menu-panel-row';submenu.className='cert-menu-submenu';submenu.dataset.menu=p;
      const matches=target=>{const url=new URL(target,location.href);return url.pathname===location.pathname&&(!url.search||url.search===location.search)};
      const activeSection=pages.some(page=>matches(page[0]));
-     // Cada grupo se abre únicamente al pulsar su desplegable.
+     // Mantén visible el grupo de navegación al que pertenece la página activa.
      submenu.hidden=true;
-     arrow.type='button';arrow.setAttribute('aria-label','Mostrar opciones de '+labels[p]);arrow.setAttribute('aria-expanded',String(!submenu.hidden));
-     arrow.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();submenu.hidden=!submenu.hidden;arrow.setAttribute('aria-expanded',String(!submenu.hidden))});
+     arrow.type='button';arrow.setAttribute('aria-label',(submenu.hidden?'Mostrar':'Ocultar')+' opciones de '+labels[p]);arrow.setAttribute('aria-expanded',String(!submenu.hidden));
+     arrow.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();submenu.hidden=!submenu.hidden;arrow.setAttribute('aria-expanded',String(!submenu.hidden));arrow.setAttribute('aria-label',(submenu.hidden?'Mostrar':'Ocultar')+' opciones de '+labels[p])});
      if(activeSection)a.classList.add('active');
      pages.forEach(page=>{const sub=document.createElement('a');sub.className='cert-menu-sub-link'+(matches(page[0])?' active':'');sub.href=page[0];sub.textContent=page[1];const subIcon=document.createElement('span');subIcon.className='cert-sub-icon';subIcon.innerHTML=ZimaUI.icon('calendar-clean');sub.prepend(subIcon);if(matches(page[0]))sub.setAttribute('aria-current','page');submenu.append(sub)});
      row.append(a,arrow);nav.append(row,submenu);
@@ -140,14 +150,74 @@
  document.addEventListener('zima:periodos',event=>{current.permisosEdicionReportes=event.detail;navigation()});
  function startSessionGuard(){
   const key='ZIMA_ACTIVITY_'+session.token,limit=300000;
-  let last=Number(localStorage.getItem(key))||Date.now(),sent=Date.now(),ending=false;
-  if(Date.now()-last>=limit){expire();return}
-  localStorage.setItem(key,String(last));
-  async function expire(){if(ending)return;ending=true;document.documentElement.classList.remove('cert-access-ready','cert-shell-ready');try{api('logout',{},true).catch(()=>{})}catch(e){}ZimaUI.clearSession();localStorage.removeItem(key);location.replace('login.html')}
-  function check(){const shared=Number(localStorage.getItem(key));if(!shared||Date.now()-shared>=limit){expire();return false}last=shared;return true}
-  async function activity(event){if(!event.isTrusted||!check()||document.hidden)return;const now=Date.now();last=now;localStorage.setItem(key,String(now));if(now-sent>60000){sent=now;try{const r=await api('sesion');if(!r.ok)expire()}catch(e){/* La validación obligatoria continúa en cada operación. */}}}
-  ['pointerdown','keydown','scroll','touchstart'].forEach(type=>document.addEventListener(type,activity,{passive:true}));
+  const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  const write=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+  let last=Number(read(key))||Date.now(),sent=Date.now(),written=last,ending=false,pinging=false,notice,noticeText,noticeButton,noticeKind='';
+  function storedToken(){try{return JSON.parse(read('ZIMA360_SESION')||'null')?.token||null}catch(e){return null}}
+  function switchSession(){
+   if(ending)return true;
+   const token=storedToken();if(!token||token===session.token)return false;
+   // Una pestaña antigua nunca debe borrar la sesión recién creada en otra.
+   ending=true;document.querySelectorAll('main').forEach(el=>el.inert=true);location.reload();return true;
+  }
+  function hideNotice(){if(notice)notice.hidden=true;noticeKind=''}
+  function showNotice(kind,text){
+   if(!notice){
+    notice=document.createElement('section');notice.className='zima-session-notice no-print';notice.setAttribute('role','alert');
+    notice.style.cssText='position:fixed;right:16px;bottom:20px;z-index:11000;width:min(390px,calc(100vw - 32px));padding:17px;border:1px solid #e0bb70;border-radius:13px;background:#fff9eb;color:#614617;box-shadow:0 10px 35px #18335424;font:13px/1.6 Arial,sans-serif';
+    noticeText=document.createElement('p');noticeText.style.margin='0 0 10px';noticeButton=document.createElement('button');noticeButton.type='button';noticeButton.style.cssText='padding:8px 13px;border:1px solid #c6953a;border-radius:8px;background:#fff;color:#614617;font-weight:700;cursor:pointer';
+    noticeButton.addEventListener('click',event=>{if(!event.isTrusted)return;activity(event,true);void heartbeat(true)});
+    notice.append(noticeText,noticeButton);document.body.append(notice);
+   }
+   noticeKind=kind;notice.hidden=false;noticeText.textContent=text;noticeButton.textContent=kind==='idle'?'Seguir trabajando':'Reintentar conexión';
+  }
+  function expire(reason){
+   if(ending||switchSession())return;ending=true;
+   document.querySelectorAll('main').forEach(el=>el.inert=true);
+   document.documentElement.classList.remove('cert-access-ready','cert-shell-ready');
+   try{sessionStorage.setItem('ZIMA_LOGOUT_REASON',reason)}catch(e){}
+   try{api('logout',{},true).catch(()=>{})}catch(e){}
+   ZimaUI.clearSession();try{localStorage.removeItem(key)}catch(e){}location.replace('login.html');
+  }
+  async function heartbeat(force=false){
+   const now=Date.now();if(ending||pinging||document.hidden||(!force&&(now-sent<45000||now-last>45000)))return;
+   pinging=true;sent=now;
+   try{
+    const result=await api('sesion');
+    if(switchSession()||ending)return;
+    if(result.ok){if(noticeKind==='connection')hideNotice();return}
+    const error=String(result.error||result.mensaje||'');
+    if(['SESSION_EXPIRED','ACCOUNT_DISABLED','PASSWORD_CHANGED'].includes(result.code)||/sesi[oó]n.*expir|cuenta.*inactiva|sin acceso a Certificados|contrase[nñ]a cambi[oó]/i.test(error)){
+     expire(error||'Tu sesión dejó de ser válida. Inicia sesión nuevamente.');return;
+    }
+    showNotice('connection','No pudimos verificar la conexión. Puedes reintentar; tu trabajo permanece en pantalla.');
+   }catch(e){if(!ending)showNotice('connection','La conexión está tardando. Reintenta sin cerrar tu trabajo.')}
+   finally{pinging=false}
+  }
+  function check(){
+   if(ending||switchSession())return false;
+   const shared=Number(read(key));if(Number.isFinite(shared)&&shared>last)last=shared;
+   const remaining=limit-(Date.now()-last);
+   if(remaining<=0){expire('La sesión terminó tras 5 minutos sin actividad. Inicia sesión para continuar.');return false}
+   if(remaining<=30000)showNotice('idle','Tu sesión se cerrará en '+Math.ceil(remaining/1000)+' segundos por inactividad. Pulsa «Seguir trabajando» para continuar.');
+   else if(noticeKind==='idle')hideNotice();
+   void heartbeat();return true;
+  }
+  function activity(event,fromNotice=false){
+   if(!fromNotice&&event.target?.closest?.('.zima-session-notice'))return;
+   if(!event.isTrusted||document.hidden||!check())return;
+   const now=Date.now();last=now;
+   // Capturar también scroll interno e input; limitar las escrituras por movimiento.
+   if(now-written>=3000){write(key,now);written=now}
+   if(noticeKind==='idle')hideNotice();void heartbeat();
+  }
+  if(!check())return;write(key,last);
+  ['pointerdown','pointermove','keydown','input','scroll','wheel','touchstart','touchmove'].forEach(type=>document.addEventListener(type,activity,{passive:true,capture:true}));
   setInterval(check,1000);window.addEventListener('pageshow',check);document.addEventListener('visibilitychange',check);
-  window.addEventListener('storage',e=>{if(e.key===key||e.key==='ZIMA360_SESION')check()});
+  window.addEventListener('storage',event=>{
+   if(ending)return;
+   if(event.key==='ZIMA360_SESION'&&!event.newValue){expire('La sesión se cerró desde otra pestaña. Inicia sesión para continuar.');return}
+   if(event.key===key||event.key==='ZIMA360_SESION')check();
+  });
  }
 })();

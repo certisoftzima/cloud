@@ -57,7 +57,7 @@ async function guardar(){
  try{
   const r=await apiPost('guardarcertificadorecaudo',payload);if(!r.ok)throw Error(r.error||'No se pudo generar el certificado.');
   certificadoActual={...payload,id:r.id,estado:'APROBADO',detalle:r.detalle,cuentaAhorro:[...new Set((r.detalle||[]).map(d=>d.cuentaAhorro).filter(Boolean))].join(' / '),totalEntregadoTransbank:r.totalEntregado,totalIpRevTransbank:r.totalIpRev,totalRecaudoTransbank:r.totalRecaudo,creadoEn:new Date().toISOString()};
-  certificados=certificados.filter(c=>c.id!==r.id);certificados.unshift(certificadoActual);resumenSistema.fila.certificado={id:r.id};$('excelBtn').disabled=false;$('printBtn').disabled=false;sonidoExito();aviso('Certificado guardado. Ya puedes imprimirlo o descargarlo en Excel.');
+  certificados=certificados.filter(c=>c.id!==r.id);certificados.unshift(certificadoActual);resumenSistema.fila.certificado={id:r.id};$('excelBtn').disabled=false;$('printBtn').disabled=true;sonidoExito();aviso('Certificado guardado. Ya puedes descargarlo en Excel.');
  }catch(e){aviso(e.message,true)}finally{setLoading(false);actualizarResumen()}
 }
 document.addEventListener('zima:ready',async()=>{

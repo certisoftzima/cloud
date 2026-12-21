@@ -8,6 +8,13 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3f6fa",
-  "theme_color": "#123b78",
-  "icons": []
+  "theme_color": "#103b57",
+  "icons": [
+    {
+      "src": "img/certisoft-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

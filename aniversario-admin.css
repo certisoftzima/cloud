@@ -1,0 +1,28 @@
+.anniversary-settings{grid-column:1/-1;border:1px solid #d9e4ef;border-radius:16px;background:white;overflow:hidden}
+.anniversary-settings>summary{display:flex;gap:14px;align-items:center;padding:21px;cursor:pointer;list-style:none;color:#24435f}
+.anniversary-settings>summary::-webkit-details-marker{display:none}
+.anniversary-settings>summary>span:last-child{margin-left:auto}
+.anniversary-settings>summary strong,.anniversary-settings>summary small{display:block}
+.anniversary-settings>summary strong{font-size:14px}
+.anniversary-settings>summary small{font-size:11px;color:#7a8da3;margin-top:5px}
+.anniversary-settings-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #e3bd68;border-radius:11px;background:#091d3f;color:#ffdb7b;font:italic 700 30px Georgia,serif}
+.anniversary-settings-body{padding:0 22px 24px;max-width:820px}
+.anniversary-settings-preview{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:22px;border:1px solid #47658a;border-radius:13px;background:radial-gradient(ellipse at top right,#164c83,#061530 70%);color:#e7c878}
+.anniversary-settings-preview img{width:min(270px,100%);height:auto}
+.anniversary-settings-preview>span{font-size:9px;letter-spacing:.16em}
+.anniversary-settings-body>p{font-size:12px;color:#71859b;line-height:1.7;margin:17px 0}
+.anniversary-settings fieldset{border:0;margin:0;padding:0;min-width:0}
+.anniversary-switch{display:flex;align-items:center;gap:9px;font-size:13px;color:#23415e;font-weight:700;margin:18px 0}
+.anniversary-switch input{width:18px;height:18px;accent-color:#16679f}
+.anniversary-date-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.anniversary-date-fields label{display:grid;gap:8px;font-size:12px;color:#34516e}
+.anniversary-date-fields small{font-size:10px;color:#8193a7}
+.anniversary-date-fields input{width:100%;min-width:0;padding:11px;border:1px solid #ccdbe8;border-radius:9px;background:#f8fbff;color:#264866;font:13px Arial,sans-serif}
+.anniversary-config-state{font-size:12px;line-height:1.6;color:#51708e;background:#f4f8fc;padding:12px;border-radius:8px;margin:15px 0}
+.anniversary-settings-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.anniversary-settings-actions a{font-size:12px;color:#20669e;text-decoration:none;font-weight:700}
+.anniversary-settings-actions button{border:1px solid #155e97;border-radius:9px;padding:11px 16px;background:#155e97;color:white;font-size:12px;font-weight:700;cursor:pointer}
+.anniversary-settings .anniversary-settings-actions button{background:#155e97!important;border-color:#155e97!important;color:#fff!important}
+.anniversary-settings button:disabled{opacity:.5;cursor:wait}
+.anniversary-settings :focus-visible{outline:3px solid #9bc7e6;outline-offset:3px}
+@media(max-width:600px){.anniversary-date-fields{grid-template-columns:1fr}.anniversary-settings-actions{align-items:flex-start;flex-direction:column}}

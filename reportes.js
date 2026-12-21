@@ -11,8 +11,8 @@
   ++opening;active=null;preview=null;
   $('reportFrame').srcdoc='';$('reportFrame').hidden=true;$('documentEmpty').hidden=false;
   $('importWarnings').hidden=true;$('importWarnings').innerHTML='';$('viewerTitle').textContent='Vista de la primera hoja';$('reportMeta').textContent='Selecciona un archivo para comenzar.';$('sourceSheet').textContent='';
-  $('reportDate').value='';$('reportToll').value='';$('reportFile').value='';
-  ['downloadOriginal','saveReport','reportDate','reportToll','reportZoom'].forEach(id=>$(id).disabled=true);
+  $('reportDate').value='';$('reportFile').value='';
+  ['downloadOriginal','saveReport','reportDate','reportZoom'].forEach(id=>$(id).disabled=true);
  }
  async function refresh(){records=(await storage('readonly',s=>s.getAll())).filter(r=>r.owner===user).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));drawList()}
  function drawList(){
@@ -68,7 +68,7 @@
   $('reportDate').value=unique.length===1?unique[0]:'';
   const title=normalized(preview.cells.find(c=>c.address==='B2')?.text);
   const toll=tolls.find(t=>title.includes('PEAJE '+normalized(t.nombre)+' -'));
-  $('reportToll').value=toll?.nombre||'';
+  $('reportToll').value=$('reportToll').value||toll?.nombre||'';
   $('sourceDateHint').textContent=(unique.length===1?'Fecha leída de '+dates[0].address+'. Confirma fecha y peaje antes de guardar.':'Selecciona la fecha y el peaje del informe; no se asignan datos que no estén identificados en la hoja.');
  }
  function renderDaily(){
@@ -82,7 +82,7 @@
   const selected=$('reportToll').value,filter=$('dailyToll').value,options=tolls.map(t=>'<option value="'+esc(t.nombre)+'">'+esc(t.nombre)+'</option>').join('');
   $('reportToll').innerHTML='<option value="">'+(tolls.length?'Selecciona un peaje':'No hay peajes configurados')+'</option>'+options;
   $('dailyToll').innerHTML='<option value="">Todos los peajes</option>'+options;$('reportToll').value=selected;$('dailyToll').value=filter;
-  $('reportToll').disabled=!preview||!tolls.length;$('saveReport').disabled=busy||!preview||!tolls.length;
+  $('reportToll').disabled=!tolls.length;$('saveReport').disabled=busy||!preview||!tolls.length;
   $('tollStatus').textContent=tolls.length?tolls.length+' peajes disponibles.':'El Gran Administrador debe agregar peajes en Usuarios y permisos.';$('tollStatus').classList.toggle('error',!tolls.length);
   if(preview&&!selected)suggestSource();
  }

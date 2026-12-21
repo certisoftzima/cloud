@@ -1,0 +1,43 @@
+.zima-notifications{position:relative;display:flex;align-items:center;flex:0 0 auto;margin-right:6px;font-family:Inter,Arial,sans-serif}
+.zima-notification-bell{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:8px;border:1px solid #dce6f0;border-radius:11px;background:#f7faff;color:#244b72;cursor:pointer;transition:background .15s,border-color .15s}
+.zima-notification-bell:hover,.zima-notification-bell[aria-expanded=true]{background:#eaf3fc;border-color:#a9c7df}
+.zima-notification-bell svg{width:21px;height:21px}
+.zima-notification-count{position:absolute;top:-5px;right:-6px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px;border:2px solid white;border-radius:20px;background:#d74747;color:white;font-size:9px;font-weight:800}
+.zima-notification-panel{position:absolute;top:calc(100% + 14px);right:0;z-index:10100;width:min(370px,calc(100vw - 28px));overflow:hidden;border:1px solid #dae5ef;border-radius:17px;background:#fff;color:#193752;box-shadow:0 18px 60px #15314f26;text-align:left}
+.zima-notification-panel[hidden],.zima-notification-count[hidden]{display:none!important}
+.zima-notification-panel>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px;border-bottom:1px solid #edf1f6}
+.zima-notification-panel h2{margin:0;font-size:15px;font-weight:800;color:#193752}
+.zima-notification-panel header p{margin:5px 0 0;font-size:11px;color:#73859a}
+.zima-notification-close{width:30px;height:30px;border:0;border-radius:8px;background:#f3f6fa;color:#577088;font-size:22px;cursor:pointer}
+.zima-notification-list{max-height:min(400px,60dvh);overflow:auto;overscroll-behavior:contain}
+.zima-notification-list article{display:flex;gap:11px;padding:15px 18px;border-bottom:1px solid #f0f4f8}
+.zima-notification-mark{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:10px;background:#eaf5ef;color:#258061;font-weight:700}
+.zima-notification-list h3{margin:0 0 5px;font-size:12px;line-height:1.5;color:#24435f}
+.zima-notification-list p{margin:0 0 7px;font-size:11px;line-height:1.5;color:#728298;overflow-wrap:anywhere}
+.zima-notification-list time{font-size:10px;color:#8a99aa}
+.zima-notification-empty{padding:34px 22px;text-align:center;color:#7a8ba0;font-size:12px;line-height:1.7}
+.zima-notification-panel>footer{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 16px;background:#f8fafc;color:#7a8ba0;font-size:10px;line-height:1.5}
+.zima-notification-retry{padding:5px 0;border:0;background:none;color:#23649c;font-size:11px;font-weight:700;cursor:pointer}
+.zima-notifications button:focus-visible{outline:3px solid #83b5d2;outline-offset:3px}
+/* El banner aplica texto blanco a sus descendientes; la ventana conserva su contraste. */
+body .zima-notifications .zima-notification-panel,body .zima-notifications .zima-notification-panel *{color:#24435f!important}
+body .zima-notifications .zima-notification-bell,body .zima-notifications .zima-notification-bell svg{color:#244b72!important}
+body .zima-notifications .zima-notification-count{color:#fff!important}
+body .zima-notifications .zima-notification-panel p,body .zima-notifications .zima-notification-panel time,body .zima-notifications .zima-notification-status{color:#73859a!important}
+body .zima-notifications .zima-notification-mark{color:#258061!important}
+body .zima-notifications .zima-notification-retry{color:#23649c!important}
+@media(max-width:600px){.zima-notifications{margin-right:0}.zima-notification-panel{position:fixed;top:72px;right:14px;width:calc(100vw - 28px)}}
+@media print{.zima-notifications{display:none!important}}
+@media(min-width:1181px){
+ body.zima-responsive-nav .zima-mobile-nav-bar{display:flex;position:sticky;top:0;z-index:20;align-items:center;gap:16px;min-height:66px;margin-left:260px;padding:10px 25px;border-bottom:1px solid #dce6f0;background:#fff}
+ .zima-mobile-nav-bar .zima-menu-toggle{display:none!important}
+ .zima-mobile-nav-bar .zima-mobile-crumb{flex:1;font-size:12px;color:#73859a}
+ .zima-mobile-nav-bar .zima-mobile-crumb strong{margin-left:8px;color:#294a68}
+ .zima-mobile-nav-bar .zima-mobile-user{display:flex;align-items:center;gap:9px}
+ .zima-mobile-nav-bar .zima-mobile-avatar{display:grid;place-items:center;width:34px;height:34px;overflow:hidden;border-radius:50%;background:#eef4fa}
+ .zima-mobile-nav-bar .zima-mobile-avatar img,.zima-mobile-nav-bar .zima-mobile-avatar svg{width:100%;height:100%;object-fit:cover}
+ .zima-mobile-nav-bar .zima-mobile-user-copy{display:grid;gap:3px;font-size:11px;color:#24435f}
+ .zima-mobile-nav-bar .zima-mobile-user-copy small{color:#7b8ca0;font-size:10px}
+ .zima-mobile-nav-bar .zima-mobile-logout{width:34px;height:34px;padding:8px;border:1px solid #dce6f0;border-radius:9px;background:#f7faff;color:#244b72;cursor:pointer}
+ .zima-mobile-nav-bar .zima-mobile-logout svg{width:18px;height:18px;fill:currentColor}
+}

@@ -1,9 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="img/certisoft-favicon.svg">
+  <meta name="theme-color" content="#103b57">
   
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
 
@@ -17,7 +19,7 @@
       if (valor('year') === '2026' && valor('month') === '10') {
         document.documentElement.classList.add('mes-equipo-zima');
       }
-    })();0
+    })();
   </script>
 
   <style>
@@ -390,64 +392,45 @@
     }
     .login-success-modal {
       z-index: 1200 !important;
-      background: #fff !important;
-      padding: 28px;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 35%, #eaf4ff 0%, #f7faff 42%, #fff 80%) !important;
     }
     .login-success-box {
-      width: min(660px, 100%) !important;
-      padding: 24px !important;
-      border: 0 !important;
-      border-radius: 0 !important;
-      background: transparent !important;
-      box-shadow: none !important;
+      width: min(440px, 100%) !important;
+      padding: 40px 28px !important;
+      border: 1px solid #e2eaf4 !important;
+      border-radius: 28px !important;
+      background: rgba(255,255,255,.92) !important;
+      box-shadow: 0 24px 80px rgba(18,59,120,.09) !important;
       color: #183354 !important;
       text-align: center !important;
+      animation: login-loading-appear .35s ease-out both;
     }
-    .login-loading-content { animation: login-loading-appear .55s ease-out both; }
-    .login-loading-logo {
-      display: block;
-      width: min(430px, 68vw);
-      max-height: 43vh;
-      object-fit: contain;
-      margin: 0 auto 18px;
-      border-radius: 18px;
+    .login-loading-brand { color:#708299; font-size:10px; font-weight:800; letter-spacing:.23em; margin:0 0 24px; }
+    .login-loading-emblem { position:relative; width:148px; height:148px; display:grid; place-items:center; margin:0 auto 28px; border-radius:50%; background:#f6faff; }
+    .login-loading-emblem::before { content:''; position:absolute; inset:-5px; border:2px solid #e3edf8; border-top-color:#1767a5; border-right-color:#e9b93e; border-radius:50%; animation:login-loading-spin 1.8s linear infinite; }
+    .login-loading-logo { display:block; width:132px; height:100px; object-fit:contain; border-radius:18px; }
+    .login-loading-heading { margin:0 0 10px; font-size:25px; font-weight:800; letter-spacing:-.035em; color:#123b78; }
+    .login-loading-description { margin:0 auto; min-height:44px; max-width:320px; font-size:13px; line-height:1.7; color:#697b91; overflow-wrap:anywhere; }
+    .login-loading-progress { height:4px; margin:25px 0 20px; overflow:hidden; border-radius:999px; background:#eaf0f7; }
+    .login-loading-progress span { display:block; width:38%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#123b78,#2985b6); animation:login-progress-sweep 1.65s ease-in-out infinite; }
+    .login-loading-status { display:flex; align-items:center; justify-content:center; gap:8px; color:#7b8ba0; font-size:11px; }
+    .login-loading-dot { width:6px; height:6px; border-radius:50%; background:#2580ad; }
+    .login-success-modal.is-complete .login-loading-emblem::before { animation:none; border-color:#2d9d80; }
+    .login-success-modal.is-complete .login-loading-progress span { animation:none; width:100%; background:#2d9d80; transition:width .25s ease; }
+    .login-success-modal.is-complete .login-loading-dot { background:#2d9d80; }
+    @keyframes login-progress-sweep { from { transform:translateX(-110%); } to { transform:translateX(370%); } }
+    @keyframes login-loading-spin { to { transform:rotate(360deg); } }
+    @keyframes login-loading-appear { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @media (prefers-reduced-motion:reduce) {
+      .login-success-box,.login-loading-emblem::before,.login-loading-progress span { animation:none !important; transition:none !important; }
+      .login-loading-progress span { width:40%; margin:auto; }
     }
-    .login-loading-progress {
-      width: min(600px, 100%);
-      height: 20px;
-      margin: 0 auto;
-      padding: 3px;
-      overflow: hidden;
-      border: 1px solid rgba(102,205,255,.95);
-      border-radius: 999px;
-      background: rgba(2,20,58,.8);
-      box-shadow: 0 0 14px rgba(28,168,255,.7), inset 0 0 7px rgba(0,0,0,.55);
+    @media (max-width:480px) {
+      .login-success-modal { padding:20px; }
+      .login-success-box { padding:32px 22px !important; border-radius:24px !important; }
+      .login-loading-heading { font-size:23px; }
     }
-    .login-loading-progress span {
-      display: block;
-      width: 42%;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #f6ad00, #fff06a 72%, #fff);
-      box-shadow: 0 0 14px rgba(255,203,32,.95);
-      animation: login-progress-sweep 2.2s ease-in-out infinite alternate;
-    }
-    .login-loading-status { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 23px; color: #183354; font-size: clamp(16px, 2vw, 22px); font-weight: 700; }
-    .login-loading-spinner { width: 26px; height: 26px; flex: 0 0 auto; border: 4px dotted #0b3975; border-radius: 50%; animation: login-loading-spin 1.3s linear infinite; }
-    .login-loading-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
-    @keyframes login-progress-sweep { from { width: 32%; } to { width: 84%; } }
-    @keyframes login-loading-spin { to { transform: rotate(360deg); } }
-    @keyframes login-loading-appear { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @media (prefers-reduced-motion: reduce) {
-      .login-loading-content, .login-loading-progress span, .login-loading-spinner { animation: none !important; }
-      .login-loading-progress span { width: 62%; }
-    }
-    @media (max-width: 600px) {
-      .login-success-modal { padding: 16px; background-position: 36% center !important; }
-      .login-success-box { padding: 12px !important; }
-      .login-loading-logo { width: min(330px, 82vw); max-height: 34vh; }
-      .login-loading-progress { height: 16px; }
-      }
   </style>
   <style id="login-details">
     .login-wrapper .input-box input { padding-left: 43px; }
@@ -555,16 +538,28 @@
     }
   </style>
   <link rel="stylesheet" href="zima-seasonal.css">
+  <link rel="stylesheet" href="aniversario.css?v=20261216-anniversary1">
+  <script src="aniversario.js?v=20261216-api2"></script>
 </head>
 
 <body>
+  <div class="anniversary-preview-bar"><span>Vista previa · Versión aniversario</span><button type="button" id="anniversaryPreviewLogin" aria-pressed="true">Login</button><button type="button" id="anniversaryPreviewLoading" aria-pressed="false">Pantalla de carga</button><a href="usuarios.html">Volver a administración</a></div>
 
   <div class="login-wrapper">
+    <section class="anniversary-story anniversary-only" aria-labelledby="anniversaryTitle">
+      <img class="anniversary-wordmark" src="img/sft-anniversary-wordmark.svg" alt="SftSoftware. Innovación que impulsa tu negocio" width="620" height="125">
+      <span class="anniversary-edition">EDICIÓN ESPECIAL · PRIMER ANIVERSARIO</span>
+      <img class="anniversary-crest" src="img/sft-first-anniversary.svg" alt="Un año creciendo juntos" width="600" height="430">
+      <h1 id="anniversaryTitle">Gracias por ser parte<br>de este <em>gran logro.</em></h1>
+      <p>Un año, con la ayuda de Dios, impulsando juntos<br class="anniversary-desktop-break"> el crecimiento de nuestras <strong>soluciones y filiales.</strong></p>
+      <span class="anniversary-signature">Juntos construimos un futuro mejor.</span>
+    </section>
 
     <div class="login-card">
+      <div class="anniversary-card-heading anniversary-only"><span class="anniversary-product">CERTISOFZIMA</span><h2>Bienvenido a tu espacio</h2><p>Sigamos creciendo juntos.</p></div>
 
       <!-- LOGO -->
-      <div class="logo-container"><img src="img/zima-eagle-gradient.png" alt="ZIMA, �guila azul" class="logo" width="1536" height="1024"><h1>CERTISOF</h1>
+      <div class="logo-container"><img src="img/zima-eagle-gradient.png" alt="ZIMA, águila azul" class="logo" width="1536" height="1024"><h1>CERTISOF</h1>
         
         <!-- CAMBIO SANTA ISABEL: este bloque elige el logo antes de mostrar el formulario. -->
         <script>
@@ -581,7 +576,7 @@
             const logo = null;
             if (logo) {
               logo.src = 'img/logo-autopista-rio-magdalena.svg';
-              logo.alt = 'Autopista R�o Magdalena';
+              logo.alt = 'Autopista Río Magdalena';
             }
           })();
         </script>
@@ -662,7 +657,7 @@
           <span class="notice-symbol"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></span>
           <span><strong>Acceso pendiente de actualizaci&oacute;n</strong>Tu contrase&ntilde;a requiere renovaci&oacute;n. C&aacute;mbiala ahora para ingresar; hasta completar este paso no podr&aacute;s abrir el sistema.</span>
         </div>
-        <h2 class="password-change-title">Crea una nueva contrase�a</h2>
+        <h2 class="password-change-title">Crea una nueva contraseña</h2>
         <p class="password-change-intro">
           Su contrase&ntilde;a cumpli&oacute; tres meses de vigencia o no tiene fecha registrada.
           Guarde una nueva para continuar. Debe tener al menos 12 caracteres y ser diferente de la actual.
@@ -700,12 +695,13 @@
 
       <div class="connection">
         <i class="bi bi-shield-lock" aria-hidden="true"></i>
-         Versi?n 3.3.0
+         Versión 3.3.0
       </div>
 
     </div>
 
 
+    <div class="anniversary-affiliates anniversary-only" data-anniversary-affiliates aria-label="Soluciones y filiales de SftSoftware"></div>
     <div class="footer">
       <span>CERTISOFZIMA &middot; Sistema de Gesti&oacute;n</span>
       
@@ -717,739 +713,17 @@
 
   <div class="login-success-modal" id="loginSuccessModal" aria-hidden="true">
     <div class="login-success-box" role="status" aria-live="polite" aria-atomic="true">
-      <div class="login-loading-content" aria-hidden="true">
-        
-        <img class="login-loading-logo" src="img/zima-eagle-gradient.png" alt="ZIMA, �guila azul" width="1536" height="1024">
-        <div class="login-loading-progress"><span></span></div>
-        <div class="login-loading-status"><span class="login-loading-spinner"></span><span>Cargando sistema...</span></div>
-      </div>
-      <span class="login-loading-sr-only"><span id="loginLoadingTitle">Estamos preparando tu ingreso</span>. <span id="loginSuccessText">Verificando tus datos. Un momento, por favor.</span></span>
+      <div class="anniversary-loading-art anniversary-only" aria-hidden="true"><img class="anniversary-wordmark" src="img/sft-anniversary-wordmark.svg" alt="" width="620" height="125"><img class="anniversary-crest" src="img/sft-first-anniversary.svg" alt="" width="600" height="430"><p>Gracias por ser parte de este <em>gran logro.</em></p></div>
+      <p class="login-loading-brand" aria-hidden="true">CERTISOFZIMA</p>
+      <div class="login-loading-emblem" aria-hidden="true"><img class="login-loading-logo" src="img/zima-eagle-gradient.png" alt="" width="1536" height="1024"></div>
+      <h2 class="login-loading-heading" id="loginLoadingTitle">Estamos validando tu acceso</h2>
+      <p class="login-loading-description" id="loginSuccessText">Un momento, estamos conectando con tu espacio de trabajo.</p>
+      <div class="login-loading-progress" aria-hidden="true"><span></span></div>
+      <div class="login-loading-status" aria-hidden="true"><span class="login-loading-dot"></span><span id="loginLoadingStatus">Conectando con CERTISOFZIMA</span></div>
+      <div class="anniversary-affiliates anniversary-only" data-anniversary-affiliates aria-hidden="true"></div>
     </div>
   </div>
-
-  <div class="announcement-modal" id="announcementModal" aria-hidden="true">
-    <div class="announcement-dialog" role="dialog" aria-modal="true" aria-label="Anuncio CERTISOFZIMA">
-      <button class="announcement-close" type="button" id="announcementClose" aria-label="Cerrar anuncio">&times;</button>
-      
-    </div>
-  </div>
-
-<script src="zima-ui.js?v=20261215-clean10"></script>
-<script>
-
-/* ============================================================
-   CONFIGURACI�N DEL BACKEND
-   ============================================================ */
-
-const API_URL =
-  "https://script.google.com/macros/s/AKfycbx65dTxI4veQ-n9Ju1S3pmnQ0pMWWDufNUc4krr8bUGha7wKmeVZZ-FQjoQn-mwfVabgw/exec";
-
-try {
-  localStorage.setItem("ZIMA_API_URL", API_URL);
-} catch (e) {}
-
-
-/* ============================================================
-   ELEMENTOS
-   ============================================================ */
-
-const loginForm =
-  document.getElementById("loginForm");
-
-const passwordChangeForm = document.getElementById("passwordChangeForm");
-const changeUsuario = document.getElementById("changeUsuario");
-const passwordActual = document.getElementById("passwordActual");
-const newPassword = document.getElementById("newPassword");
-const confirmPassword = document.getElementById("confirmPassword");
-const savePasswordButton = document.getElementById("savePasswordButton");
-const loginButtonText = document.getElementById('loginButtonText');
-const savePasswordText = document.getElementById('savePasswordText');
-
-function mostrarCarga(boton, formulario, activo, mensaje) {
-  boton.classList[activo ? 'add' : 'remove']('is-loading');
-  boton.setAttribute('aria-busy', String(activo));
-  formulario.setAttribute('aria-busy', String(activo));
-  document.getElementById('requestFeedback').hidden = !activo || formulario === loginForm;
-  if (formulario === loginForm) {
-    // Si a�n no sabemos el peaje, espera la respuesta para abrir la pantalla con el logo correcto.
-    const abierto = (activo && window.__zimaLoginSantaIsabel === true) || loginButtonText.textContent === 'ACCESO CORRECTO';
-    loginSuccessModal.classList[abierto ? 'add' : 'remove']('open');
-    loginSuccessModal.setAttribute('aria-hidden', String(!abierto));
-    if (activo) {
-      document.getElementById('loginLoadingTitle').textContent = 'Estamos preparando tu ingreso';
-      loginSuccessText.textContent = 'Verificando tus datos. Un momento, por favor.';
-    }
-  }
-  document.getElementById('requestFeedbackText').textContent = activo ? mensaje : '';
-}
-
-function pedirCambioContrasena(usuario) {
-  passwordChangeForm.reset();
-  changeUsuario.value = usuario;
-  passwordActual.value = passwordInput.value;
-  passwordInput.value = '';
-  loginForm.hidden = true;
-  passwordChangeForm.hidden = false;
-  limpiarMensaje();
-  newPassword.focus();
-}
-
-passwordChangeForm.addEventListener('submit', async function (event) {
-  event.preventDefault();
-  if (savePasswordButton.disabled) return;
-  limpiarMensaje();
-  if (newPassword.value.trim().length < 12) {
-    mostrarMensaje('La nueva contrase�a debe tener al menos 12 caracteres.', 'error');
-    newPassword.focus();
-    return;
-  }
-  if (newPassword.value !== confirmPassword.value) {
-    mostrarMensaje('Las contrase�as no coinciden.', 'error');
-    confirmPassword.focus();
-    return;
-  }
-  if (newPassword.value === passwordActual.value) {
-    mostrarMensaje('La nueva contrase�a debe ser diferente de la actual.', 'error');
-    newPassword.focus();
-    return;
-  }
-  savePasswordButton.disabled = true;
-  savePasswordText.textContent = 'GUARDANDO...';
-  mostrarCarga(savePasswordButton, passwordChangeForm, true, 'Guardando su nueva contrase�a. Espere un momento�');
-  try {
-    const respuesta = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'renovarcontrasena',
-        usuario: changeUsuario.value,
-        passwordActual: passwordActual.value,
-        nuevaContrasena: newPassword.value,
-        confirmarContrasena: confirmPassword.value
-      }),
-      redirect: 'follow',
-      signal: AbortSignal.timeout(30000)
-    });
-    if (!respuesta.ok) throw new Error('El servidor no pudo confirmar el guardado.');
-    const resultado = await respuesta.json();
-    if (!resultado || resultado.ok !== true) {
-      mostrarMensaje((resultado && (resultado.error || resultado.mensaje)) || 'No se pudo guardar la contrase�a.', 'error');
-      return;
-    }
-    passwordChangeForm.reset();
-    passwordChangeForm.hidden = true;
-    loginForm.hidden = false;
-    passwordInput.value = '';
-    mostrarMensaje('Contrase�a guardada correctamente. Ingrese con su nueva contrase�a.', 'success');
-    passwordInput.focus();
-  } catch (error) {
-    mostrarMensaje('No se pudo confirmar el guardado. Verifique su conexi�n; si ya se guard�, vuelva e ingrese con la nueva contrase�a.', 'error');
-  } finally {
-    savePasswordButton.disabled = false;
-    savePasswordText.textContent = 'GUARDAR NUEVA CONTRASE�A';
-    mostrarCarga(savePasswordButton, passwordChangeForm, false);
-  }
-});
-
-const usuarioInput =
-  document.getElementById("usuario");
-
-const passwordInput =
-  document.getElementById("password");
-
-const loginButton =
-  document.getElementById("loginButton");
-
-const statusBox =
-  document.getElementById("status");
-
-const togglePassword =
-  document.getElementById("togglePassword");
-
-const loginSuccessModal =
-  document.getElementById("loginSuccessModal");
-
-const loginSuccessText =
-  document.getElementById("loginSuccessText");
-
-const announcementModal =
-  document.getElementById("announcementModal");
-
-const announcementClose =
-  document.getElementById("announcementClose");
-
-let anuncioCallback =
-  null;
-
-
-/* ============================================================
-   MOSTRAR / OCULTAR CONTRASE�A
-   ============================================================ */
-
-togglePassword.addEventListener("click", function () {
-
-  if (passwordInput.type === "password") {
-
-    passwordInput.type = "text";
-    togglePassword.innerHTML = '<i class="bi bi-eye-slash" aria-hidden="true"></i>';
-    togglePassword.setAttribute('aria-label', 'Ocultar contrase�a');
-    togglePassword.setAttribute('title', 'Ocultar contrase�a');
-    togglePassword.setAttribute('aria-pressed', 'true');
-
-  } else {
-
-    passwordInput.type = "password";
-    togglePassword.innerHTML = '<i class="bi bi-eye" aria-hidden="true"></i>';
-    togglePassword.setAttribute('aria-label', 'Mostrar contrase�a');
-    togglePassword.setAttribute('title', 'Mostrar contrase�a');
-    togglePassword.setAttribute('aria-pressed', 'false');
-
-  }
-
-});
-
-
-/* ============================================================
-   MENSAJES
-   ============================================================ */
-
-function mostrarMensaje(mensaje, tipo) {
-
-  statusBox.className =
-    "status " + tipo;
-
-  statusBox.textContent =
-    mensaje;
-
-}
-
-
-function limpiarMensaje() {
-
-  statusBox.className =
-    "status";
-
-  statusBox.textContent =
-    "";
-
-}
-
-
-function mostrarAccesoCorrecto(datos) {
-  const nombre =
-    datos.nombre ||
-    datos.usuario ||
-    "Usuario ZIMA";
-
-  mostrarMensaje(
-    "Acceso correcto. Bienvenido " + nombre + ".",
-    "success"
-  );
-
-  document.getElementById('loginLoadingTitle').textContent = 'Todo listo para comenzar';
-
-  if (loginSuccessText) {
-    loginSuccessText.textContent =
-      "Bienvenido, " + nombre + ". Preparando el panel de operaciones.";
-  }
-
-  if (loginSuccessModal) {
-    loginSuccessModal.classList.add("open");
-    loginSuccessModal.setAttribute("aria-hidden", "false");
-  }
-
-}
-
-function irDashboard() {
-
-  const sesion = window.ZimaUI ? ZimaUI.getSupportSession() : {};
-  const rol=String(sesion.rol||'').toUpperCase();
-  const routes={panel:'dashboard.html',certificados:'certificacion-recaudo.html',historial:'historial-certificados.html',soporte:'soporte.html',usuarios:'usuarios.html'};
-  window.location.href=sesion.granAdmin?'dashboard.html':(sesion.permisos||[]).map(p=>routes[p]).find(Boolean)||'dashboard.html';
-
-}
-
-
-function programarAnuncioSistema(datos) {
-
-  try {
-    sessionStorage.setItem("ZIMA_SHOW_WELCOME", "1");
-  } catch (e) {}
-
-}
-
-
-function abrirAnuncioRenovacion(callback) {
-
-  anuncioCallback =
-    typeof callback === "function"
-      ? callback
-      : null;
-
-  if (!announcementModal) {
-    if (anuncioCallback) {
-      anuncioCallback();
-    }
-    return;
-  }
-
-  announcementModal.classList.add("open");
-  announcementModal.setAttribute("aria-hidden", "false");
-
-}
-
-
-function cerrarAnuncioRenovacion() {
-
-  if (announcementModal) {
-    announcementModal.classList.remove("open");
-    announcementModal.setAttribute("aria-hidden", "true");
-  }
-
-  const callback =
-    anuncioCallback;
-
-  anuncioCallback =
-    null;
-
-  if (callback) {
-    callback();
-  }
-
-}
-
-
-if (announcementClose) {
-  announcementClose.addEventListener(
-    "click",
-    cerrarAnuncioRenovacion
-  );
-}
-
-
-if (announcementModal) {
-  announcementModal.addEventListener(
-    "click",
-    function(event) {
-      if (event.target === announcementModal) {
-        cerrarAnuncioRenovacion();
-      }
-    }
-  );
-}
-
-
-document.addEventListener(
-  "keydown",
-  function(event) {
-    if (
-      event.key === "Escape" &&
-      announcementModal &&
-      announcementModal.classList.contains("open")
-    ) {
-      cerrarAnuncioRenovacion();
-    }
-  }
-);
-
-
-/* ============================================================
-   GUARDAR SESI�N
-   ============================================================ */
-
-function guardarSesion(datos) {
-
-  const token =
-    datos.token ||
-    datos.sessionToken ||
-    datos.sesion ||
-    "";
-
-  const usuarioSesion = {
-
-    usuario:
-      datos.usuario || "",
-
-    nombre:
-      datos.nombre || "",
-
-    rol:
-      datos.rol || "",
-
-    peaje:
-      datos.peaje || "",
-
-    estado:
-      datos.estado || "ACTIVO",
-
-    email:
-      datos.email ||
-      datos.EMAIL ||
-      (datos.usuarioData && (datos.usuarioData.email || datos.usuarioData.EMAIL)) ||
-      "",
-
-    telefono:
-      datos.telefono ||
-      datos.TELEFONO ||
-      (datos.usuarioData && (datos.usuarioData.telefono || datos.usuarioData.TELEFONO)) ||
-      "",
-
-    cargo:
-      datos.cargo ||
-      datos.CARGO ||
-      (datos.usuarioData && (datos.usuarioData.cargo || datos.usuarioData.CARGO)) ||
-      "",
-
-    foto:
-      datos.foto ||
-      datos.FOTO ||
-      datos.photo ||
-      (datos.usuarioData && (datos.usuarioData.foto || datos.usuarioData.FOTO || datos.usuarioData.photo)) ||
-      "",
-
-    token:
-      token,
-
-    permisos: Array.isArray(datos.permisos) ? datos.permisos : [],
-    granAdmin: datos.granAdmin === true,
-    sessionToken: token,
-
-    loginAt:
-      new Date().toISOString()
-
-  };
-
-  localStorage.setItem(
-    "ZIMA_USUARIO",
-    JSON.stringify(usuarioSesion)
-  );
-
-  localStorage.setItem(
-    "ZIMA_SESION",
-    JSON.stringify(usuarioSesion)
-  );
-
-  localStorage.setItem(
-    "ZIMA360_SESION",
-    JSON.stringify(usuarioSesion)
-  );
-
-  localStorage.setItem(
-    "ZIMA_SESSION",
-    JSON.stringify(usuarioSesion)
-  );
-
-  localStorage.setItem("ZIMA_SESION_ESTADO", "ACTIVA");
-  localStorage.setItem("ZIMA360_USUARIO", usuarioSesion.usuario);
-  localStorage.setItem("ZIMA360_NOMBRE", usuarioSesion.nombre);
-  localStorage.setItem("ZIMA360_ROL", usuarioSesion.rol);
-  localStorage.setItem("ZIMA360_PEAJE", usuarioSesion.peaje);
-  localStorage.setItem("ZIMA360_FOTO", usuarioSesion.foto);
-  localStorage.setItem("ZIMA360_EMAIL", usuarioSesion.email);
-  localStorage.setItem("ZIMA360_TELEFONO", usuarioSesion.telefono);
-  localStorage.setItem("ZIMA360_CARGO", usuarioSesion.cargo);
-  localStorage.setItem("ZIMA_USER_NAME", usuarioSesion.nombre);
-  localStorage.setItem("ZIMA_PEAJE", usuarioSesion.peaje);
-
-  if (token) {
-    localStorage.setItem("ZIMA_SESSION_TOKEN", token);
-    localStorage.setItem("ZIMA360_SESSION_TOKEN", token);
-    localStorage.setItem("ZIMA_TOKEN", token);
-    sessionStorage.setItem("ZIMA_SESSION_TOKEN", token);
-  }
-
-  try {
-    sessionStorage.setItem("ZIMA360_SESION", JSON.stringify(usuarioSesion));
-    sessionStorage.setItem("ZIMA360_FOTO", usuarioSesion.foto);
-  } catch (e) {}
-
-}
-
-
-async function autenticarRemoto(usuario, password) {
-
-  try {
-
-    const respuesta =
-      await fetch(
-        API_URL,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type":
-              "text/plain;charset=utf-8"
-          },
-
-          body: JSON.stringify({
-
-            action: "login",
-
-            usuario: usuario,
-
-            password: password
-
-          }),
-
-          redirect: "follow"
-        }
-      );
-
-    const texto =
-      await respuesta.text();
-
-    return JSON.parse(texto);
-
-  } catch (error) {
-
-    throw new Error("No se pudo verificar el acceso mediante la conexión segura. Vuelve a intentar.");
-  }
-}
-
-
-/* ============================================================
-   LOGIN
-   ============================================================ */
-
-loginForm.addEventListener(
-  "submit",
-  async function (event) {
-
-    event.preventDefault();
-
-    if (loginButton.disabled) return;
-
-    limpiarMensaje();
-
-    const usuario =
-      usuarioInput.value.trim();
-
-    const password =
-      passwordInput.value;
-
-    if (!usuario) {
-
-      mostrarMensaje(
-        "Ingrese el usuario.",
-        "error"
-      );
-
-      usuarioInput.focus();
-
-      return;
-    }
-
-    if (!password) {
-
-      mostrarMensaje(
-        "Ingrese la contrase\u00f1a.",
-        "error"
-      );
-
-      passwordInput.focus();
-
-      return;
-    }
-
-
-    loginButton.disabled = true;
-
-    loginButtonText.textContent =
-      "VALIDANDO...";
-    mostrarCarga(loginButton, loginForm, true, 'Verificando sus credenciales. Espere un momento�');
-
-
-    try {
-
-      const resultado =
-        await autenticarRemoto(
-          usuario,
-          password
-        );
-
-      /*
-      const respuesta =
-        await fetch(
-          API_URL,
-          {
-            method: "POST",
-
-            headers: {
-              "Content-Type":
-                "text/plain;charset=utf-8"
-            },
-
-            body: JSON.stringify({
-
-              action: "login",
-
-              usuario: usuario,
-
-              password: password
-
-            }),
-
-            redirect: "follow"
-          }
-        );
-
-
-      const texto =
-        await respuesta.text();
-
-      let resultado;
-
-
-      try {
-
-        resultado =
-          JSON.parse(texto);
-
-      } catch (e) {
-
-        console.error(
-          "Respuesta del servidor:",
-          texto
-        );
-
-        throw new Error(
-          "El servidor no devolvi� una respuesta v�lida."
-        );
-
-      }
-      */
-
-
-      if (resultado && resultado.requiereCambioContrasena === true) {
-        pedirCambioContrasena(resultado.usuario || usuario);
-        return;
-      }
-
-      if (
-        resultado &&
-        resultado.ok === true
-      ) {
-
-        guardarSesion(
-          resultado
-        );
-
-
-        mostrarAccesoCorrecto(
-          resultado
-        );
-
-        programarAnuncioSistema(
-          resultado
-        );
-
-
-        loginButtonText.textContent =
-          "ACCESO CORRECTO";
-
-
-        setTimeout(
-          irDashboard,
-          3500
-        );
-
-
-        return;
-      }
-
-
-      mostrarMensaje(
-        resultado.mensaje ||
-        resultado.error ||
-        "Usuario o contrase\u00f1a incorrectos.",
-        "error"
-      );
-
-
-    } catch (error) {
-
-      console.error(
-        "Error de conexi�n:",
-        error
-      );
-
-
-      mostrarMensaje(
-        "No fue posible conectar con CERTISOFZIMA. " +
-        "Verifique que este login est� siendo abierto desde el sistema.",
-        "error"
-      );
-
-    } finally {
-
-      mostrarCarga(loginButton, loginForm, false);
-      loginButton.disabled = loginButtonText.textContent === 'ACCESO CORRECTO';
-
-      if (
-        loginButtonText.textContent !==
-        "ACCESO CORRECTO"
-      ) {
-
-        loginButtonText.textContent =
-          "INGRESAR";
-      }
-
-    }
-
-  }
-);
-
-
-/* ============================================================
-   ENTER / FOCO
-   ============================================================ */
-
-window.addEventListener(
-  "load",
-  function () {
-
-    usuarioInput.focus();
-
-  }
-);
-
-
-/* ============================================================
-   SI YA EXISTE SESI�N
-   ============================================================ */
-
-(function comprobarSesion() {
-
-  try {
-
-    const usuario =
-      localStorage.getItem(
-        "ZIMA360_SESION"
-      );
-
-    if (usuario) {
-
-      // No redirigimos autom�ticamente
-      // para evitar bloquear el login.
-
-    }
-
-  } catch (e) {
-
-    console.warn(
-      "No se pudo consultar la sesi\u00f3n local."
-    );
-
-  }
-
-})();
-
-</script>
-
+  <script src="zima-ui.js?v=20261217-admin4"></script>
+  <script src="login.js?v=20261216-sessionfix1"></script>
 </body>
 </html>
-
-
-
-
-

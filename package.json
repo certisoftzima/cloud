@@ -6,6 +6,7 @@
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
+    "test": "node test.cjs",
     "desktop": "electron .",
     "dist:win": "electron-builder --win nsis"
   },

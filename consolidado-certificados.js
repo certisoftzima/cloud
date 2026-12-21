@@ -25,15 +25,19 @@
   if(periodo==='dia'){$('dailySheet').innerHTML=DiarioPlanilla.render(certificados,$('period').value,$('toll').value,{consultado,usuario:ZimaAccess.usuario?.nombre||ZimaAccess.usuario?.usuario||''});$('dailySheet').hidden=false;}
   feedback(result.rows.length?'Consolidado actualizado con los valores de origen.':'Consulta completada. No hay movimientos para los filtros seleccionados.');
  }
- function applyResponse(r){
+ function applyResponse(r,peajesCatalogo=[]){
   if(!r?.ok)throw Error(r?.error||'No fue posible consultar los certificados.');
   certificados=r.rows||[];loaded=true;consultado=new Date().toLocaleString('es-CO');
-  const previous=$('toll').value,options=[...new Set(certificados.flatMap(c=>(c.detalle||[]).map(d=>d.peaje||c.peaje)).filter(Boolean))].sort();
+  const previous=$('toll').value,options=[...new Set([...peajesCatalogo.map(p=>typeof p==='string'?p:p?.nombre),...certificados.flatMap(c=>(c.detalle||[]).map(d=>d.peaje||c.peaje))].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   $('toll').innerHTML='<option value="">Todos los peajes autorizados</option>'+options.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');$('toll').value=options.includes(previous)?previous:'';
  }
  async function load(initial){
   if(busy)return;busy=true;$('pdf').disabled=true;$('refresh').disabled=true;$('status').classList.add('is-loading');feedback('Consultando certificados…');$('rows').closest('table').setAttribute('aria-busy','true');
-  try{applyResponse(initial||await ZimaAccess.api('consolidadocertificados',{periodo}))}
+  try{
+   const [response,catalogo]=await Promise.all([initial?Promise.resolve(initial):ZimaAccess.api('consolidadocertificados',{periodo}),ZimaAccess.api('peajes')]);
+   if(!catalogo?.ok)throw Error(catalogo?.error||'No fue posible cargar los peajes autorizados.');
+   applyResponse(response,catalogo.peajes||[]);
+  }
   catch(e){loaded=false;certificados=[];clearTotals();$('rows').innerHTML='<tr><td colspan="6" class="report-empty">No se pudo completar la consulta. Pulsa Actualizar datos para reintentar.</td></tr>';$('recordCount').textContent='Sin conexión';$('warnings').hidden=true;feedback(e.message,true)}
   finally{busy=false;$('refresh').disabled=false;$('status').classList.remove('is-loading');$('rows').closest('table').setAttribute('aria-busy','false');if(loaded)draw()}
  }

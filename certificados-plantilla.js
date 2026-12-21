@@ -1,8 +1,8 @@
 /* Fill the supplied ZI-F-RDO-50 template, preserving its layout. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./certificados-core.js'));
-  else root.ZimaPlantillaCertificado = factory(root.ZimaCertificados);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (core) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./certificados-core.js'), root);
+  else root.ZimaPlantillaCertificado = factory(root.ZimaCertificados, root);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (core, root) {
   'use strict';
   function metadata(c) {
     const stations = [...new Set((c.detalle || []).map(d => core.station(d.peaje || c.peaje)))];
@@ -24,7 +24,6 @@
       if (![entregado, iprev].every(n => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0)) throw Error('El certificado tiene importes inválidos.');
       const cuenta = String(d.cuentaAhorro || c.cuentaAhorro || '').trim();
       if (!/^\d{6,20}$/.test(cuenta)) throw Error('El certificado tiene una cuenta bancaria incompleta.');
-      if (!/^\d{6,20}$/.test(cuenta)) throw Error('La cuenta de ahorros del certificado no está configurada correctamente.');
       return {...d, peaje, fechaRecaudo: fecha, fechaAbono: abono, cuentaAhorro: cuenta, totalEntregado: entregado, totalIpRev: iprev};
     });
     return days.sort((a, b) => a.peaje.localeCompare(b.peaje) || a.fechaRecaudo.localeCompare(b.fechaRecaudo));
@@ -40,7 +39,7 @@
     // certificate page to print as a pile of clipped pictures.
     ws._media = ws._media.filter(image => {
       const topLeft = image.range && image.range.tl;
-      return image.type !== 'image' || (topLeft && topLeft.col === 1 && topLeft.row === 1);
+      return image.type !== 'image' || (topLeft && Math.floor(topLeft.col) === 1 && Math.floor(topLeft.row) === 1);
     });
     const extraRows=Math.max(0,days.length-6);
     if(extraRows){

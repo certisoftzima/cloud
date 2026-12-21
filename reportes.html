@@ -1,14 +1,16 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
+  <link rel="icon" type="image/svg+xml" href="img/certisoft-favicon.svg">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102d55"><title>Reportes Excel · CERTISOFZIMA</title>
-  <link rel="stylesheet" href="zima-brand.css"><link rel="stylesheet" href="reportes.css?v=20261215-summary"><link rel="stylesheet" href="jefe-menu.css?v=20261215-clean10">
+  <link rel="stylesheet" href="zima-brand.css?v=20261216-unified-mobile-nav1"><link rel="stylesheet" href="reportes.css?v=20261216-mobile-layout4"><link rel="stylesheet" href="jefe-menu.css?v=20261216-mobilebar-undo1">
 <style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script></head>
 <body class="jefe-menu-limpio cert-menu-pending">
   <aside class="sidebar"><div class="brand-block"><img src="img/logo-zima-menu.png" alt="ZIMA"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="Navegación principal"></nav><button id="logout" type="button">Cerrar sesión</button></aside>
   <main class="main"><div class="reports-page">
-    <header class="reports-header toolbar"><div><p class="eyebrow">REPORTES · DOCUMENTOS DE ORIGEN</p><h1>Informes de tráfico</h1><p>Carga un Excel y consulta su primera hoja en una vista de documento.</p></div><label class="primary-button upload-button" for="reportFile">＋ Cargar Excel<input id="reportFile" type="file" accept=".xlsx" aria-label="Cargar informe Excel XLSX"></label></header>
+    <header class="reports-header">
+  <div><p class="eyebrow">REPORTES · DOCUMENTOS DE ORIGEN</p><h1>Informes de tráfico</h1><p>Carga un Excel y consulta su primera hoja en una vista de documento.</p></div><label class="primary-button upload-button" for="reportFile">＋ Cargar Excel<input id="reportFile" type="file" accept=".xlsx" aria-label="Cargar informe Excel XLSX"></label></header>
     <p class="source-note">Carga el Excel, revisa la primera hoja y confirma su fecha y peaje para guardar los datos del informe.</p>
     <nav class="report-tabs" aria-label="Secciones de informes"><button id="uploadTab" type="button" aria-current="page">Cargar y revisar Excel</button><button id="dailyTab" type="button">Informes por día</button></nav>
     <p id="reportStatus" class="report-status" role="status" aria-live="polite"></p>
@@ -25,6 +27,6 @@
     </div>
     <section id="dailySection" class="daily-section" hidden aria-labelledby="dailyTitle"><div class="daily-heading"><div><p class="eyebrow">DATOS GUARDADOS</p><h2 id="dailyTitle">Informes por día</h2><p>Consulta cada informe por fecha y peaje, con sus valores de origen.</p></div><button id="refreshDaily" type="button">Actualizar informes</button></div><div class="daily-filters"><label>Fecha<input id="dailyDate" type="date"></label><label>Peaje<select id="dailyToll"><option value="">Todos los peajes</option></select></label><button id="clearDailyFilters" type="button">Limpiar filtros</button></div><p id="dailyStatus" role="status" aria-live="polite"></p><div class="daily-table-wrap"><table class="daily-table"><thead><tr><th>Fecha</th><th>Peaje</th><th>Archivo de origen</th><th>Estado</th><th>Celdas</th><th>Guardado por</th><th>Datos</th></tr></thead><tbody id="dailyReports"><tr><td colspan="7">Cargando informes…</td></tr></tbody></table></div><section id="dailyDetail" hidden><div class="daily-detail-heading"><h3 id="dailyDetailTitle">Datos del informe</h3><button id="closeDailyDetail" type="button">Cerrar detalle</button></div><p>Resumen de la primera hoja, con sus valores originales organizados por secciones.</p><div id="organizedSummary"></div><button id="toggleSourceData" type="button" aria-pressed="false">Ver referencias de origen</button><div id="sourceCellsPanel" class="daily-table-wrap" hidden><table id="savedCellsTable" class="daily-table cell-data-table"><thead><tr><th>Celda</th><th>Dato mostrado en la hoja</th><th class="source-audit">Valor de origen</th><th class="source-audit">Fórmula de origen</th></tr></thead><tbody id="dailyCells"></tbody></table></div></section></section>
   </div></main>
-  <script src="zima-ui.js?v=20261215-clean10"></script><script src="certificados-accesos.js?v=3.3.0"></script>
-  <script src="assets/vendor/jszip.min.js"></script><script src="assets/vendor/exceljs.min.js"></script><script src="reportes-excel.js?v=20261215-daily"></script><script src="reportes-resumen.js?v=20261215-1"></script><script src="reportes.js?v=20261215-session6"></script>
+  <script src="zima-ui.js?v=20261217-admin4"></script><script src="certificados-accesos.js?v=20261218-sync1"></script>
+  <script src="assets/vendor/jszip.min.js"></script><script src="assets/vendor/exceljs.min.js"></script><script src="reportes-excel.js?v=20261215-daily"></script><script src="reportes-resumen.js?v=20261215-1"></script><script src="reportes.js?v=20261216-mobile-header3"></script>
 </body></html>

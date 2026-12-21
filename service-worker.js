@@ -1,6 +1,6 @@
 // CAMBIO SANTA ISABEL: versión nueva para que el navegador descargue el login actualizado.
-const CACHE_NAME = 'zima-shell-v3.3.0';
-const APP_SHELL = ['./login.html', './manifest.webmanifest', './img/icons/zima-192.png', './img/icons/zima-512.png'];
+const CACHE_NAME = 'certisoft-shell-v3.3.1';
+const APP_SHELL = ['./login.html', './manifest.webmanifest', './img/certisoft-favicon.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
