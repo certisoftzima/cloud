@@ -4,7 +4,7 @@
  document.querySelectorAll('[data-config-permission]').forEach(link=>{
   link.hidden=!ZimaAccess.puede(link.dataset.configPermission);
   const heading=link.querySelector('strong'),icon=document.createElement('span');
-  icon.innerHTML=ZimaUI.icon({reportesConfig:'gear',tarifasFosevi:'cash-stack',ingresoTransbank:'cash-stack',auditoriaValores:'journal-check'}[link.dataset.configPermission]);
+  icon.innerHTML=ZimaUI.icon({sistemaConfig:'gear',reportesConfig:'gear',tarifasFosevi:'cash-stack',ingresoTransbank:'cash-stack',auditoriaValores:'journal-check'}[link.dataset.configPermission]);
   heading?.prepend(icon);
  });
  document.querySelectorAll('.settings-group').forEach(group=>{group.hidden=!Array.from(group.querySelectorAll('[data-config-permission]')).some(link=>!link.hidden)});

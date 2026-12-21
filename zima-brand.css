@@ -84,3 +84,44 @@ footer .menu-version{border-color:#dce6e2;background:#edf3f0;color:#4e7267}
 @media print {
   .zima-menu-toggle, .zima-menu-close, .zima-nav-backdrop { display: none !important; }
 }
+/* One compact mobile navigation pattern for pages with and without a native top bar. */
+.zima-mobile-nav-bar { display: none; }
+@media screen and (max-width: 1180px) {
+  body.zima-responsive-nav.zima-drawer-nav .zima-mobile-nav-bar {
+    position: fixed !important; inset: 0 0 auto !important; z-index: 1000 !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    gap: 10px !important; width: 100% !important; height: 62px !important; padding: 0 12px !important;
+    background: #003744 !important; color: #fff !important; box-shadow: 0 2px 8px #061e2b30 !important;
+    font: 11px Arial, sans-serif !important;
+  }
+  body.zima-responsive-nav.zima-drawer-nav .zima-mobile-nav-bar .zima-menu-toggle {
+    margin: 0 !important; background: #fff !important; color: #075062 !important; border: 0 !important;
+  }
+  .zima-mobile-crumb { display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1 1 auto; min-width: 0; color: #d1e3e7; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .zima-mobile-crumb strong { color: #fff; overflow: hidden; text-overflow: ellipsis; }
+  .zima-mobile-user { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex: 0 1 auto; min-width: 0; }
+  .zima-mobile-avatar { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; overflow: hidden; border: 1px solid #ffffff88; border-radius: 50%; background: #dce8eb; }
+  .zima-mobile-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .zima-mobile-user-copy { display: flex; flex-direction: column; min-width: 0; max-width: 132px; line-height: 1.25; }
+  .zima-mobile-user-copy strong { overflow: hidden; color: #fff; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+  .zima-mobile-user-copy small { margin-top: 2px; color: #c3d9de; font-size: 9px; }
+  .zima-mobile-logout { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 0; border-radius: 7px; background: #fff; color: #075062; cursor: pointer; }
+  .zima-mobile-logout svg { display: block; width: 19px; height: 19px; fill: currentColor; }
+  body.zima-responsive-nav.zima-drawer-nav .zima-mobile-nav-bar ~ .main,
+  body.zima-responsive-nav.zima-drawer-nav .zima-mobile-nav-bar ~ .main-content { width: 100% !important; margin: 62px 0 0 !important; }
+  body.zima-responsive-nav.zima-drawer-nav .topbar { position: sticky !important; top: 0 !important; z-index: 1000 !important; height: 62px !important; background: #003744 !important; color: #fff !important; border-color: #ffffff20 !important; }
+  body.zima-responsive-nav.zima-drawer-nav .topbar .breadcrumb { color: #e0edf0 !important; }
+  body.zima-responsive-nav.zima-drawer-nav .topbar .user-meta strong { color: #fff !important; }
+  body.zima-responsive-nav.zima-drawer-nav .topbar .user-meta span { color: #c3d9de !important; }
+  body.zima-responsive-nav.zima-drawer-nav .topbar .avatar { border: 1px solid #ffffff88 !important; }
+  body.zima-responsive-nav.zima-drawer-nav .topbar .logout { background: #fff !important; color: #075062 !important; border: 0 !important; }
+}
+@media screen and (max-width: 430px) {
+  body.zima-responsive-nav.zima-drawer-nav .zima-mobile-nav-bar { gap: 6px !important; padding: 0 8px !important; }
+  .zima-mobile-user { gap: 5px; }
+  .zima-mobile-avatar { flex-basis: 29px; width: 29px; height: 29px; }
+  .zima-mobile-user-copy { max-width: 96px; }
+  .zima-mobile-user-copy strong { font-size: 9px; }
+  .zima-mobile-user-copy small { font-size: 8px; }
+  .zima-mobile-logout { flex-basis: 34px; width: 34px; height: 36px; }
+}

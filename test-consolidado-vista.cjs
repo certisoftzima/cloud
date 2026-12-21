@@ -5,7 +5,7 @@ class Clock extends Date{constructor(...args){super(...(args.length?args:['2026-
 async function run(periodo){
  const nodes={},table={setAttribute(){}};let apiCalls=0;
  const element=id=>nodes[id]||=({id,value:'',textContent:'',innerHTML:'',hidden:false,disabled:false,classList:{add(){},remove(){},toggle(){}},setAttribute(){},replaceChildren(){this.innerHTML=''},closest:()=>table,checkValidity(){return Boolean(this.value)&&(!this.min||Number(this.value)>=Number(this.min))&&(!this.max||Number(this.value)<=Number(this.max))}});
- const ctx=vm.createContext({Date:Clock,URLSearchParams,location:{search:'?periodo='+periodo},document:{getElementById:element,body:{dataset:{}}},ZimaUI:{escapeHtml:v=>String(v),confirmLogout(){}},ZimaAccess:{ready:Promise.resolve(true),api:async()=>{apiCalls++;return {ok:false,error:'No disponible'}}},ConsolidadoCertificados:core,DiarioPlanilla:require('./diario-planilla.js')});ctx.window=ctx;ctx.ZimaConsolidadoInicial={ok:true,rows};
+ const ctx=vm.createContext({Date:Clock,URLSearchParams,location:{search:'?periodo='+periodo},document:{getElementById:element,body:{dataset:{}}},ZimaUI:{escapeHtml:v=>String(v),confirmLogout(){}},ZimaAccess:{ready:Promise.resolve(true),api:async action=>{if(action==='peajes')return {ok:true,peajes:['Prueba']};apiCalls++;return {ok:false,error:'No disponible'}}},ConsolidadoCertificados:core,DiarioPlanilla:require('./diario-planilla.js')});ctx.window=ctx;ctx.ZimaConsolidadoInicial={ok:true,rows};
  await vm.runInContext(fs.readFileSync(__dirname+'/consolidado-certificados.js','utf8'),ctx);
  return {nodes,get calls(){return apiCalls}};
 }

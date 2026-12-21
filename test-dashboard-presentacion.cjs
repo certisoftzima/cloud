@@ -7,13 +7,13 @@ async function run(failure=false){
  node('chart').innerHTML='RESUMEN INICIAL';node('total');node('peaje').innerHTML='<option value="">Todos los peajes</option>';
  const ctx=vm.createContext({document:{getElementById:node,body:{classList:{remove:v=>removed.push(v)}},addEventListener(){}},ZimaAccess:{ready,api:async()=>{calls++;if(failure)throw Error('network');return {ok:true,rows:[]}}},ZimaUI:{getSupportSession:()=>({token:'test',usuario:'demo',nombre:'Prueba',rol:'JEFE'}),renderAvatar(){},confirmLogout(){}},DashboardCertificados:require('./dashboard-certificados-core.js'),location:{replace(){}},setInterval:()=>0});ctx.window=ctx;ctx.addEventListener=()=>{};
  const done=vm.runInContext(source,ctx);
- assert(node('year').innerHTML.includes('<option>'));assert(node('month').innerHTML.includes('Enero'));assert.equal(calls,0,'no protected data before authentication');assert.equal(node('chart').innerHTML,'RESUMEN INICIAL');
+ assert(node('year').innerHTML.includes('<option>'));assert(node('month').innerHTML.includes('Enero'));assert.equal(calls,0,'no protected data before authentication');assert(node('chart').innerHTML.includes('stats-loading'));
  authorize(true);await done;await new Promise(resolve=>setImmediate(resolve));
  return {nodes,calls,removed};
 }
 (async()=>{
  let r=await run();assert.equal(r.calls,1);assert(r.removed.includes('dashboard-pending'));assert(r.nodes.chart.innerHTML.includes('no hay certificados'));assert(r.nodes.total.textContent.includes('0'),'zero appears only after a confirmed empty response');
- r=await run(true);assert.equal(r.calls,1);assert(r.nodes.notice.innerHTML.includes('Reintentar'));assert.equal(r.nodes.sync.textContent,'Consulta pendiente');assert.equal(r.nodes.total.textContent,'','do not invent amounts after failure');assert.equal(typeof r.nodes.retryDashboard.onclick,'function');
- const html=fs.readFileSync(__dirname+'/dashboard.html','utf8');assert(!html.includes('Cargando información del panel'));assert(!html.includes('dashboard-intro'));assert(html.includes('<div id="chart" class="chart-wrap"></div>'));assert(html.includes('defer src="https://unpkg.com/lucide@latest"'));
+ r=await run(true);assert.equal(r.calls,1);assert(r.nodes.notice.innerHTML.includes('Reintentar'));assert.equal(r.nodes.sync.textContent,'Consulta pendiente');assert(!/\d/.test(r.nodes.total.textContent),'do not invent amounts after failure');assert.equal(typeof r.nodes.retryDashboard.onclick,'function');
+ const html=fs.readFileSync(__dirname+'/dashboard.html','utf8');assert(!html.includes('Cargando información del panel'));assert(!html.includes('dashboard-intro'));assert(html.includes('<div id="chart" class="chart-wrap"><div class="stats-loading"'));assert(html.includes('defer src="https://unpkg.com/lucide@latest"'));
  console.log('OK: filters ready before data, protected read waits for authentication, no giant loading panel, empty and offline states, retry control.');
 })().catch(error=>{console.error(error);process.exitCode=1});

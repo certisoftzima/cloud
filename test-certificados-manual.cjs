@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const ctx=vm.createContext({console});vm.runInContext(fs.readFileSync(__dirname+'/code.gs','utf8'),ctx);
+const ctx=vm.createContext({console,PropertiesService:{getScriptProperties:()=>({getProperty:()=>null})}});vm.runInContext(fs.readFileSync(__dirname+'/code.gs','utf8'),ctx);ctx.getSpreadsheet_=()=>({getSheetByName:()=>null});
 const data={fechaDesde:'2026-12-01',fechaHasta:'2026-12-02',peaje:'Fragua + Zaragoza',detalleCorregido:[]};
 for(const peaje of ['Fragua','Zaragoza'])for(const fechaRecaudo of ['2026-12-01','2026-12-02'])data.detalleCorregido.push({peaje,fechaRecaudo,fechaAbono:'2026-12-03',totalEntregado:'100',totalIpRev:'20'});
 assert.equal(ctx.prepararDetalleCertificadoManual_(data).detalle.length,4);

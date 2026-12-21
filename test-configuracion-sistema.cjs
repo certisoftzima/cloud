@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const rows=[['PARAMETRO','VALOR']];let admin=true,legacy=null;
+const sheet={getLastRow:()=>rows.length,getRange:(r,c,n)=>({getValues:()=>rows.slice(r-1,r-1+n),setValue:v=>{rows[r-1][c-1]=v}}),appendRow:r=>rows.push(r)};
+const ctx={ZIMA:{SHEET_CONFIG:'CONFIG'},getSpreadsheet_:()=>({getSheetByName:()=>sheet}),PropertiesService:{getScriptProperties:()=>({getProperty:()=>legacy})},Utilities:{base64Decode:v=>Array.from(Buffer.from(v,'base64'))},SpreadsheetApp:{flush(){}},obtenerContextoUsuario_:()=>({ok:true,sesion:{usuario:'admin'}}),esGranAdministrador_:()=>admin,LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},registrarAuditoria_(){}};
+vm.createContext(ctx);
+const code=fs.readFileSync(__dirname+'/code.gs','utf8');new vm.Script(code);vm.runInContext(code.slice(code.indexOf('function leerConfiguracionSistema_()')),ctx);
+const defaults=ctx.leerConfiguracionSistema_();assert.equal(defaults.name,'CERTISOFZIMA');assert.equal(defaults.font,'original');assert.equal(defaults.textScale,100);assert.equal(defaults.version,JSON.parse(fs.readFileSync(__dirname+'/package.json','utf8')).version);
+legacy=JSON.stringify({...defaults,name:'Nombre existente'});assert.equal(ctx.leerConfiguracionSistema_().name,'Nombre existente');
+const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK1sAAAAASUVORK5CYII=';
+let config={...defaults,logoUrl:png};admin=false;assert.equal(ctx.guardarConfiguracionSistema_({config}).ok,false);assert.equal(rows.length,1);admin=true;
+for(const logoUrl of ['javascript:alert(1)','data:image/svg+xml;base64,PHN2Zz4=','data:image/png;base64,YWJjZA==','data:image/png;base64,'+'A'.repeat(40000)])assert.equal(ctx.guardarConfiguracionSistema_({config:{...config,logoUrl}}).ok,false);
+const saved=ctx.guardarConfiguracionSistema_({config,revision:''});assert.equal(saved.ok,true);assert.equal(rows.length,2);assert.equal(ctx.leerConfiguracionSistema_().logoUrl,png);assert.equal(ctx.leerConfiguracionSistema_().name,defaults.name);assert.equal(ctx.guardarConfiguracionSistema_({config,revision:''}).ok,false);
+const reset=ctx.guardarConfiguracionSistema_({config:{...config,logoUrl:''},revision:saved.config.updatedAt});assert.equal(reset.ok,true);assert.equal(ctx.leerConfiguracionSistema_().logoUrl,'');assert.equal(rows.length,2);
+for(const name of ['configuracion-sistema.js','sistema-identidad.js','certificados-accesos.js'])new vm.Script(fs.readFileSync(__dirname+'/'+name,'utf8'));
+const nav=fs.readFileSync(__dirname+'/certificados-accesos.js','utf8');assert(!nav.includes('Configuraci?n'));
+const html=fs.readFileSync(__dirname+'/configuracion-sistema.html','utf8');assert(html.includes('type="file"'));assert(html.includes('Volver al panel'));assert(!html.includes('Volver al Estado'));
+console.log('Configuración: valores actuales, permisos, imagen en nube, validación y revisión correctos.');

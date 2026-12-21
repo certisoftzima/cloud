@@ -690,7 +690,7 @@
   function installAdminTicketNotifications(launcher, openSupport) {
     const session = getSupportSession();
     if (!session.token || !/^(ADMIN|ADMINISTRADOR|SOPORTE)$/.test(String(session.rol).trim().toUpperCase()) || /\/login(?:-soporte)?\.html$/i.test(location.pathname)) return;
-    const endpoint = 'https://script.google.com/macros/s/AKfycbx65dTxI4veQ-n9Ju1S3pmnQ0pMWWDufNUc4krr8bUGha7wKmeVZZ-FQjoQn-mwfVabgw/exec';
+    const endpoint = 'https://script.google.com/macros/s/AKfycbzavJybRw87x4YOecT-YBqmsRDqSCZvZhhYzejWJbsYeq3HK58GinHuif7c57mkXyD13A/exec';
     const key = 'ZIMA_ADMIN_TICKETS_REVIEWED:' + String(session.usuario).trim().toLowerCase();
     let seen = new Set();
     try {
@@ -840,8 +840,34 @@
 
   function installResponsiveNavigation() {
     const sidebar = document.querySelector('.sidebar');
-    const header = document.querySelector('.topbar-left,.topbar,.top,.toolbar');
-    if (!sidebar || !header || document.body.classList.contains('embedded-edit')) return;
+    let header = document.querySelector('.topbar-left,.topbar');
+    if (!sidebar || document.body.classList.contains('embedded-edit')) return;
+    if (!header) {
+      header = document.createElement('header');
+      header.className = 'zima-mobile-nav-bar';
+      header.innerHTML = '<span class="zima-mobile-crumb"><span>Inicio /</span><strong></strong></span><span class="zima-mobile-user"><span class="zima-mobile-avatar"></span><span class="zima-mobile-user-copy"><strong></strong><small></small></span></span>';
+      let anchor = document.querySelector('main');
+      while (anchor && anchor.parentElement !== document.body) anchor = anchor.parentElement;
+      document.body.insertBefore(header, anchor || document.body.firstChild);
+      const page = location.pathname.split('/').pop() || 'dashboard.html';
+      const period = new URLSearchParams(location.search).get('periodo');
+      const titles = { 'consolidado-certificados.html': { dia: 'Reporte diario', mes: 'Reporte mensual', anio: 'Reporte anual' } };
+      const label = titles[page]?.[period] || document.title.split(/[|·]/)[0].trim() || 'CERTISOFZIMA';
+      header.querySelector('.zima-mobile-crumb strong').textContent = label;
+      const profile = sidebar.querySelector('.cert-menu-profile');
+      let identity = {};
+      try { identity = JSON.parse(localStorage.getItem('ZIMA360_SESION') || '{}'); } catch (_) {}
+      header.querySelector('.zima-mobile-user-copy strong').textContent = profile?.querySelector('.cert-menu-user')?.textContent || identity.nombre || identity.usuario || 'Usuario';
+      header.querySelector('.zima-mobile-user-copy small').textContent = identity.granAdmin ? 'Administración' : (identity.rol || 'Usuario');
+      const avatar = profile?.querySelector('.cert-menu-avatar');
+      if (avatar) header.querySelector('.zima-mobile-avatar').append(...Array.from(avatar.childNodes, node => node.cloneNode(true)));
+      else if (identity.foto) { const image = document.createElement('img'); image.src = identity.foto; image.alt = ''; header.querySelector('.zima-mobile-avatar').appendChild(image); }
+      const logout = document.createElement('button');
+      logout.type = 'button'; logout.className = 'zima-mobile-logout'; logout.setAttribute('aria-label', 'Cerrar sesión');
+      logout.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6v-2H6V6h4zm4 3-1.4 1.4 2.6 2.6H9v2h6.2l-2.6 2.6L14 17l5-5z"/></svg>';
+      logout.addEventListener('click', function () { sidebar.querySelector('#logout')?.click(); });
+      header.appendChild(logout);
+    }
     document.body.classList.add('zima-responsive-nav');
     const compact = window.matchMedia('(max-width: 1180px)');
     sidebar.id = sidebar.id || 'zimaMainMenu';
@@ -899,7 +925,7 @@
   }
 
   window.ZimaUI = {
-    apiUrl: 'https://script.google.com/macros/s/AKfycbx65dTxI4veQ-n9Ju1S3pmnQ0pMWWDufNUc4krr8bUGha7wKmeVZZ-FQjoQn-mwfVabgw/exec',
+    apiUrl: 'https://script.google.com/macros/s/AKfycbzavJybRw87x4YOecT-YBqmsRDqSCZvZhhYzejWJbsYeq3HK58GinHuif7c57mkXyD13A/exec',
     busy: busy,
     icon: icon,
     clearSession: clearSession,
@@ -918,12 +944,23 @@
     getSupportSession: getSupportSession
   };
 
+  const identityScript=document.createElement('script');identityScript.src='sistema-identidad.js?v=20261217-settings1';identityScript.async=false;document.head.appendChild(identityScript);
+
   installWelcomeModal();
+
+  function installNotifications() {
+    if (!document.querySelector('.sidebar') || document.getElementById('zimaNotificationsScript')) return;
+    const script = document.createElement('script');
+    script.id = 'zimaNotificationsScript';
+    script.src = 'notificaciones.js?v=20261216-15min1';
+    document.head.appendChild(script);
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       registerAppServiceWorker();
       installResponsiveNavigation();
+      installNotifications();
       installSupportLauncher();
       repairVisibleText();
       watchTextRepairs();
@@ -931,6 +968,7 @@
   } else {
     registerAppServiceWorker();
     installResponsiveNavigation();
+    installNotifications();
     installSupportLauncher();
     repairVisibleText();
     watchTextRepairs();

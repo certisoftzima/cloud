@@ -11,7 +11,7 @@ function fixture(initial={}){
 }
 let f=fixture();assert.throws(()=>f.c.configurarPrimerGranAdmin(),/ZIMA_ADMIN_PASSWORD_INICIAL/);assert.equal(f.created,0);assert.equal(f.unlocked,1);
 f=fixture({ZIMA_ADMIN_PASSWORD_INICIAL:'ContraseñaElegida123'});let r=f.c.configurarPrimerGranAdmin();assert(r.ok);assert.equal(r.usuario,'granadmin');assert.equal(f.rows.length,1);assert.equal(f.created,1);assert.equal(f.props.ZIMA_ADMIN_PASSWORD_INICIAL,undefined);assert.equal(f.props.ZIMA_GRAN_ADMIN_USUARIO,'granadmin');
-const user=f.c.obtenerUsuariosDesdeHoja_()[0];assert.equal(user.ROL,'GRAN_ADMIN');assert(f.c.cuentaHabilitada_(user));assert.equal(f.c.permisosCertificados_(user).length,5);assert.equal(user.CONTRASENA,'hashed:ContraseñaElegida123');assert(!JSON.stringify(r).includes('ContraseñaElegida123'));
+const user=f.c.obtenerUsuariosDesdeHoja_()[0];assert.equal(user.ROL,'GRAN_ADMIN');assert(f.c.cuentaHabilitada_(user));assert.equal(f.c.permisosCertificados_(user).length,10);assert.equal(user.CONTRASENA,'hashed:ContraseñaElegida123');assert(!JSON.stringify(r).includes('ContraseñaElegida123'));
 assert(f.c.configurarPrimerGranAdmin().ok);assert.equal(f.rows.length,1);
 f=fixture({ZIMA_SPREADSHEET_ID:'existente',ZIMA_ADMIN_PASSWORD_INICIAL:'ContraseñaElegida123'});f.c.obtenerUsuariosDesdeHoja_=()=>[{USUARIO:'propietario',ROL:'GRAN_ADMIN'}];assert.throws(()=>f.c.configurarPrimerGranAdmin(),/Ya existe/);assert.equal(f.rows.length,0);assert.equal(f.created,0);
 f=fixture({ZIMA_SPREADSHEET_ID:'existente',ZIMA_ADMIN_PASSWORD_INICIAL:'ContraseñaElegida123'});f.c.obtenerUsuariosDesdeHoja_=()=>[{USUARIO:'granadmin',ROL:'JEFE'}];assert.throws(()=>f.c.configurarPrimerGranAdmin(),/Ese usuario ya existe/);assert.equal(f.rows.length,0);
