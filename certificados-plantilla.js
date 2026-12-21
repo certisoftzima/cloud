@@ -54,12 +54,10 @@
     ws.getCell('D4').value = meta.nit;
     ws.getCell('B6').value = 'RESUMEN DE RECAUDOS  ' + c.id;
     ws.getCell('G7').value = null; // Old template contains an empty merged range.
-    // La plantilla traía la zona de firma sin completar en las celdas usadas por ExcelJS.
-    const noteRow=19+extraRows,signRow=20+extraRows,totalRow=16+extraRows,lastDataRow=9+days.length;
+    // Conservar la firma inferior original sin agregar un bloque duplicado.
+    const noteRow=19+extraRows,totalRow=16+extraRows,lastDataRow=9+days.length;
     ws.getCell('B'+noteRow).value = ' *Si en el termino de 72 horas no recibimos observaciones sobre los valores, se aceptan estos como definitivos.';
-    ws.getCell('B'+signRow).value = 'Atentamente.';
-    ws.getCell('B'+(signRow+1)).value = 'José M. Simancas T.';
-    ws.getCell('B'+(signRow+2)).value = 'Responsable de Certificación · Jefe de Recaudo · Zima Seguridad Ltda.';
+    for(let r=20+extraRows;r<=22+extraRows;r++)ws.getCell('B'+r).value=null;
     // Remove the source's manual reconciliation cells outside the print area.
     for (let r = 1; r <= 45; r++) for (let col = 9; col <= 11; col++) ws.getCell(r, col).value = null;
     for (let r = 10; r <= Math.max(15,lastDataRow); r++) for (let col = 2; col <= 8; col++) ws.getCell(r, col).value = null;
@@ -80,7 +78,7 @@
       ws.getCell(col + totalRow).value = {formula: `SUM(${col}10:${col}${lastDataRow})`, result: total};
     });
     // Template dimensions and printing match the supplied portrait form.
-    ws.pageSetup = {...ws.pageSetup, orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printArea: `B2:H${22+extraRows}`};
+    ws.pageSetup = {...ws.pageSetup, orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printArea: `B2:H${27+extraRows}`};
     ws.views = [{showGridLines: false}];
     wb.calcProperties.fullCalcOnLoad = true;
     return wb;

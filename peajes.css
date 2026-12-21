@@ -1,0 +1,29 @@
+body[data-page="peajes"] .admin-page{max-width:1100px}
+.toll-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.toll-toolbar a{color:#52657b;font-size:13px;text-decoration:none;margin-right:auto}
+#tolls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#tolls .admin-card{margin:0;padding:22px;box-shadow:none}
+#tolls h2{font-size:19px;margin:0 0 12px;color:#173858}
+#tolls p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.toll-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.admin-button.secondary{background:#fff;color:#245479;border:1px solid #cad7e5}
+.admin-button.danger{background:#fff;color:#a33138;border:1px solid #edc6c8}
+.admin-button:hover{filter:brightness(.96)}
+.admin-button:focus-visible{outline:3px solid #8db9e2;outline-offset:3px}
+#tollEditor{margin-top:20px}
+.toll-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0}
+.toll-data>div{min-width:0}
+.toll-data .toll-concession{grid-column:1/-1}
+.toll-data dt{font-size:11px;color:#64758c;margin-bottom:5px}
+.toll-data dd{font-size:14px;line-height:1.5;color:#1c3552;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body[data-page="peajes"] #tollForm{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#tollForm label{font-size:12px;gap:9px}
+#tollForm input{min-width:0;height:46px;font-size:15px}
+.toll-editor-help{font-size:14px;color:#64758c;line-height:1.6;margin-bottom:24px}
+.toll-form-actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid #e8edf3}
+.toll-form-actions button{min-height:44px}
+.toll-form-actions button.secondary{background:white;color:#245479;border:1px solid #cad7e5}
+#tollDirectory[hidden],#tollEditor[hidden]{display:none!important}
+@media(max-width:850px){#tolls{grid-template-columns:1fr}}
+@media(max-width:600px){body[data-page="peajes"] #tollForm{grid-template-columns:minmax(0,1fr)}.toll-form-actions button{flex:1}.toll-data{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#tolls{grid-template-columns:1fr}.toll-toolbar a{width:100%}.toll-toolbar .admin-button{flex:1}}

@@ -95,13 +95,13 @@
     </main>
   </div>
   <section class="print-document" id="printDocument" aria-hidden="true"></section>
-  <script src="zima-ui.js?v=20261217-admin4"></script><script src="certificados-accesos.js?v=20261218-sync1"></script>
+  <script src="zima-ui.js?v=20261217-admin4"></script><script src="certificados-accesos.js?v=20261220-delegados3"></script>
   <script src="assets/vendor/exceljs.min.js"></script>
 
   <script src="certificados-core.js"></script>
-  <script src="certificados-plantilla.js?v=20261214-peajes5"></script>
+  <script src="certificados-plantilla.js?v=20261220-firma1"></script>
   <script>
-    const API_URL='https://script.google.com/macros/s/AKfycbzavJybRw87x4YOecT-YBqmsRDqSCZvZhhYzejWJbsYeq3HK58GinHuif7c57mkXyD13A/exec';
+    const API_URL='https://script.google.com/macros/s/AKfycbxZsSNICh01TRqQDfplRaEurKyUJLDjcdg2vVYFv8GK6xnXLeNZs246hEgAZ4OBDU_fBQ/exec';
     try{localStorage.setItem('ZIMA_API_URL',API_URL)}catch(e){}
     const $=id=>document.getElementById(id);
     function leerSesion(){for(const store of [localStorage,sessionStorage])for(const key of ['ZIMA360_SESION','ZIMA_SESION','ZIMA_SESSION','ZIMA_USUARIO','usuarioSesion','usuario','ZIMA_USER'])try{const raw=store.getItem(key);if(raw&&raw.trim().startsWith('{'))return JSON.parse(raw)}catch(e){}return{}}
@@ -131,10 +131,10 @@
     function imprimirActual(){if(!certificadoActual)return;descargarPDF(certificadoActual)}
     function imprimirGuardado(id){const c=certificados.find(x=>String(x.id)===String(id));if(!c)return;descargarPDF({...c,cuentaAhorro:'69000005276',creadoPorNombre:'Jose M. Simancas T.'})}
     function cerrarSesion(){return ZimaUI.confirmLogout({detail:SESSION.name+' — '+SESSION.office})}
-    document.addEventListener('zima:ready',()=>{if(!SESSION.token){location.replace('login.html');return}if(!autorizado()){document.querySelector('.page').innerHTML='<section class="hero"><div><div class="kicker">ACCESO RESTRINGIDO</div><h1>Certificación de recaudo</h1><p>Este espacio está disponible solo para Jefe de Recaudo, Administración central y Soporte.</p><a class="btn primary" href="dashboard.html">Volver al inicio</a></div></section>';return}if(esJefeRecaudo()){document.body.classList.add('jefe-certificados','jefe-menu-limpio');const ticket=document.querySelector('.jefe-ticket');if(ticket)ticket.style.display='flex';}const initials=String(SESSION.name).trim().split(/\s+/).slice(0,2).map(v=>v[0]||'').join('').toUpperCase();ZimaUI.renderAvatar($('avatar'),SESSION.foto,initials||'ZU');$('userName').textContent=SESSION.name;$('userRole').textContent=SESSION.role==='JEFE'?'Jefe de Recaudo':'Administración';$('officeName').textContent=SESSION.office||'Administración central';const hoy=new Date(),desde=new Date(hoy);desde.setDate(hoy.getDate()-2);function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}$('fechaDesde').value=localDate(desde);$('fechaHasta').value=localDate(hoy);if(SESSION.office)$('peaje').value=SESSION.office;['fechaDesde','fechaHasta'].forEach(id=>$(id).addEventListener('change',()=>{invalidarActual();cargarResumenSistema().catch(e=>aviso(e.message,true))}));$('peaje').addEventListener('change',()=>{invalidarActual();cargarResumenSistema().catch(e=>aviso(e.message,true))});$('refreshBtn').addEventListener('click',cargar);$('saveBtn').addEventListener('click',guardar);if(window.lucide)lucide.createIcons();actualizarResumen();cargar().then(()=>{const id=new URLSearchParams(location.search).get("editar");if(id)editarGuardado(id)})});
+    document.addEventListener('zima:ready',()=>{if(!SESSION.token){location.replace('login.html');return}if(!autorizado()){document.querySelector('.page').innerHTML='<section class="hero"><div><div class="kicker">ACCESO RESTRINGIDO</div><h1>Certificación de recaudo</h1><p>Este espacio está disponible solo para Jefe de Recaudo, Administración central y Soporte.</p><a class="btn primary" href="dashboard.html">Volver al inicio</a></div></section>';return}if(esJefeRecaudo()){document.body.classList.add('jefe-certificados','jefe-menu-limpio');const ticket=document.querySelector('.jefe-ticket');if(ticket)ticket.style.display='flex';}const initials=String(SESSION.name).trim().split(/\s+/).slice(0,2).map(v=>v[0]||'').join('').toUpperCase();ZimaUI.renderAvatar($('avatar'),SESSION.foto,initials||'ZU');$('userName').textContent=SESSION.name;$('userRole').textContent=SESSION.role==='JEFE'?'Jefe de Recaudo':'Administración';$('officeName').textContent=SESSION.office||'Administración central';const hoy=new Date(),desde=new Date(hoy);desde.setDate(hoy.getDate()-2);function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}$('fechaDesde').value=localDate(desde);$('fechaHasta').value=localDate(hoy);if(SESSION.office)$('peaje').value=SESSION.office;['fechaDesde','fechaHasta'].forEach(id=>$(id).addEventListener('change',()=>{invalidarActual();cargarResumenSistema().catch(e=>aviso(e.message,true))}));$('peaje').addEventListener('change',()=>{invalidarActual();cargarResumenSistema().catch(e=>aviso(e.message,true))});$('refreshBtn').addEventListener('click',cargar);$('saveBtn').addEventListener('click',guardar);if(window.lucide)lucide.createIcons();actualizarResumen();/* La carga inicial se realiza cuando el selector de peajes est? listo. */});
   </script>
-  <script src="certificados-manual.js?v=20261214-peajes6"></script><script src="certificados-exportar.js?v=20261214-anexo6"></script>
-<script src="certificados-impresion.js?v=20261218-sync1"></script></body>
+  <script src="certificados-manual.js?v=20261220-edicion1"></script><script src="certificados-exportar.js?v=20261214-anexo6"></script>
+<script src="certificados-impresion.js?v=20261220-panel1"></script></body>
 </html>
 
 

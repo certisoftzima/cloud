@@ -43,7 +43,7 @@ async function cargar(){
 }
 function pintarHistorial(){actualizarResumen()}
 async function editarGuardado(id){
- const c=certificados.find(c=>String(c.id)===String(id));if(!c)return;
+ const c=certificados.find(c=>String(c.id)===String(id));if(!c){aviso('No se encontro el certificado que deseas editar. Actualiza el historial e intentalo nuevamente.',true);return;}
  
  $('fechaDesde').value=c.fechaDesde;$('fechaHasta').value=c.fechaHasta;establecerPeajesSeleccionados(nombrePeajeLocal(c.peaje).split(' + '));
  await cargarResumenSistema();
@@ -75,5 +75,11 @@ document.addEventListener('zima:ready',async()=>{
  document.addEventListener('click',e=>{if(group.contains(e.target))return;menu.hidden=true;trigger.setAttribute('aria-expanded','false')});
  group.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus()}});
  const originalEditar=editarGuardado;editarGuardado=async function(id){await originalEditar(id);group.querySelectorAll('.cert-station-option input').forEach(i=>i.checked=$('peaje').value.split(' + ').includes(i.value));establecerPeajesSeleccionados([...group.querySelectorAll('.cert-station-option input:checked')].map(i=>i.value))};
- cargarResumenSistema();
+ // El selector debe estar listo antes de cargar los datos guardados.
+ try{
+  await cargar();
+  const id=new URLSearchParams(location.search).get('editar');
+  if(id)await editarGuardado(id);
+  else await cargarResumenSistema();
+ }catch(e){aviso(e.message||'No se pudo cargar el certificado para editar.',true)}
 });

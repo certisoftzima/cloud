@@ -17,6 +17,14 @@ assert.equal(ctx.autenticarUsuario('user','correct').ok,false);
 now+=1800001;for(let i=0;i<5;i++)ctx.autenticarUsuario('user','bad');
 assert.match(ctx.autenticarUsuario('user','correct').mensaje,/60 minutos/);
 now+=3600001;assert.equal(ctx.autenticarUsuario('user','correct').ok,true);
+// El gran administrador no se bloquea y sigue necesitando la contrase?a correcta.
+const buscarNormal=ctx.buscarUsuario_;
+ctx.buscarUsuario_=()=>({USUARIO:'granadmin',ROL:'GRAN_ADMIN',CONTRASENA:'correct'});
+props.set('LOGIN_GUARD_hash:granadmin',JSON.stringify({until:now+3600000}));
+for(let i=0;i<10;i++)assert.match(ctx.autenticarUsuario('granadmin','bad').mensaje,/incorrectos/);
+assert.equal(props.has('LOGIN_GUARD_hash:granadmin'),false);
+assert.equal(ctx.autenticarUsuario('granadmin','correct').ok,true);
+ctx.buscarUsuario_=buscarNormal;
 const token=ctx.crearSesion_({usuario:'user'});now+=299999;assert(ctx.obtenerSesion_(token));now+=300000;assert.equal(ctx.obtenerSesion_(token),null);assert.equal(ctx.obtenerSesion_(token),null);
 const first=ctx.crearSesion_({usuario:'user'}),second=ctx.crearSesion_({usuario:'user'});assert.equal(ctx.obtenerSesion_(first),null);assert(ctx.obtenerSesion_(second));ctx.cerrarSesion_(second);assert.equal(ctx.obtenerSesion_(second),null);
 assert.equal(ctx.tienePermiso_({rol:'JEFE',permisos:['auditoriaValores']},'auditoriaValores'),false);

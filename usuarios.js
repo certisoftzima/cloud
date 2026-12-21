@@ -4,7 +4,7 @@
  document.querySelectorAll('[data-config-permission]').forEach(link=>{
   link.hidden=!ZimaAccess.puede(link.dataset.configPermission);
   const heading=link.querySelector('strong'),icon=document.createElement('span');
-  icon.innerHTML=ZimaUI.icon({sistemaConfig:'gear',reportesConfig:'gear',tarifasFosevi:'cash-stack',ingresoTransbank:'cash-stack',auditoriaValores:'journal-check'}[link.dataset.configPermission]);
+  icon.innerHTML=ZimaUI.icon({peajes:'geo-alt',sistemaConfig:'gear',tarifasFosevi:'cash-stack',ingresoTransbank:'cash-stack',auditoriaValores:'journal-check'}[link.dataset.configPermission]);
   heading?.prepend(icon);
  });
  document.querySelectorAll('.settings-group').forEach(group=>{group.hidden=!Array.from(group.querySelectorAll('[data-config-permission]')).some(link=>!link.hidden)});
@@ -12,7 +12,7 @@
  if(!ZimaAccess.usuario.granAdmin)return;
  document.getElementById('userAdministration').hidden=false;
  document.getElementById('create').hidden=false;
- const $=id=>document.getElementById(id),esc=ZimaUI.escapeHtml,labels={panel:'Panel',reportes:'Reportes Excel',certificados:'Certificados',historial:'Historial',soporte:'Soporte',reportesConfig:'Edición de reportes',tarifasFosevi:'Ajuste FOSEVI',ingresoTransbank:'Ingreso Transbank',auditoriaValores:'Auditoría de valores'};
+ const $=id=>document.getElementById(id),esc=ZimaUI.escapeHtml,labels={peajesCrear:'Crear peajes',peajesEditar:'Corregir peajes',peajesEliminar:'Eliminar peajes',panel:'Panel',certificados:'Certificados',historial:'Historial',soporte:'Soporte',tarifasFosevi:'Ajuste FOSEVI',ingresoTransbank:'Ingreso Transbank',auditoriaValores:'Auditoría de valores'};
  const roles={JEFE:'Jefe de Recaudo',COORDINADOR_RECAUDO:'Coordinador de Recaudo',GRAN_ADMIN:'Gran Administrador',SOPORTE:'Soporte'};
  let users=[],peajes=[],editing=false,saving=false;
 

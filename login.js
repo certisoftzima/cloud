@@ -116,7 +116,7 @@
       $('loginSuccessText').textContent = 'Bienvenido, ' + (session.nombre || session.usuario) + '. Abriendo tu espacio de trabajo.';
       $('loginLoadingStatus').textContent = 'Acceso confirmado';
       modal.classList.add('is-complete');
-      const routes = {panel:'dashboard.html', certificados:'certificacion-recaudo.html', historial:'historial-certificados.html', soporte:'soporte.html', usuarios:'usuarios.html', reportes:'reportes.html', reportesConfig:'configuracion-edicion-reportes.html', tarifasFosevi:'ajuste-fosevi.html', ingresoTransbank:'ingreso-transbank.html', auditoriaValores:'auditoria-valores.html'};
+      const routes = {peajesCrear:'peajes.html',peajesEditar:'peajes.html',peajesEliminar:'peajes.html',panel:'dashboard.html', certificados:'certificacion-recaudo.html', historial:'historial-certificados.html', soporte:'soporte.html', usuarios:'usuarios.html', tarifasFosevi:'ajuste-fosevi.html', ingresoTransbank:'ingreso-transbank.html', auditoriaValores:'auditoria-valores.html'};
       setTimeout(() => { location.href = session.granAdmin ? 'dashboard.html' : session.permisos.map(p => routes[p]).find(Boolean) || 'dashboard.html'; }, 900);
     } catch (error) {
       message(error.name === 'AbortError' ? 'La conexión está tardando demasiado. Intenta ingresar nuevamente.' : error.message || 'No fue posible conectar. Revisa tu conexión e intenta nuevamente.');

@@ -70,6 +70,8 @@ async function main() {
   assert.equal(s.getCell('B6').value, 'RESUMEN DE RECAUDOS  CR-00000352');
   assert.equal(s.getCell('D3').value, 'AUTOPISTA DEL NORDESTE S.A.S.');
   assert.equal(s.getCell('D4').value, '900793991-0');
+  for(const row of [20,21,22])assert.equal(s.getCell('B'+row).value,null);
+  for(const row of [23,25,26,27])assert.equal(s.getCell('B'+row).value,sheet.getCell('B'+row).value,'Conservar firma inferior');
   assert.equal(s.getCell('I16').value, null);
   assert.equal(s.getCell('H10').value.formula, 'SUM(F10:G10)');
   assert.equal(s.getCell('B10').value.toISOString().slice(0,10), '2026-11-27');
@@ -79,7 +81,7 @@ async function main() {
   assert.equal(s.getRow(2).height, sheet.getRow(2).height);
   assert.equal(s.getImages().length,1,'Only the logo is retained');
   assert.equal(s.pageSetup.orientation, 'portrait');
-  assert.equal(s.pageSetup.printArea, 'B2:H22');
+  assert.equal(s.pageSetup.printArea, 'B2:H27');
   assert.deepEqual([...s.model.merges].sort(), [...sheet.model.merges].sort());
   const short = await template.createWorkbook(ExcelJS, source, {...certificate, detalle: days.slice(0,1)});
   assert.equal(short.worksheets[0].getCell('F11').value, null, 'No historic sample values in unused rows');

@@ -3,15 +3,15 @@
  document.body.classList.add('jefe-menu-limpio');
  document.querySelectorAll('main').forEach(el=>el.inert=true);
  document.querySelectorAll('.sidebar').forEach(function(menu){menu.classList.add('cert-menu')});
- const routes={'dashboard.html':'panel','reportes.html':'reportes','configuracion-edicion-reportes.html':'reportesConfig','ajuste-fosevi.html':'tarifasFosevi','ingreso-transbank.html':'ingresoTransbank','auditoria-valores.html':'auditoriaValores','certificacion-recaudo.html':'certificados','historial-certificados.html':'historial','soporte.html':'soporte','usuarios.html':'usuarios','perfil.html':'perfil'};
+ const routes={'peajes.html':'peajes','dashboard.html':'panel','ajuste-fosevi.html':'tarifasFosevi','ingreso-transbank.html':'ingresoTransbank','auditoria-valores.html':'auditoriaValores','certificacion-recaudo.html':'certificados','historial-certificados.html':'historial','soporte.html':'soporte','usuarios.html':'usuarios','perfil.html':'perfil'};
  routes['configuracion-sistema.html']='sistemaConfig';
- const labels={sistemaConfig:'Configuraci\u00f3n de sistema',panel:'Panel',reportes:'Reportes Excel',reportesConfig:'Edición de reportes',tarifasFosevi:'Ajuste FOSEVI',ingresoTransbank:'Ingreso Transbank',auditoriaValores:'Auditoría de valores',certificados:'Certificados',historial:'Historial',soporte:'Soporte',usuarios:'Usuarios y permisos',perfil:'Mi perfil'};
- const adminSections=['reportesConfig','tarifasFosevi','ingresoTransbank','auditoriaValores'];
- routes['consolidado-certificados.html']='reportes';
+ const labels={peajes:'Gestionar peajes',sistemaConfig:'Configuraci\u00f3n de sistema',panel:'Panel',tarifasFosevi:'Ajuste FOSEVI',ingresoTransbank:'Ingreso Transbank',auditoriaValores:'Auditoría de valores',certificados:'Certificados',historial:'Historial',soporte:'Soporte',usuarios:'Usuarios y permisos',perfil:'Mi perfil'};
+ const adminSections=['peajes','tarifasFosevi','ingresoTransbank','auditoriaValores'];
+
  const session=ZimaUI.getSupportSession();
  let current={...session,permisos:Array.isArray(session.permisos)?session.permisos:[],granAdmin:session.granAdmin===true};
  const style=document.createElement('style');style.textContent='';document.head.append(style);
- function puede(p){if(p==='sistemaConfig')return current.granAdmin===true;if(p==='auditoriaValores'&&!current.granAdmin&&!['ADMIN','ADMINISTRADOR','GRAN_ADMIN'].includes(String(current.rol||'').toUpperCase()))return false;if(p==='usuarios'&&current&&adminSections.some(key=>current.permisos.includes(key)))return true;return Boolean(current&&(p==='perfil'||current.granAdmin||current.permisos.includes(p)))}
+ function puede(p){if(p==='peajes')return current.granAdmin||['peajesCrear','peajesEditar','peajesEliminar'].some(k=>current.permisos.includes(k));if(['reportes','reportesConfig'].includes(p))return false;if(p==='sistemaConfig')return current.granAdmin===true;if(p==='auditoriaValores'&&!current.granAdmin&&!['ADMIN','ADMINISTRADOR','GRAN_ADMIN'].includes(String(current.rol||'').toUpperCase()))return false;if(p==='usuarios'&&current&&(adminSections.some(key=>current.permisos.includes(key))||['peajesCrear','peajesEditar','peajesEliminar'].some(key=>current.permisos.includes(key))))return true;return Boolean(current&&(p==='perfil'||current.granAdmin||current.permisos.includes(p)))}
  const pendingReads=new Map();
  function api(action,data={},write=false){
   if(write)return requestOnce(action,data,true).then(result=>{
@@ -77,11 +77,12 @@
    const heading=document.createElement('div');heading.className='cert-menu-heading';heading.textContent='MENÚ PRINCIPAL';nav.append(heading);
    for(const [href,p]of permitidas){
     const a=document.createElement('a');a.className='nav-item cert-menu-link'+(location.pathname.endsWith(href)?' active':'');a.href=href;
+    const delegatedTolls=p==='usuarios'&&!current.granAdmin&&puede('peajes');
+    if(delegatedTolls){a.href='peajes.html';a.classList.toggle('active',location.pathname.endsWith('peajes.html'))}
     if(p==='usuarios'&&adminSections.includes(routes[location.pathname.split('/').pop()]))a.classList.add('active');
-    const icon=document.createElement('span');icon.className='nav-icon cert-menu-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=ZimaUI.icon({panel:'grid-1x2',reportes:'file-earmark-spreadsheet',certificados:'patch-check',historial:'clock-history',soporte:'headset',usuarios:'people',perfil:'person-circle'}[p]);
-    const text=document.createElement('span');text.className='cert-menu-label';text.textContent=labels[p];
-    const periodNames={dia:'Reporte diario',mes:'Reporte mensual',anio:'Reporte anual'};
-    const pages=p==='reportes'?(current.permisosEdicionReportes||[]).filter(period=>periodNames[period]).map(period=>['consolidado-certificados.html?periodo='+period,periodNames[period]]):[];
+    const icon=document.createElement('span');icon.className='nav-icon cert-menu-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=ZimaUI.icon({peajes:'geo-alt',panel:'grid-1x2',reportes:'file-earmark-spreadsheet',certificados:'patch-check',historial:'clock-history',soporte:'headset',usuarios:'people',perfil:'person-circle'}[p]);
+    const text=document.createElement('span');text.className='cert-menu-label';text.textContent=delegatedTolls?'Edici\u00f3n de datos de peajes':p==='usuarios'&&!current.granAdmin?'Configuraci\u00f3n':labels[p];
+    const pages=[];
     const hasPanelSubmenu=pages.length>0;
     const arrow=hasPanelSubmenu?document.createElement('button'):document.createElement('span');arrow.className='cert-menu-arrow';arrow.setAttribute('aria-hidden',hasPanelSubmenu?'false':'true');arrow.innerHTML=ZimaUI.icon('chevron-down');
     a.append(icon,text);if(!hasPanelSubmenu)a.append(arrow);if(p==='perfil')a.classList.add('cert-menu-profile-link');
@@ -132,6 +133,7 @@
    current={...identity,permisos:Array.isArray(r.permisos)?r.permisos:[]};
    localStorage.setItem('ZIMA360_SESION',JSON.stringify({...session,...current,token:session.token}));
    const page=location.pathname.split('/').pop()||'dashboard.html';
+   if(page==='usuarios.html'&&!current.granAdmin&&puede('peajes')){location.replace('peajes.html');return false}
    if(!puede(routes[page])){
     const home=Object.keys(routes).find(href=>puede(routes[href]));
     if(home){location.replace(home);return false}throw Error('Tu cuenta no tiene accesos asignados. Contacta al gran administrador.');

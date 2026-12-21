@@ -467,8 +467,13 @@ function comprobarCredenciales_(usuario,password){
  const props=PropertiesService.getScriptProperties(),key='LOGIN_GUARD_'+hashContrasena_(String(usuario||'').trim().toLowerCase());
  let guard;try{guard=JSON.parse(props.getProperty(key)||'{}')}catch(e){guard={}}
  const now=Date.now();
- if(Number(guard.until)>now)return {ok:false,mensaje:'Acceso bloqueado temporalmente. Intenta en '+Math.ceil((guard.until-now)/60000)+' minutos.'};
  const u=buscarUsuario_(usuario);
+ // El gran administrador conserva el acceso sin bloqueo por intentos fallidos.
+ if(u&&esGranAdministrador_(u)){
+ props.deleteProperty(key);
+ return verificarContrasena_(password,u.CONTRASENA)?{ok:true,cuenta:u}:{ok:false,mensaje:'Usuario o contraseña incorrectos.'};
+ }
+ if(Number(guard.until)>now)return {ok:false,mensaje:'Acceso bloqueado temporalmente. Intenta en '+Math.ceil((guard.until-now)/60000)+' minutos.'};
  if(!u||!verificarContrasena_(password,u.CONTRASENA)){
  guard.failures=Number(guard.failures||0)+1;
  if(guard.failures>=5){guard.level=Math.min(6,Number(guard.level||0)+1);guard.until=now+30*60000*Math.pow(2,guard.level-1);guard.failures=0;}
@@ -1076,7 +1081,7 @@ function listarUsuariosInterno_() {
     });
 }
 
-function doGet(e){const p=e&&e.parameter||{};try{const writes=['autorizarimpresioncertificado','guardarconfiguracionsistema','login','logout','crearusuario','actualizarusuario','guardarpeajes','guardaraniversario','guardarpermisosedicionreportes','guardartarifafosevi','guardarvalordiario','guardarcertificadorecaudo','crearticket','actualizarticket','responderticket','actualizarperfil','soporte','reportarsoporte'];return jsonOutput_(writes.indexOf(String(p.action).toLowerCase())!==-1?{ok:false,error:'Esta operación requiere POST.'}:apiGet(p),p.callback)}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)},p.callback)}}
+function doGet(e){const p=e&&e.parameter||{};try{const writes=['autorizarimpresioncertificado','guardarconfiguracionsistema','login','logout','crearusuario','actualizarusuario','guardarpeajes','gestionarpeaje','guardaraniversario','guardarpermisosedicionreportes','guardartarifafosevi','guardarvalordiario','guardarcertificadorecaudo','crearticket','actualizarticket','responderticket','actualizarperfil','soporte','reportarsoporte'];return jsonOutput_(writes.indexOf(String(p.action).toLowerCase())!==-1?{ok:false,error:'Esta operación requiere POST.'}:apiGet(p),p.callback)}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)},p.callback)}}
 
 function doPost(e){try{return jsonOutput_(apiPost(parsePost_(e)))}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)})}}
 
@@ -1090,6 +1095,7 @@ function apiGet(data){
  if(a==='notificaciones')return listarNotificaciones_(data);
  if(a==='consolidadocertificados')return consolidadoCertificados_(data);
  if(a==='usuarios')return listarUsuariosAutorizados_(data);
+ if(a==='catalogopeajes')return consultarGestionPeajes_(data);
  if(a==='peajes')return listarCatalogoPeajesAutorizado_(data);
  if(a==='configuracionedicionreportes')return obtenerConfiguracionEdicionReportes_(data);
  if(a==='tarifasfosevi')return listarTarifasFosevi_(data);
@@ -1138,6 +1144,7 @@ function apiPost(data){
  if(a==='renovarcontrasena')return renovarContrasena_(data);
  if(a==='guardaraniversario')return guardarTemaAniversario_(data);
  if(['crearusuario','actualizarusuario'].indexOf(a)!==-1)return gestionarAccesos_(a,data);
+ if(a==='gestionarpeaje')return gestionarPeaje_(data);
  if(a==='guardarpeajes')return guardarCatalogoPeajes_(data);
  if(a==='guardarpermisosedicionreportes')return guardarConfiguracionEdicionReportes_(data);
  if(a==='guardartarifafosevi')return guardarTarifaFosevi_(data);
@@ -1385,7 +1392,7 @@ function listarCatalogoPeajesAutorizado_(data){
  if(!tienePermiso_(c.sesion,'certificados'))return {ok:false,error:'No tienes permiso para consultar los peajes.'};
  const allowed=peajesPermitidosUsuario_(c.sesion);return {ok:true,peajes:leerCatalogoPeajes_().filter(function(p){return allowed.indexOf(normalizarPeaje_(p.nombre))!==-1})};
 }
-function guardarCatalogoPeajes_(data){const c=obtenerContextoUsuario_(data);if(!c.ok)return c;if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el gran administrador puede configurar peajes.'};let list=data.peajes;if(typeof list==='string'){try{list=JSON.parse(list)}catch(e){return {ok:false,error:'La lista de peajes no es válida.'}}}if(!Array.isArray(list)||!list.length||list.length>50)return {ok:false,error:'Agrega entre uno y 50 peajes.'};const seen={};const clean=[];for(const p of list){const nombre=String(p.nombre||'').trim().replace(/\s+/g,' '),key=normalizarPeaje_(nombre);if(!nombre||nombre.length>80||seen[key])return {ok:false,error:'Cada peaje debe tener un nombre único de hasta 80 caracteres.'};seen[key]=true;const concesion=String(p.concesion||'').trim(),nit=String(p.nit||'').trim(),cuentaAhorro=String(p.cuentaAhorro||'').replace(/\s/g,'');if(!concesion||concesion.length>120||!/^\d{6,20}$/.test(cuentaAhorro)||nit&&!/^[0-9.-]{5,20}$/.test(nit))return {ok:false,error:'Completa concesión y cuenta (6 a 20 dígitos); revisa el NIT.'};clean.push({nombre:nombre,concesion:concesion,nit:nit,cuentaAhorro:cuentaAhorro,activo:true})}const ss=getSpreadsheet_();let sh=ss.getSheetByName(ZIMA.SHEET_CONFIG);if(!sh)sh=ss.insertSheet(ZIMA.SHEET_CONFIG);if(!sh.getLastRow())sh.getRange(1,1,1,2).setValues([['PARAMETRO','VALOR']]);const values=sh.getRange(1,1,sh.getLastRow(),Math.max(2,sh.getLastColumn())).getValues(),index=values.findIndex(function(r){return String(r[0]||'').trim()==='CERTIFICADOS_PEAJES'});if(index<0)sh.appendRow(['CERTIFICADOS_PEAJES',JSON.stringify(clean)]);else sh.getRange(index+1,2).setValue(JSON.stringify(clean));registrarAuditoria_('PEAJES_CONFIG',{usuario:c.sesion.usuario},'Configuracion de peajes actualizada.');return {ok:true,peajes:clean,mensaje:'Configuración de peajes guardada.'}}
+function guardarCatalogoPeajes_(data,delegado){const c=obtenerContextoUsuario_(data);if(!c.ok)return c;if(!esGranAdministrador_(c.sesion)&&delegado!==true)return {ok:false,error:'Solo el gran administrador puede configurar peajes.'};let list=data.peajes;if(typeof list==='string'){try{list=JSON.parse(list)}catch(e){return {ok:false,error:'La lista de peajes no es válida.'}}}if(!Array.isArray(list)||!list.length||list.length>50)return {ok:false,error:'Agrega entre uno y 50 peajes.'};const seen={};const clean=[];for(const p of list){const nombre=String(p.nombre||'').trim().replace(/\s+/g,' '),key=normalizarPeaje_(nombre);if(!nombre||nombre.length>80||seen[key])return {ok:false,error:'Cada peaje debe tener un nombre único de hasta 80 caracteres.'};seen[key]=true;const concesion=String(p.concesion||'').trim(),nit=String(p.nit||'').trim(),cuentaAhorro=String(p.cuentaAhorro||'').replace(/\s/g,'');if(!concesion||concesion.length>120||!/^\d{6,20}$/.test(cuentaAhorro)||nit&&!/^[0-9.-]{5,20}$/.test(nit))return {ok:false,error:'Completa concesión y cuenta (6 a 20 dígitos); revisa el NIT.'};clean.push({nombre:nombre,concesion:concesion,nit:nit,cuentaAhorro:cuentaAhorro,activo:true})}const ss=getSpreadsheet_();let sh=ss.getSheetByName(ZIMA.SHEET_CONFIG);if(!sh)sh=ss.insertSheet(ZIMA.SHEET_CONFIG);if(!sh.getLastRow())sh.getRange(1,1,1,2).setValues([['PARAMETRO','VALOR']]);const values=sh.getRange(1,1,sh.getLastRow(),Math.max(2,sh.getLastColumn())).getValues(),index=values.findIndex(function(r){return String(r[0]||'').trim()==='CERTIFICADOS_PEAJES'});if(index<0)sh.appendRow(['CERTIFICADOS_PEAJES',JSON.stringify(clean)]);else sh.getRange(index+1,2).setValue(JSON.stringify(clean));registrarAuditoria_('PEAJES_CONFIG',{usuario:c.sesion.usuario},'Configuracion de peajes actualizada.');return {ok:true,peajes:clean,mensaje:'Configuración de peajes guardada.'}}
 
 function puedeGestionarSoporte_(s){return tienePermiso_(s,'soporte')&&(esGranAdministrador_(s)||esUsuarioSoporte_(s))}
 
@@ -1408,7 +1415,7 @@ function gestionarAccesos_(action,data){
   const role=String(data.rol||previous&&previous.ROL||'JEFE').toUpperCase();
   if(['JEFE','COORDINADOR_RECAUDO','GRAN_ADMIN','SOPORTE'].indexOf(role)<0)return {ok:false,error:'Seleccione un perfil válido: Jefe de Recaudo, Coordinador de Recaudo, Gran Administrador o Soporte.'};
   let p=data.permisos;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){return {ok:false,error:'Permisos no válidos.'}}}
-  if(!Array.isArray(p)||p.some(function(k){return ['panel','certificados','historial','soporte','reportes','reportesConfig','tarifasFosevi','ingresoTransbank','auditoriaValores'].indexOf(k)<0}))return {ok:false,error:'Seleccione permisos válidos.'};
+  if(!Array.isArray(p)||p.some(function(k){return ['panel','certificados','historial','soporte','peajesCrear','peajesEditar','peajesEliminar','tarifasFosevi','ingresoTransbank','auditoriaValores'].indexOf(k)<0}))return {ok:false,error:'Seleccione permisos válidos.'};
   const enabled=role==='GRAN_ADMIN'||data.habilitado===true||data.habilitado==='true';
   let peajesPermitidos=data.peajesCertificados;if(typeof peajesPermitidos==='string'){try{peajesPermitidos=JSON.parse(peajesPermitidos)}catch(e){peajesPermitidos=[]}}if(!Array.isArray(peajesPermitidos))return {ok:false,error:'Seleccione los peajes autorizados.'};const catalogo=leerCatalogoPeajes_(),keysPeajes=catalogo.map(function(x){return normalizarPeaje_(x.nombre)});if(peajesPermitidos.some(function(x){return keysPeajes.indexOf(normalizarPeaje_(x))===-1}))return {ok:false,error:'Seleccione peajes activos de la configuración.'};
   if(role!=='GRAN_ADMIN'&&enabled&&!p.length)return {ok:false,error:'Seleccione al menos un acceso para habilitar la cuenta.'};
@@ -2473,15 +2480,12 @@ function esGranAdministrador_(s){
 }
 
 function permisosCertificados_(u){
- const todos=['panel','certificados','historial','soporte','reportes','reportesConfig','tarifasFosevi','ingresoTransbank','auditoriaValores','usuarios'];if(esGranAdministrador_(u))return todos;
+ const todos=['panel','certificados','historial','soporte','peajesCrear','peajesEditar','peajesEliminar','tarifasFosevi','ingresoTransbank','auditoriaValores','usuarios'];if(esGranAdministrador_(u))return todos;
  let p=u.PERMISOS_CERTIFICADOS||u.permisos||[];if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p=[]}}
  return Array.isArray(p)?todos.filter(function(k){return k!=='usuarios'&&(k!=='auditoriaValores'||esAdministradorValores_(u))&&p.indexOf(k)!==-1}):[];
 }
 
-function permisosEdicionReportes_(u){
- const todos=['turno','dia','mes','anio'];
- return leerConfiguracionEdicionReportes_();
-}
+function permisosEdicionReportes_(u){return []}
 
 function leerConfiguracionEdicionReportes_(){
  const validos=['turno','dia','mes','anio'];
@@ -2634,7 +2638,7 @@ function guardarInformeDiario_(data){
 
 function cuentaHabilitada_(u){return esGranAdministrador_(u)||(['JEFE','COORDINADOR_RECAUDO','SOPORTE'].indexOf(String(u.ROL||u.rol||'').trim().toUpperCase())!==-1&&String(u.HABILITADO_CERTIFICADOS||'').toUpperCase()==='SI')}
 
-function tienePermiso_(s,p){if(p==='auditoriaValores'&&!esAdministradorValores_(s))return false;return esGranAdministrador_(s)||permisosCertificados_(s).indexOf(p)!==-1}
+function tienePermiso_(s,p){if(p==='reportes'||p==='reportesConfig')return false;if(p==='auditoriaValores'&&!esAdministradorValores_(s))return false;return esGranAdministrador_(s)||permisosCertificados_(s).indexOf(p)!==-1}
 function esAdministradorValores_(s){return esGranAdministrador_(s)||['ADMIN','ADMINISTRADOR'].indexOf(String(s&&(s.rol||s.ROL)||'').toUpperCase())!==-1}
 
 function autenticarUsuarioBase_(
@@ -3023,4 +3027,29 @@ function autorizarImpresionCertificado_(data){
  if(!record)return {ok:false,error:"Certificado no disponible o sin acceso a sus peajes."};
  registrarAuditoria_("CERTIFICADO_PRINT",{id:record.id,usuario:c.sesion.usuario},"Impresion de certificado autorizada.");
  return {ok:true,certificado:record};
+}
+
+function consultarGestionPeajes_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ if(!['peajesCrear','peajesEditar','peajesEliminar'].some(function(p){return tienePermiso_(c.sesion,p)}))return {ok:false,error:'No tienes permiso para gestionar peajes.'};
+ return {ok:true,peajes:leerCatalogoPeajes_()};
+}
+function gestionarPeaje_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ const permiso={crear:'peajesCrear',editar:'peajesEditar',eliminar:'peajesEliminar'}[data.operacion];
+ if(!permiso||!tienePermiso_(c.sesion,permiso))return {ok:false,error:'No tienes permiso para esta operacion sobre peajes.'};
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  const list=leerCatalogoPeajes_(),key=normalizarPeaje_(data.nombreOriginal||''),index=list.findIndex(function(p){return normalizarPeaje_(p.nombre)===key});
+  if(data.operacion!=='crear'&&index<0)return {ok:false,error:'El peaje ya no existe. Actualiza la lista.'};
+  if(data.operacion!=='crear'&&JSON.stringify(data.original)!==JSON.stringify(list[index]))return {ok:false,error:'Otra persona modifico este peaje. Actualiza la lista antes de continuar.'};
+  if(data.operacion==='eliminar'){
+   if(list.length===1)return {ok:false,error:'Debe conservarse al menos un peaje.'};
+   list.splice(index,1);
+  }else{
+   const input=data.peaje||{},item={nombre:input.nombre,concesion:input.concesion,nit:input.nit,cuentaAhorro:input.cuentaAhorro,activo:true};
+   if(data.operacion==='crear')list.push(item);else list[index]=item;
+  }
+  return guardarCatalogoPeajes_(Object.assign({},data,{peajes:list}),true);
+ }finally{lock.releaseLock()}
 }
