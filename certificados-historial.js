@@ -4,16 +4,11 @@ function pintarHistorial(){
  $('ledgerCount').textContent=active.length;
  $('ledgerDelivered').textContent=money(active.reduce((sum,c)=>sum+num(c.totalEntregadoTransbank),0));
  $('ledgerTotal').textContent=money(active.reduce((sum,c)=>sum+num(c.totalRecaudoTransbank),0));
- $('history').innerHTML=rows.length?rows.map(c=>{const anulado=String(c.estado).toUpperCase()==='ANULADO';return `<div class="manual-history-row${anulado?' is-void':''}"><div><strong>${esc(c.id)}</strong><small>${esc(c.peaje)}</small>${anulado?'<span class="void-badge">ANULADO</span>':''}</div><div>${esc(c.fechaDesde)} a ${esc(c.fechaHasta)}</div><div><small>Entregado</small>${money(c.totalEntregadoTransbank)}</div><div><small>FOSEVI</small>${money(c.totalIpRevTransbank)}</div><div><small>${anulado?'Importe excluido':'Total certificado'}</small><strong>${money(c.totalRecaudoTransbank)}</strong></div><div>${!anulado&&ZimaAccess.puede('certificados')?`<a class="small-btn" href="certificacion-recaudo.html?editar=${encodeURIComponent(c.id)}">Editar</a> <button class="small-btn danger" data-void-id="${esc(c.id)}">Anular</button>`:''} <button class="small-btn" data-print-id="${esc(c.id)}" disabled>Imprimir certificado</button></div></div>`}).join(''):'<div class="empty">Todavía no hay certificados para los peajes asignados.</div>';
+ $('history').innerHTML=rows.length?rows.map(c=>{const anulado=String(c.estado).toUpperCase()==='ANULADO';return `<div class="manual-history-row${anulado?' is-void':''}"><div><strong>${esc(c.id)}</strong><small>${esc(c.peaje)}</small>${anulado?'<span class="void-badge">ANULADO</span>':''}</div><div>${esc(c.fechaDesde)} a ${esc(c.fechaHasta)}</div><div><small>Entregado</small>${money(c.totalEntregadoTransbank)}</div><div><small>FOSEVI</small>${money(c.totalIpRevTransbank)}</div><div><small>${anulado?'Importe excluido':'Total certificado'}</small><strong>${money(c.totalRecaudoTransbank)}</strong></div><div>${!anulado&&ZimaAccess.puede('certificados')?`<button type="button" class="small-btn" data-edit-certificate="${esc(c.id)}">Editar</button> <button class="small-btn danger" data-void-id="${esc(c.id)}">Anular</button>`:''} <button class="small-btn" data-print-id="${esc(c.id)}" disabled>Imprimir certificado</button></div></div>`}).join(''):'<div class="empty">Todavía no hay certificados para los peajes asignados.</div>';
  document.querySelectorAll('[data-print-id]').forEach(b=>b.addEventListener('click',()=>imprimirGuardado(b.dataset.printId)));
  document.querySelectorAll('[data-void-id]').forEach(b=>b.addEventListener('click',()=>anular(b.dataset.voidId,b)));
 }
-async function anular(id,button){
- const motivo=prompt('Motivo de anulación (opcional):');if(motivo===null)return;
- if(!confirm('¿Anular el certificado '+id+'? Se conservará en el historial, pero dejará de sumar en los informes.'))return;
- button.disabled=true;
- try{const result=await apiPost('anularcertificadorecaudo',{certificadoId:id,motivo:motivo.trim()});if(!result.ok)throw Error(result.error||'No se pudo anular el certificado.');aviso('Certificado '+id+' anulado. Se conserva el registro y queda excluido de los totales.',false);await cargar()}catch(e){aviso(e.message,true);button.disabled=false}
-}
+async function anular(id,button){window.ZimaCertDialog.anular(id)}
 async function cargar(){
  ZimaUI.busy('refreshBtn',true,'Consultando historial…');limpiarAviso();
  $('history').innerHTML='<div class="cert-load-state"><span class="zima-spinner" aria-hidden="true"></span><span>Consultando historial de certificados…</span></div>';

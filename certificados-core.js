@@ -80,7 +80,7 @@
     if (result.total !== expectedTotal) throw Error('Las entradas del PDF no suman su total de control. Revisa si faltan filas o páginas.');
     return result;
   }
-  function compare(report, days) {
+  function compare(report, days, basis = 'total') {
     if (!days.length) throw Error('No hay filas del sistema para comparar.');
     const expected = new Map(), observed = new Map(), keys = new Set(), warnings = [], errors = [];
     for (const d of days) {
@@ -88,7 +88,7 @@
       if (!peaje || keys.has(id)) throw Error('Hay una fecha y peaje duplicados o incompletos en el certificado.');
       keys.add(id);
       if (![d.totalEntregado, d.totalIpRev].every(n => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0)) throw Error('Corrige los importes del certificado antes de comparar.');
-      expected.set(peaje, (expected.get(peaje) || 0) + d.totalEntregado + d.totalIpRev);
+      expected.set(peaje, (expected.get(peaje) || 0) + d.totalEntregado + (basis === 'efectivo' ? 0 : d.totalIpRev));
       if (fecha > report.operationDate) errors.push('El recaudo de ' + fecha + ' es posterior a la operación del informe (' + report.operationDate + ').');
     }
     for (const row of report.rows) observed.set(station(row.peaje), (observed.get(station(row.peaje)) || 0) + row.total);

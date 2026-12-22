@@ -889,7 +889,7 @@
     backdrop.hidden = true;
     document.body.appendChild(backdrop);
     function setOpen(open, restoreFocus) {
-      const drawer = compact.matches;
+      const drawer = compact.matches || document.body.classList.contains('cert-workspace');
       document.body.classList.toggle('zima-drawer-nav', drawer);
       open = Boolean(open && drawer);
       document.body.classList.toggle('zima-nav-open', open);

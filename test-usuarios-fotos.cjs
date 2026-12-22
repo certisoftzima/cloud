@@ -13,3 +13,14 @@ backend.getSpreadsheet_=()=>({});backend.prepararHojaUsuarios_=()=>({});backend.
 backend.PropertiesService={getScriptProperties:()=>({getProperty:key=>key==='ZIMA_FOTO_with-backup'?'data:image/png;base64,Yg==':null})};
 const users=backend.listarUsuariosInterno_();assert.equal(users[0].FOTO,'data:image/jpeg;base64,YQ==');assert.equal(users[1].FOTO,'data:image/png;base64,Yg==');assert.equal(users[2].FOTO,'');assert(users.every(u=>!('CONTRASENA' in u)));
 console.log('OK: saved and backed-up photos, black silhouette, failed/invalid images and stale requests, no password exposure.');
+
+// The header must use the server profile, including an explicitly removed photo.
+const page=fs.readFileSync(__dirname+'/certificacion-recaudo.html','utf8');
+const profileContext=vm.createContext({window:{ZimaAccess:{usuario:{foto:'https://example.test/saved.png'}}},SESSION:{foto:'https://example.test/old.png'}});
+const profileFunction=page.match(/function fotoPerfilActual\(\)\{[^\n]+\}/)[0];
+vm.runInContext(profileFunction,profileContext);
+assert.equal(profileContext.fotoPerfilActual(),'https://example.test/saved.png');
+profileContext.window.ZimaAccess.usuario.foto='';assert.equal(profileContext.fotoPerfilActual(),'');
+profileContext.window.ZimaAccess.usuario={};assert.equal(profileContext.fotoPerfilActual(),'https://example.test/old.png');
+assert(page.includes("foto:RAW.foto??''"));assert(page.includes("renderAvatar($('avatar'),fotoPerfilActual()"));
+console.log('OK: certificate header displays the saved server photo, respects removal and falls back to its own session.');

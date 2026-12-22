@@ -451,7 +451,7 @@ function obtenerUsuariosDesdeHoja_(sh) {
       encabezados.forEach(
         function(campo, indice) {
 
-          obj[campo] =
+          obj[String(campo || '').trim()] =
             fila[indice];
 
         }
@@ -1406,7 +1406,7 @@ function gestionarAccesos_(action,data){
  if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el gran administrador puede gestionar usuarios y permisos.'};
  const lock=LockService.getScriptLock();lock.waitLock(15000);
  try{
-  const sh=prepararHojaUsuarios_(getSpreadsheet_()),rows=sh.getDataRange().getValues(),headers=rows[0].map(String);
+  const sh=prepararHojaUsuarios_(getSpreadsheet_()),rows=sh.getDataRange().getValues(),headers=rows[0].map(function(h){return String(h||'').trim()});
   const index=rows.findIndex(function(r,i){return i>0&&String(r[headers.indexOf('USUARIO')]).trim().toLowerCase()===String(data.usuario||'').trim().toLowerCase()});
   const previous=index<0?null:buscarUsuario_(data.usuario);
   if(previous&&esGranAdministrador_(previous))return {ok:false,error:'La cuenta del gran administrador mantiene todos sus accesos y no puede deshabilitarse desde esta pantalla.'};
@@ -1428,8 +1428,13 @@ function gestionarAccesos_(action,data){
   if(password){item.CONTRASENA=hashContrasena_(password);item.FECHA_CAMBIO_CONTRASENA=new Date()}
   const values=headers.map(function(k){const v=item[k]==null?'':item[k];return typeof v==='string'&&/^[=+@-]/.test(v)?"'"+v:v});
   if(previous)sh.getRange(index+1,1,1,headers.length).setValues([values]);else sh.appendRow(values);
+  SpreadsheetApp.flush();
+  const confirmado=buscarUsuario_(item.USUARIO);
+  if(!confirmado||String(confirmado.HABILITADO_CERTIFICADOS)!==item.HABILITADO_CERTIFICADOS||String(confirmado.PERMISOS_CERTIFICADOS)!==item.PERMISOS_CERTIFICADOS||String(confirmado.PEAJES_CERTIFICADOS)!==item.PEAJES_CERTIFICADOS||String(confirmado.ROL)!==item.ROL){
+   return {ok:false,error:'No se pudo verificar el guardado de los permisos en la hoja USUARIOS. Actualiza la lista antes de volver a guardar.'};
+  }
   registrarAuditoria_(previous?'USER_PERMISSIONS':'USER_CREATED',{usuario:c.sesion.usuario},'Accesos de '+item.USUARIO+': '+p.join(', ')+'; habilitado: '+enabled);
-  return {ok:true,mensaje:'Usuario y permisos guardados.'};
+  return {ok:true,verificado:true,usuario:{USUARIO:confirmado.USUARIO,NOMBRE:confirmado.NOMBRE,ROL:confirmado.ROL,habilitado:cuentaHabilitada_(confirmado),permisos:permisosCertificados_(confirmado),peajesCertificados:peajesPermitidosUsuario_(confirmado),granAdmin:esGranAdministrador_(confirmado)},mensaje:'Permisos guardados y verificados en la hoja en línea.'};
  }finally{lock.releaseLock()}
 }
 

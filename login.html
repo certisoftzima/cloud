@@ -1,585 +1,24 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="img/certisoft-favicon.svg">
-  <meta name="theme-color" content="#103b57">
-  
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-
-  <title>CERTISOF &middot; Iniciar sesi&oacute;n</title>
-  <script id="fondo-especial-del-mes">
-    (function () {
-      const mes = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Bogota', year: 'numeric', month: '2-digit'
-      }).formatToParts(new Date());
-      const valor = tipo => mes.find(parte => parte.type === tipo).value;
-      if (valor('year') === '2026' && valor('month') === '10') {
-        document.documentElement.classList.add('mes-equipo-zima');
-      }
-    })();
-  </script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      font-family: Arial, Helvetica, sans-serif;
-      background:
-        radial-gradient(ellipse at top left, rgba(184, 208, 233, .42), transparent 55%),
-        radial-gradient(ellipse at bottom right, rgba(250, 227, 167, .24), transparent 50%),
-        #f3f6fa;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      color: #183354;
-    }
-
-    .login-wrapper {
-      width: 100%;
-      max-width: 430px;
-    }
-
-    .login-card {
-      background: rgba(255, 255, 255, 0.97);
-      border-radius: 26px;
-      padding: 38px 34px 32px;
-      box-shadow:
-        0 25px 70px rgba(0,0,0,.35),
-        0 0 0 1px rgba(255,255,255,.15);
-      color: #10213b;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .login-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, #0b3975, #f2a900);
-    }
-
-    .logo-container {
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    @keyframes zimaLogoFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .logo-container .logo { animation: zimaLogoFloat 5s ease-in-out infinite; }
-    }
-
-    .logo {
-      width: 210px;
-      max-width: 80%;
-      height: auto;
-      object-fit: contain;
-      display: inline-block;
-    }
-
-    .system-title {
-      text-align: center;
-      font-size: 25px;
-      font-weight: 800;
-      color: #0b3975;
-      margin-top: 4px;
-    }
-
-    .system-subtitle {
-      text-align: center;
-      font-size: 12px;
-      letter-spacing: 2px;
-      color: #7b8491;
-      margin-top: 5px;
-      margin-bottom: 30px;
-    }
-
-    .field {
-      margin-bottom: 19px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: #243650;
-    }
-
-    .input-box {
-      position: relative;
-    }
-
-    .input-box input {
-      width: 100%;
-      height: 52px;
-      border: 1px solid #d7dce4;
-      border-radius: 13px;
-      padding: 0 15px;
-      font-size: 15px;
-      outline: none;
-      transition: .2s;
-      background: #f9fafc;
-      color: #16263d;
-    }
-
-    .input-box input:focus {
-      border-color: #0b4a92;
-      box-shadow: 0 0 0 4px rgba(11,74,146,.10);
-      background: #fff;
-    }
-
-    .password-toggle {
-      position: absolute;
-      right: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-      font-size: 17px;
-      color: #687789;
-    }
-
-    .login-button {
-      width: 100%;
-      height: 54px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #0b3975, #1258a0);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: .2s;
-      box-shadow: 0 10px 22px rgba(11,57,117,.22);
-      margin-top: 5px;
-    }
-
-    .login-button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 27px rgba(11,57,117,.30);
-    }
-
-    .login-button:disabled {
-      opacity: .65;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .status {
-      display: none;
-      margin-top: 18px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.4;
-      text-align: center;
-    }
-
-    .status.error {
-      display: block;
-      background: #fff0f0;
-      color: #a92727;
-      border: 1px solid #f1caca;
-    }
-
-    .status.success {
-      display: block;
-      background: #effaf3;
-      color: #19703a;
-      border: 1px solid #c7ead2;
-    }
-
-    .connection {
-      margin-top: 22px;
-      text-align: center;
-      font-size: 11px;
-      color: #8b95a3;
-    }
-
-    .connection-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #20a15a;
-      margin-right: 5px;
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 18px;
-      color: #607286;
-      font-size: 11px;
-    }
-
-    .announcement-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 18, 38, .76);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 1000;
-    }
-
-    .announcement-modal.open {
-      display: flex;
-    }
-
-    .announcement-dialog {
-      width: min(820px, 100%);
-      position: relative;
-      background: #fff;
-      border-radius: 18px;
-      box-shadow: 0 28px 90px rgba(0,0,0,.38);
-      overflow: hidden;
-    }
-
-    .announcement-dialog img {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: min(82vh, 820px);
-      object-fit: contain;
-      background: #eef6ff;
-    }
-
-    .announcement-close {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 40px;
-      height: 40px;
-      border: 1px solid rgba(255,255,255,.72);
-      border-radius: 50%;
-      background: rgba(11,31,66,.82);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 24px;
-      line-height: 1;
-      box-shadow: 0 10px 24px rgba(8,18,36,.22);
-    }
-
-    .announcement-close:hover {
-      background: #061426;
-    }
-
-    @media (max-width: 480px) {
-      .login-card {
-        padding: 32px 24px 27px;
-        border-radius: 22px;
-      }
-
-      .logo {
-        width: 185px;
-      }
-
-      .announcement-modal {
-        padding: 12px;
-      }
-
-      .announcement-dialog {
-        border-radius: 12px;
-      }
-
-      .announcement-close {
-        top: 8px;
-        right: 8px;
-        width: 36px;
-        height: 36px;
-      }
-    }
-  </style>
-  <link rel="stylesheet" href="zima-ui-modern.css">
-  <style id="login-success-polish">
-    body:has(.login-wrapper) {
-      background: #fff !important;
-    }
-    .login-wrapper .login-card {
-      padding: 30px 34px 28px !important;
-      border: 1px solid rgba(255,255,255,.82) !important;
-      border-radius: 24px !important;
-      background: rgba(255,255,255,.97) !important;
-      box-shadow: 0 24px 64px rgba(3,18,48,.28), 0 2px 8px rgba(3,18,48,.08) !important;
-      overflow: hidden;
-    }
-    .login-wrapper .login-card::before {
-      height: 5px !important;
-      background: linear-gradient(90deg, #0b3975 0%, #0e6e8b 58%, #f2b620 100%) !important;
-    }
-    .login-wrapper .logo-container { margin-bottom: 7px; }
-    .login-wrapper .logo-container .logo {
-      width: 260px !important;
-      max-width: 100% !important;
-      height: auto !important;
-      border-radius: 14px;
-    }
-    .login-wrapper .system-subtitle {
-      color: #718096 !important;
-      font-size: 11px !important;
-      letter-spacing: .16em !important;
-      margin-bottom: 24px !important;
-    }
-    .login-wrapper .field { margin-bottom: 17px; }
-    .login-wrapper .field label {
-      margin-bottom: 7px !important;
-      color: #263a54 !important;
-      font-size: 12px !important;
-      font-weight: 700 !important;
-    }
-    .login-wrapper .input-box input {
-      height: 52px !important;
-      border: 1px solid #d8e1eb !important;
-      border-radius: 12px !important;
-      background: #f8fafc !important;
-      color: #172b46 !important;
-      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
-    }
-    .login-wrapper .input-box input:focus {
-      border-color: #3975b7 !important;
-      background: #fff !important;
-      box-shadow: 0 0 0 4px rgba(27,91,151,.12) !important;
-    }
-    .login-wrapper .field-icon { color: #8292a5; }
-    .login-wrapper .login-button {
-      min-height: 50px;
-      border: 1px solid rgba(255,255,255,.18) !important;
-      border-radius: 14px !important;
-      background: linear-gradient(115deg, #082f67 0%, #10559a 58%, #14749a 100%) !important;
-      box-shadow: 0 10px 22px rgba(8,47,103,.24), inset 0 1px 0 rgba(255,255,255,.18) !important;
-      color: #fff !important;
-      font-size: 12px !important;
-      font-weight: 800 !important;
-      letter-spacing: .07em !important;
-      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
-    }
-    .login-wrapper .login-button:hover:not(:disabled) {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
-      box-shadow: 0 14px 26px rgba(8,47,103,.3), inset 0 1px 0 rgba(255,255,255,.2) !important;
-    }
-    .login-wrapper .login-button:active:not(:disabled) {
-      transform: translateY(0);
-      filter: brightness(.97);
-      box-shadow: 0 5px 12px rgba(8,47,103,.22) !important;
-    }
-    .login-wrapper .login-button:focus-visible {
-      outline: 3px solid #f2b620 !important;
-      outline-offset: 3px;
-    }
-    .login-wrapper .connection { margin-top: 20px; color: #718096 !important; }
-    @media (max-width: 480px) {
-      .login-wrapper .login-card { padding: 27px 23px 24px !important; border-radius: 21px !important; }
-    }
-    .login-success-modal {
-      z-index: 1200 !important;
-      padding: 24px;
-      background: radial-gradient(ellipse at 50% 35%, #eaf4ff 0%, #f7faff 42%, #fff 80%) !important;
-    }
-    .login-success-box {
-      width: min(440px, 100%) !important;
-      padding: 40px 28px !important;
-      border: 1px solid #e2eaf4 !important;
-      border-radius: 28px !important;
-      background: rgba(255,255,255,.92) !important;
-      box-shadow: 0 24px 80px rgba(18,59,120,.09) !important;
-      color: #183354 !important;
-      text-align: center !important;
-      animation: login-loading-appear .35s ease-out both;
-    }
-    .login-loading-brand { color:#708299; font-size:10px; font-weight:800; letter-spacing:.23em; margin:0 0 24px; }
-    .login-loading-emblem { position:relative; width:148px; height:148px; display:grid; place-items:center; margin:0 auto 28px; border-radius:50%; background:#f6faff; }
-    .login-loading-emblem::before { content:''; position:absolute; inset:-5px; border:2px solid #e3edf8; border-top-color:#1767a5; border-right-color:#e9b93e; border-radius:50%; animation:login-loading-spin 1.8s linear infinite; }
-    .login-loading-logo { display:block; width:132px; height:100px; object-fit:contain; border-radius:18px; }
-    .login-loading-heading { margin:0 0 10px; font-size:25px; font-weight:800; letter-spacing:-.035em; color:#123b78; }
-    .login-loading-description { margin:0 auto; min-height:44px; max-width:320px; font-size:13px; line-height:1.7; color:#697b91; overflow-wrap:anywhere; }
-    .login-loading-progress { height:4px; margin:25px 0 20px; overflow:hidden; border-radius:999px; background:#eaf0f7; }
-    .login-loading-progress span { display:block; width:38%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#123b78,#2985b6); animation:login-progress-sweep 1.65s ease-in-out infinite; }
-    .login-loading-status { display:flex; align-items:center; justify-content:center; gap:8px; color:#7b8ba0; font-size:11px; }
-    .login-loading-dot { width:6px; height:6px; border-radius:50%; background:#2580ad; }
-    .login-success-modal.is-complete .login-loading-emblem::before { animation:none; border-color:#2d9d80; }
-    .login-success-modal.is-complete .login-loading-progress span { animation:none; width:100%; background:#2d9d80; transition:width .25s ease; }
-    .login-success-modal.is-complete .login-loading-dot { background:#2d9d80; }
-    @keyframes login-progress-sweep { from { transform:translateX(-110%); } to { transform:translateX(370%); } }
-    @keyframes login-loading-spin { to { transform:rotate(360deg); } }
-    @keyframes login-loading-appear { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-    @media (prefers-reduced-motion:reduce) {
-      .login-success-box,.login-loading-emblem::before,.login-loading-progress span { animation:none !important; transition:none !important; }
-      .login-loading-progress span { width:40%; margin:auto; }
-    }
-    @media (max-width:480px) {
-      .login-success-modal { padding:20px; }
-      .login-success-box { padding:32px 22px !important; border-radius:24px !important; }
-      .login-loading-heading { font-size:23px; }
-    }
-  </style>
-  <style id="login-details">
-    .login-wrapper .input-box input { padding-left: 43px; }
-    .login-wrapper #password { padding-right: 58px; }
-    .field-icon {
-      position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
-      color: #72818e; font-size: 17px; pointer-events: none;
-    }
-    .input-box:focus-within .field-icon { color: #00566b; }
-    .login-wrapper .password-toggle {
-      width: 36px; height: 36px; right: 8px;
-      display: grid; place-items: center;
-    }
-    .login-wrapper .login-button {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      letter-spacing: .045em; font-size: 12px; padding: 0 12px;
-    }
-    .button-icon { font-size: 18px; }
-    .login-button.is-loading { cursor: wait; opacity: .85; }
-    .login-button.is-loading .button-icon { display: none; }
-    .login-button.is-loading::before, .request-spinner {
-      content: ''; width: 17px; height: 17px; flex: 0 0 auto;
-      border: 2px solid currentColor; border-right-color: transparent;
-      border-radius: 50%; animation: login-spin .8s linear infinite;
-    }
-    .request-feedback {
-      display: flex; align-items: center; gap: 11px;
-      padding: 14px; margin-top: 16px; border: 1px solid #dce9ed;
-      border-radius: 10px; background: #f3f8fa; color: #005267;
-      font-size: 12px; line-height: 1.5;
-    }
-    .request-feedback[hidden] { display: none; }
-    .login-wrapper .back-to-login {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      margin: 14px auto 0; padding: 10px; border: 0; background: transparent;
-      color: #526573; font-size: 12px; cursor: pointer;
-    }
-    .password-required-notice {
-      display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: start;
-      padding: 14px; margin: 0 0 18px; border: 1px solid #f0d58a;
-      border-radius: 14px; background: linear-gradient(135deg,#fff9e8,#fffdf7);
-      box-shadow: 0 8px 20px rgba(124,91,10,.08); color: #17365d;
-    }
-    .password-required-notice .notice-symbol {
-      width: 42px; height: 42px; display: grid; place-items: center;
-      border-radius: 13px; background: #ffedb4; color: #8a6500; font-size: 19px;
-    }
-    .password-required-notice strong { display:block; margin: 1px 0 4px; font-size: 13px; }
-    .password-required-notice span { display:block; color:#5e6d7d; font-size:11px; line-height:1.5; }
-    .password-change-title { margin: 0 0 8px; color:#102b52; font-size:20px; }
-    .password-change-intro { margin: 0 0 18px; color:#657487; font-size:12px; line-height:1.55; }
-    .back-to-login:disabled { opacity: .5; cursor: wait; }
-    .password-toggle:focus-visible, .back-to-login:focus-visible,
-    .login-button:focus-visible { outline: 3px solid #f7c600; outline-offset: 3px; }
-    .login-wrapper .connection { display: flex; gap: 7px; justify-content: center; align-items: center; }
-    .connection .bi { color: #17835f; font-size: 14px; }
-    .login-wrapper .footer { display: grid; justify-items: center; gap: 13px; line-height: 1.5; }
-    .made-in-colombia {
-      display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px;
-      border: 1px solid #d8e1eb; border-radius: 999px;
-      background: rgba(255,255,255,.8); color: #435b73;
-      font-size: 11px; letter-spacing: .035em;
-    }
-    .colombia-flag {
-      display: inline-block; width: 23px; height: 16px; flex: 0 0 auto;
-      border-radius: 3px; background: linear-gradient(to bottom, #fcd116 0 50%, #003893 50% 75%, #ce1126 75% 100%);
-      box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 2px 5px rgba(0,0,0,.18);
-    }
-    @keyframes login-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .login-button.is-loading::before, .request-spinner { animation: none !important; }
-    }
-  </style>
-  <style id="fondo-especial-equipo-zima">
-    html.mes-equipo-zima body {
-      background: #edf4fa url('img/fondo-celebracion-zima-octubre-2026.png') center / contain no-repeat fixed !important;
-      justify-content: center;
-      align-items: center !important;
-      padding: 24px 20px;
-    }
-    .mes-equipo-zima .login-wrapper {
-      position: relative;
-      z-index: 1;
-      margin: 0 auto;
-    }
-    @media (max-width: 600px) {
-      html.mes-equipo-zima body {
-        background-size: cover !important;
-        padding: 24px 16px;
-      }
-    }
-  </style>
-  <style id="certisoft-login-image-background">
-    body:has(.login-wrapper) {
-      min-height: 100vh;
-      background:
-        linear-gradient(115deg, rgba(3, 14, 34, .18), rgba(3, 14, 34, .06) 52%, rgba(2, 10, 25, .2)),
-        url('img/fondo-login-navy-champagne.png') center / cover no-repeat fixed !important;
-    }
-    @media (max-width: 600px) {
-      body:has(.login-wrapper) {
-        background-attachment: scroll !important;
-        background-position: 46% center !important;
-      }
-    }
-  </style>
-  <link rel="stylesheet" href="zima-seasonal.css">
+ <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#0d3ac7"><link rel="manifest" href="manifest.webmanifest">
+ <link rel="icon" type="image/svg+xml" href="img/certisoft-favicon.svg">
+ <title>CERTISOFZIMA · Iniciar sesión</title>
+ <link rel="stylesheet" href="login-lobby.css?v=20261222-loading2">
 </head>
-
-<body>
-
-  <div class="login-wrapper">
-
-    <div class="login-card">
-
-      <!-- LOGO -->
-      <div class="logo-container"><img src="img/zima-eagle-gradient.png" alt="ZIMA, águila azul" class="logo" width="1536" height="1024"><h1>CERTISOF</h1>
-        
-        <!-- CAMBIO SANTA ISABEL: este bloque elige el logo antes de mostrar el formulario. -->
-        <script>
-          (function () {
-            const params = new URLSearchParams(window.location.search);
-            const peaje = String(
-              params.get('peaje') ||
-              localStorage.getItem('ZIMA360_PEAJE') ||
-              localStorage.getItem('ZIMA_PEAJE') ||
-              ''
-            ).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-            window.__zimaLoginSantaIsabel = peaje.includes('santa isabel');
-            if (!peaje.includes('santa isabel')) return;
-            const logo = null;
-            if (logo) {
-              logo.src = 'img/logo-autopista-rio-magdalena.svg';
-              logo.alt = 'Autopista Río Magdalena';
-            }
-          })();
-        </script>
-      </div>
-
-      <div class="system-title">
-        
-      </div>
-
-      <div class="system-subtitle">
-        Sistema de Gesti&oacute;n
-      </div>
-
-      <!-- LOGIN -->
-      <form id="loginForm">
+<body class="login-lobby">
+ <a class="skip-link" href="#acceso">Ir al formulario de acceso</a>
+ <main class="lobby-main">
+  <img class="login-wave-art" src="img/login-cinta-ondulada.png" alt="" aria-hidden="true" width="2155" height="730">
+  <section class="lobby-story" aria-label="Equipo de trabajo"><img class="lobby-collage" src="img/login-equipo-collage-v1.png" alt="" width="1200" height="630" fetchpriority="high"></section>
+  <section class="login-wrapper" id="acceso" aria-labelledby="access-title">
+   <div class="login-card">
+    <img class="login-ribbon-art" src="img/login-remolino-decorativo.png" alt="" aria-hidden="true" width="2172" height="724">
+    <img class="login-ribbon-art login-ribbon-art-top" src="img/login-remolino-decorativo.png" alt="" aria-hidden="true" width="2172" height="724">
+    <div class="login-form-inner">
+    <div class="access-heading"><p class="login-brand-name">CERTISOFZIMA</p><div class="logo-container"><img class="logo" src="img/logo-zima-menu.png" width="145" height="129" alt="ZIMA Seguridad"></div><h2 id="access-title">Iniciar sesi&#243;n</h2></div>
+          <form id="loginForm">
 
         <div class="field">
           <label for="usuario">
@@ -587,13 +26,13 @@
           </label>
 
           <div class="input-box">
-            <i class="bi bi-person field-icon" aria-hidden="true"></i>
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
             <input
               type="text"
               id="usuario"
               name="usuario"
               autocomplete="username"
-              placeholder="Ingrese su usuario"
+              placeholder="Tu usuario de acceso"
               required
             >
           </div>
@@ -605,13 +44,13 @@
           </label>
 
           <div class="input-box">
-            <i class="bi bi-lock field-icon" aria-hidden="true"></i>
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>
             <input
               type="password"
               id="password"
               name="password"
               autocomplete="current-password"
-              placeholder="Ingrese su contrase&ntilde;a"
+              placeholder="Tu contrase&ntilde;a"
               required
             >
 
@@ -623,7 +62,7 @@
               aria-label="Mostrar contrase&ntilde;a"
               aria-pressed="false"
             >
-              <i class="bi bi-eye" aria-hidden="true"></i>
+              <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
 
           </div>
@@ -634,15 +73,15 @@
           class="login-button"
           id="loginButton"
         >
-          <i class="bi bi-box-arrow-in-right button-icon" aria-hidden="true"></i>
-          <span id="loginButtonText">INGRESAR</span>
+          
+          <span id="loginButtonText">Ingresar</span>
         </button>
 
       </form>
 
       <form id="passwordChangeForm" hidden>
         <div class="password-required-notice" role="alert" aria-live="assertive">
-          <span class="notice-symbol"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></span>
+          <span class="notice-symbol"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg></span>
           <span><strong>Acceso pendiente de actualizaci&oacute;n</strong>Tu contrase&ntilde;a requiere renovaci&oacute;n. C&aacute;mbiala ahora para ingresar; hasta completar este paso no podr&aacute;s abrir el sistema.</span>
         </div>
         <h2 class="password-change-title">Crea una nueva contraseña</h2>
@@ -652,21 +91,21 @@
         </p>
         <div class="field">
           <label for="changeUsuario">Usuario</label>
-          <div class="input-box"><i class="bi bi-person field-icon" aria-hidden="true"></i><input id="changeUsuario" autocomplete="username" readonly required></div>
+          <div class="input-box"><svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><input id="changeUsuario" autocomplete="username" readonly required></div>
         </div>
         <div class="field">
           <label for="passwordActual">Contrase&ntilde;a actual</label>
-          <div class="input-box"><i class="bi bi-lock field-icon" aria-hidden="true"></i><input id="passwordActual" type="password" autocomplete="current-password" required></div>
+          <div class="input-box"><svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg><input id="passwordActual" type="password" autocomplete="current-password" required></div>
         </div>
         <div class="field">
           <label for="newPassword">Nueva contrase&ntilde;a</label>
-          <div class="input-box"><i class="bi bi-key field-icon" aria-hidden="true"></i><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required></div>
+          <div class="input-box"><svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-4-4 3-3m-6 0 3-3"/></svg><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required></div>
         </div>
         <div class="field">
           <label for="confirmPassword">Confirmar nueva contrase&ntilde;a</label>
-          <div class="input-box"><i class="bi bi-shield-check field-icon" aria-hidden="true"></i><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></div>
+          <div class="input-box"><svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></div>
         </div>
-        <button type="submit" class="login-button" id="savePasswordButton"><i class="bi bi-check2-circle button-icon" aria-hidden="true"></i><span id="savePasswordText">GUARDAR NUEVA CONTRASE&Ntilde;A</span></button>
+        <button type="submit" class="login-button" id="savePasswordButton"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/></svg><span id="savePasswordText">GUARDAR NUEVA CONTRASE&Ntilde;A</span></button>
       </form>
 
       <div class="request-feedback" id="requestFeedback" role="status" aria-live="polite" hidden>
@@ -681,34 +120,23 @@
         aria-live="polite"
       ></div>
 
-      <div class="connection">
-        <i class="bi bi-shield-lock" aria-hidden="true"></i>
-         Versión 3.3.0
-      </div>
 
+    <p class="login-account-help">Para solicitar acceso, contacta al administrador.</p>
+    <div class="login-tagline" aria-label="Una plataforma intuitiva para tu trabajo">
+      <span>Una plataforma intuitiva</span>
+      <svg class="login-ribbons" viewBox="0 0 220 30" aria-hidden="true"><path d="M3 19c28-18 44 16 72 0s44 14 72-1 43 10 70-5"/><path d="M3 27c28-18 44 16 72 0s44 14 72-1 43 10 70-5"/></svg>
     </div>
-
-
-    <div class="footer">
-      <span>CERTISOFZIMA &middot; Sistema de Gesti&oacute;n</span>
-      
-      <span class="made-in-colombia"><span class="colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span>
     </div>
-
+   </div>
+  </section>
+ </main>
+ <div class="login-success-modal" id="loginSuccessModal" aria-hidden="true">
+  <div class="login-success-box" role="status" aria-live="polite" aria-atomic="true">
+   <p class="login-loading-brand">CERTISOFZIMA</p><div class="login-loading-emblem"><img class="login-loading-logo" src="img/logo-zima-menu.png" alt="" width="126" height="112"></div>
+   <h2 class="login-loading-heading" id="loginLoadingTitle">Estamos validando tu acceso</h2><p class="login-loading-description" id="loginSuccessText">Un momento, estamos conectando con tu espacio de trabajo.</p>
+   <div class="login-loading-progress" aria-hidden="true"><span></span></div><div class="login-loading-status"><span class="login-loading-dot" aria-hidden="true"></span><span id="loginLoadingStatus">Conectando con CERTISOFZIMA</span></div>
   </div>
-
-
-  <div class="login-success-modal" id="loginSuccessModal" aria-hidden="true">
-    <div class="login-success-box" role="status" aria-live="polite" aria-atomic="true">
-      <p class="login-loading-brand" aria-hidden="true">CERTISOFZIMA</p>
-      <div class="login-loading-emblem" aria-hidden="true"><img class="login-loading-logo" src="img/zima-eagle-gradient.png" alt="" width="1536" height="1024"></div>
-      <h2 class="login-loading-heading" id="loginLoadingTitle">Estamos validando tu acceso</h2>
-      <p class="login-loading-description" id="loginSuccessText">Un momento, estamos conectando con tu espacio de trabajo.</p>
-      <div class="login-loading-progress" aria-hidden="true"><span></span></div>
-      <div class="login-loading-status" aria-hidden="true"><span class="login-loading-dot"></span><span id="loginLoadingStatus">Conectando con CERTISOFZIMA</span></div>
-    </div>
-  </div>
-  <script src="zima-ui.js?v=20261217-admin4"></script>
-  <script src="login.js?v=20261220-delegados3"></script>
+ </div>
+ <script src="zima-ui.js?v=20261222-workspace1"></script><script src="login.js?v=20261222-lobby1"></script>
 </body>
 </html>
