@@ -1,7 +1,7 @@
 (async function(){
   if (!await ZimaAccess.ready) return;
   'use strict';
-  const API_URL='https://script.google.com/macros/s/AKfycbyPwa-TYp3IapmoDHwXzsfsLbc8WBQOlm0nTcleqaDbx1kNgQNN8SedSVga06rkx1iPXQ/exec';
+  const API_URL='https://script.google.com/macros/s/AKfycbxUzp6L4mSFG_hA4COENAvRZq6xXVtUlfOLTBdSP8H8q0YT6OesOXb2LJ2AvaY8pBP83Q/exec';
   const $=id=>document.getElementById(id);
   const esc=ZimaUI.escapeHtml;
   const session=ZimaUI.getSupportSession();

@@ -19,7 +19,7 @@
     @media print{@page{size:letter landscape;margin:8mm}.sidebar,.topbar,.page{display:none!important}body{background:#fff!important;color:#111}.shell,.main{display:block!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important}.print-document{display:block!important;position:static!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;color:#111;font:10px Arial,sans-serif}.cert-sheet{display:block!important;width:100%;border:2px solid #111;break-inside:avoid;page-break-inside:avoid}.cert-head{display:grid;grid-template-columns:22% 1fr 14%;min-height:82px}.cert-logo,.cert-title,.cert-code{display:grid;place-items:center;text-align:center;border-right:2px solid #111;padding:5px}.cert-logo img{max-width:100%;max-height:72px;object-fit:contain}.cert-title{font-size:16px;line-height:1.2}.cert-code{border-right:0;font-size:9px;line-height:1.5}.cert-info{width:100%;border-collapse:collapse!important;font-size:10px!important}.cert-info td{border:1px solid #111!important;padding:3px 6px!important}.cert-info td:first-child{width:38%}.cert-info td:last-child{text-align:center;background:#ccc}.cert-company{text-align:center;padding:14px 4px 9px;line-height:1.35}.cert-band{padding:4px;text-align:center;background:#ccc;border-top:3px solid #111;border-bottom:2px solid #111;font-weight:bold}.cert-bank{text-align:center;background:#203c68;color:#fff;padding:4px;font-weight:bold;border-bottom:1px solid #111}.print-document table{min-width:0;width:100%;border-collapse:collapse;font-size:8.5px}.print-document th,.print-document td{padding:4px 5px;border:1px solid #111;white-space:normal}.print-document thead th{position:static;background:#102e61;color:#fff;text-align:center}.print-document td.money,.print-document tfoot td{text-align:right}.print-document tfoot td{font-weight:bold}.cert-note{margin:16px 20px 8px;text-align:center;font-style:italic;font-weight:bold;text-decoration:underline}.cert-sign{margin:42px 0 8px 4px;font-weight:bold;font-style:italic;line-height:1.7}.cert-foot{display:none}}
   .hero-actions .field-wrap span{display:block;color:#52657b;font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.hero-actions .field-wrap .field{min-width:155px}</style>
   <link rel="stylesheet" href="jefe-menu.css?v=20261222-restaurado1">
-  <link rel="stylesheet" href="certificados.css?v=20261214-ui4">
+  <link rel="stylesheet" href="certificados.css?v=20261222-original3">
   <style id="certificacion-recaudo-polish">
     :root{--bg:#f4f7fb;--ink:#152b45;--muted:#687b91;--line:#e1e9f2;--blue:#145b9b}
     body{background:linear-gradient(145deg,#f7f9fc 0%,#edf3f8 100%)}
@@ -64,7 +64,7 @@
     @media(max-width:380px){.metrics{grid-template-columns:1fr}.hero-actions{grid-template-columns:1fr}.hero-actions .field-wrap:nth-child(3),.hero-actions>.btn{grid-column:auto}}
     @media(prefers-reduced-motion:reduce){.metric{transition:none}.metric:hover{transform:none}}
   </style>
-<style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="recaudo-bancario.css?v=20261217-admin3"><link rel="stylesheet" href="certificados-presentacion.css?v=20261222-modal5"></head>
+<style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="recaudo-bancario.css?v=20261217-admin3"><link rel="stylesheet" href="certificados-presentacion.css?v=20261222-formato-original2"><link rel="stylesheet" href="emision-sobria.css?v=20261222-tabla1"></head>
 <body class="cert-menu-pending banking-recaudo cert-workspace">
   <div class="shell">
     <aside class="sidebar">
@@ -96,17 +96,17 @@
     </main>
   </div>
   <section class="print-document" id="printDocument" aria-hidden="true"></section>
-  <script src="zima-ui.js?v=20261222-workspace1"></script><script src="certificados-accesos.js?v=20261220-delegados3"></script>
+  <script src="zima-ui.js?v=20261222-api-impresion3"></script><script src="certificados-accesos.js?v=20261220-delegados3"></script>
   <script src="assets/vendor/exceljs.min.js"></script>
 
   <script src="certificados-core.js?v=20261222-efectivo1"></script>
-  <script src="certificados-plantilla.js?v=20261222-diseno2"></script>
+  <script src="certificados-plantilla.js?v=20261222-formato-original1"></script>
   <script>
-    const API_URL='https://script.google.com/macros/s/AKfycbyPwa-TYp3IapmoDHwXzsfsLbc8WBQOlm0nTcleqaDbx1kNgQNN8SedSVga06rkx1iPXQ/exec';
+    const API_URL=ZimaUI.apiUrl;
     try{localStorage.setItem('ZIMA_API_URL',API_URL)}catch(e){}
     const $=id=>document.getElementById(id);
     function leerSesion(){for(const store of [localStorage,sessionStorage])for(const key of ['ZIMA360_SESION','ZIMA_SESION','ZIMA_SESSION','ZIMA_USUARIO','usuarioSesion','usuario','ZIMA_USER'])try{const raw=store.getItem(key);if(raw&&raw.trim().startsWith('{'))return JSON.parse(raw)}catch(e){}return{}}
-    const RAW=leerSesion(),SESSION={foto:RAW.foto??'',user:RAW.usuario||RAW.user||RAW.username||'',name:RAW.nombre||RAW.name||RAW.usuario||'Usuario ZIMA',role:String(RAW.rol||RAW.role||'').toUpperCase(),office:RAW.peaje||RAW.office||'',token:RAW.token||RAW.sessionToken||localStorage.getItem('ZIMA_SESSION_TOKEN')||localStorage.getItem('ZIMA360_SESSION_TOKEN')||localStorage.getItem('ZIMA_TOKEN')||sessionStorage.getItem('ZIMA_SESSION_TOKEN')||''};
+    const RAW=ZimaUI.getSupportSession(),SESSION={foto:RAW.foto??'',user:RAW.usuario||RAW.user||RAW.username||'',name:RAW.nombre||RAW.name||RAW.usuario||'Usuario ZIMA',role:String(RAW.rol||RAW.role||'').toUpperCase(),office:RAW.peaje||RAW.office||'',token:RAW.token||RAW.sessionToken||localStorage.getItem('ZIMA_SESSION_TOKEN')||localStorage.getItem('ZIMA360_SESSION_TOKEN')||localStorage.getItem('ZIMA_TOKEN')||sessionStorage.getItem('ZIMA_SESSION_TOKEN')||''};
     function fotoPerfilActual(){const perfil=window.ZimaAccess?.usuario;return perfil&&Object.prototype.hasOwnProperty.call(perfil,'foto')?perfil.foto:SESSION.foto}
     function esAdminGlobal(){const office=String(SESSION.office||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();return ['ADMIN','ADMINISTRADOR'].includes(SESSION.role)&&(!office||office==='TODOS'||office==='ADMINISTRACION CENTRAL')}
     function esJefeRecaudo(){return SESSION.role==='JEFE'}
@@ -135,7 +135,7 @@
     function cerrarSesion(){return ZimaUI.confirmLogout({detail:SESSION.name+' — '+SESSION.office})}
     document.addEventListener('zima:ready',()=>{if(!SESSION.token){location.replace('login.html');return}if(!autorizado()){document.querySelector('.page').innerHTML='<section class="hero"><div><div class="kicker">ACCESO RESTRINGIDO</div><h1>Certificación de recaudo</h1><p>Este espacio está disponible solo para Jefe de Recaudo, Administración central y Soporte.</p><a class="btn primary" href="dashboard.html">Volver al inicio</a></div></section>';return}if(esJefeRecaudo()){document.body.classList.add('jefe-certificados','jefe-menu-limpio');const ticket=document.querySelector('.jefe-ticket');if(ticket)ticket.style.display='flex';}const initials=String(SESSION.name).trim().split(/\s+/).slice(0,2).map(v=>v[0]||'').join('').toUpperCase();ZimaUI.renderAvatar($('avatar'),fotoPerfilActual(),initials||'ZU');$('userName').textContent=SESSION.name;$('userRole').textContent=SESSION.role==='JEFE'?'Jefe de Recaudo':'Administración';$('officeName').textContent=SESSION.office||'Administración central';const hoy=new Date(),desde=new Date(hoy);desde.setDate(hoy.getDate()-2);function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}$('fechaDesde').value=localDate(desde);$('fechaHasta').value=localDate(hoy);if(SESSION.office)$('peaje').value=SESSION.office;['fechaDesde','fechaHasta'].forEach(id=>$(id).addEventListener('change',()=>{invalidarActual();cargarResumenSistema().catch(e=>aviso(e.message,true))}));$('peaje').addEventListener('change',()=>{invalidarActual();cargarResumenSistema().catch(e=>aviso(e.message,true))});$('refreshBtn').addEventListener('click',cargar);$('saveBtn').addEventListener('click',guardar);if(window.lucide)lucide.createIcons();actualizarResumen();/* La carga inicial se realiza cuando el selector de peajes est? listo. */});
   </script>
-  <script src="certificados-manual.js?v=20261222-multiple4"></script><script src="certificados-exportar.js?v=20261222-diseno2"></script>
+  <script src="certificados-manual.js?v=20261222-multiple4"></script><script src="certificados-exportar.js?v=20261222-formato-original2"></script>
 <script src="assets/vendor/pdf.min.js"></script><script src="certificados-verificacion.js?v=20261222-modal4"></script>
 <script src="certificados-impresion.js?v=20261220-panel1"></script></body>
 </html>

@@ -2473,7 +2473,7 @@ function siguienteConsecutivoRecaudo_(existentes) {
   const max=existentes.reduce(function(n,c) {const m=String(c.ID||'').match(/^CR-(\d+)$/);return m?Math.max(n,Number(m[1])):n;},Number(props.getProperty('CERTIFICADO_RECAUDO_CONSECUTIVO')||0));
   const next=max+1;
   props.setProperty('CERTIFICADO_RECAUDO_CONSECUTIVO',String(next));
-  return 'CR-'+String(next).padStart(8,'0');
+  return 'CR-'+String(next).padStart(4,'0');
 }
 
 function esGranAdministrador_(s){
@@ -3027,7 +3027,7 @@ function autorizarImpresionCertificado_(data){
  const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
  if(!leerConfiguracionSistema_().printEnabled)return {ok:false,error:"La impresion esta deshabilitada por el gran administrador."};
  if(!tienePermiso_(c.sesion,"historial")&&!tienePermiso_(c.sesion,"certificados"))return {ok:false,error:"No tienes permiso para imprimir certificados."};
- const result=listarCertificadosRecaudo_({soloCertificados:"true"},c);if(!result.ok)return result;
+ const result=listarCertificadosRecaudo_({soloCertificados:"true",token:data.token||data.sessionToken||data.sesion},c);if(!result.ok)return result;
  const record=(result.rows||[]).find(function(r){return String(r.id)===String(data.certificadoId)&&String(r.estado).toUpperCase()==="APROBADO"});
  if(!record)return {ok:false,error:"Certificado no disponible o sin acceso a sus peajes."};
  registrarAuditoria_("CERTIFICADO_PRINT",{id:record.id,usuario:c.sesion.usuario},"Impresion de certificado autorizada.");

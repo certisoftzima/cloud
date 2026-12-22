@@ -1,18 +1,22 @@
 function pintarHistorial(){
- const rows=certificados.filter(c=>['APROBADO','ANULADO'].includes(String(c.estado||'').toUpperCase()));
- const active=rows.filter(c=>String(c.estado).toUpperCase()==='APROBADO');
- $('ledgerCount').textContent=active.length;
- $('ledgerDelivered').textContent=money(active.reduce((sum,c)=>sum+num(c.totalEntregadoTransbank),0));
- $('ledgerTotal').textContent=money(active.reduce((sum,c)=>sum+num(c.totalRecaudoTransbank),0));
- $('history').innerHTML=rows.length?rows.map(c=>{const anulado=String(c.estado).toUpperCase()==='ANULADO';return `<div class="manual-history-row${anulado?' is-void':''}"><div><strong>${esc(c.id)}</strong><small>${esc(c.peaje)}</small>${anulado?'<span class="void-badge">ANULADO</span>':''}</div><div>${esc(c.fechaDesde)} a ${esc(c.fechaHasta)}</div><div><small>Entregado</small>${money(c.totalEntregadoTransbank)}</div><div><small>FOSEVI</small>${money(c.totalIpRevTransbank)}</div><div><small>${anulado?'Importe excluido':'Total certificado'}</small><strong>${money(c.totalRecaudoTransbank)}</strong></div><div>${!anulado&&ZimaAccess.puede('certificados')?`<button type="button" class="small-btn" data-edit-certificate="${esc(c.id)}">Editar</button> <button class="small-btn danger" data-void-id="${esc(c.id)}">Anular</button>`:''} <button class="small-btn" data-print-id="${esc(c.id)}" disabled>Imprimir certificado</button></div></div>`}).join(''):'<div class="empty">Todavía no hay certificados para los peajes asignados.</div>';
- document.querySelectorAll('[data-print-id]').forEach(b=>b.addEventListener('click',()=>imprimirGuardado(b.dataset.printId)));
- document.querySelectorAll('[data-void-id]').forEach(b=>b.addEventListener('click',()=>anular(b.dataset.voidId,b)));
+ ZimaHistorialTabla.render(certificados);
 }
+
 async function anular(id,button){window.ZimaCertDialog.anular(id)}
+let historialConsultando=false;
 async function cargar(){
+ if(historialConsultando)return;
+ historialConsultando=true;
  ZimaUI.busy('refreshBtn',true,'Consultando historial…');limpiarAviso();
- $('history').innerHTML='<div class="cert-load-state"><span class="zima-spinner" aria-hidden="true"></span><span>Consultando historial de certificados…</span></div>';
- try{const config=await apiGet('peajes');if(config.ok)window.ZimaPeajesCatalogo=config.peajes||[];const r=await apiGet('certificadosrecaudo',{soloCertificados:'true'});if(!r.ok)throw Error(r.error||'No se pudo cargar el historial.');certificados=r.rows||[];pintarHistorial()}catch(e){aviso(e.message,true);$('history').innerHTML='<div class="cert-load-state cert-load-error">No se pudo consultar el historial.</div>'}finally{ZimaUI.busy('refreshBtn',false)}
+ if(!$('ledgerSearch'))pintarHistorial();
+ ZimaHistorialTabla.setLoading(true);
+ try{
+  const [config,r]=await Promise.all([apiGet('peajes').catch(()=>null),apiGet('certificadosrecaudo',{soloCertificados:'true'})]);
+  if(config?.ok)window.ZimaPeajesCatalogo=config.peajes||[];
+  if(!r.ok)throw Error(r.error||'No se pudo cargar el historial.');
+  certificados=r.rows||[];pintarHistorial();
+ }catch(e){aviso(e.message,true)}
+ finally{historialConsultando=false;ZimaHistorialTabla.setLoading(false);ZimaUI.busy('refreshBtn',false)}
 }
 document.addEventListener('zima:ready',()=>{
  if(!SESSION.token){location.replace('login.html');return}if(!autorizado()){aviso('No tienes permiso para consultar certificados.',true);return}

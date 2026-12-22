@@ -48,22 +48,6 @@
  @media(max-width:1050px){body.banking-recaudo .archivos-certificado{grid-template-columns:1fr}body.banking-recaudo .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}body.banking-recaudo .metric{border-bottom:1px solid #e6eaee}}
  @media(max-width:700px){body.banking-recaudo .page{padding:12px}body.banking-recaudo .hero{padding:14px!important}body.banking-recaudo .panel-head{align-items:flex-start;flex-direction:column;gap:4px}body.banking-recaudo .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}body.banking-recaudo .metric strong{font-size:15px}body.banking-recaudo .actions{display:flex;flex-wrap:wrap}body.banking-recaudo .actions .btn{width:auto}}
 }
-@media print {
- html body .print-document .cert-template{color:#18354d;border:1pt solid #bdcbd6;font-family:Arial,sans-serif}
- html body .print-document .cert-template td{border-color:#d3dee6;color:#18354d;padding:5pt 4pt;height:20pt;font-size:8pt}
- html body .print-document .template-head td{border-bottom:2pt solid #b6985b;font-weight:bold;color:#163d56}
- html body .print-document .cert-template td.template-gray{background:#f0f5f8!important;font-weight:bold}
- html body .print-document .cert-template td.template-company{height:75pt;line-height:1.5;font-size:9pt;color:#4b6378}
- html body .print-document .cert-template td.template-summary{background:#173d56!important;color:#fff;border-color:#173d56;padding:9pt;font-size:10pt;letter-spacing:.4pt}
- html body .print-document .template-labels td{background:#eaf1f6!important;color:#284c65!important;font-size:7pt;border-color:#cbd9e3;white-space:normal}
- html body .print-document .template-labels+tr td{height:4pt;padding:0;background:#fff!important}
- html body .print-document .template-data td{font-variant-numeric:tabular-nums}
- html body .print-document .template-data:nth-child(even) td{background:#f6f9fb!important}
- html body .print-document .template-data td:nth-child(n+5){text-align:right;font-weight:bold}
- html body .print-document .template-total td{background:#173d56!important;color:#fff;font-weight:bold;padding:9pt 5pt;border-color:#173d56}
- html body .print-document .cert-template td.template-note{height:65pt;font-weight:normal;font-style:normal;text-decoration:none;text-align:left;padding:16pt 12pt;line-height:1.6;color:#50677a}
- html body .print-document .template-sign{margin:24pt 16pt 12pt;font-size:9pt;line-height:1.6;font-style:normal;color:#18354d}
-}
 /* Full-width certificate workspace with an on-demand navigation drawer. */
 @media screen {
  body.banking-recaudo.cert-workspace .main{width:100%!important;margin:0!important;padding-left:0!important}

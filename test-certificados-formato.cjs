@@ -79,6 +79,16 @@ async function main() {
   assert.equal(s.getCell('F10').numFmt, sheet.getCell('F10').numFmt);
   assert.equal(s.getColumn(2).width, sheet.getColumn(2).width);
   assert.equal(s.getRow(2).height, sheet.getRow(2).height);
+  // Downloading a certificate must preserve the original printed form.
+  for (let row=2; row<=27; row++) {
+    assert.equal(s.getRow(row).height, sheet.getRow(row).height, `Original height at row ${row}`);
+    for (let col=2; col<=8; col++) {
+      const actual=s.getCell(row,col), expected=sheet.getCell(row,col);
+      for (const property of ['font','fill','border','alignment']) {
+        assert.deepEqual(actual[property], expected[property], `Original ${property} at ${actual.address}`);
+      }
+    }
+  }
   assert.equal(s.getImages().length,1,'Only the logo is retained');
   assert.equal(s.pageSetup.orientation, 'portrait');
   assert.equal(s.pageSetup.printArea, 'B2:H27');

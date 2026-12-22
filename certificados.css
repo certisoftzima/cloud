@@ -10,6 +10,8 @@
   html body .print-document .template-head { height: 63pt; }
   html body .print-document .template-head td { white-space: normal; }
   html body .print-document .template-head td:nth-child(2) { font-size: 9.5pt; }
+  html body .print-document .template-head + tr td:first-child,
+  html body .print-document .template-head + tr + tr td:first-child { text-align: left; }
   html body .template-head img { max-height: 58pt; max-width: 100%; }
   html body .print-document .cert-template td.template-gray,
   html body .print-document .cert-template td.template-summary { background: #bfbfbf !important; }

@@ -16,8 +16,8 @@ ctx.buscarUsuario_=()=>({USUARIO:'u',ROL:'PEAJE',ESTADO:'ACTIVO'});
 assert(!ctx.listarCertificadosRecaudo_({token:'valid',rol:'GRAN_ADMIN'}).ok,'Browser roles cannot override account access');
 ctx.buscarUsuario_=()=>({USUARIO:'u',ROL:'JEFE',ESTADO:'INACTIVO',HABILITADO_CERTIFICADOS:'SI'});
 assert(!ctx.listarCertificadosRecaudo_({token:'valid'}).ok);
-assert.equal(ctx.siguienteConsecutivoRecaudo_([{ID:'CR-00000007'},{ID:'CR-UUID'}]),'CR-00000008');
-assert.equal(ctx.siguienteConsecutivoRecaudo_([]),'CR-00000009');
+assert.equal(ctx.siguienteConsecutivoRecaudo_([{ID:'CR-00000007'},{ID:'CR-UUID'}]),'CR-0008');
+assert.equal(ctx.siguienteConsecutivoRecaudo_([]),'CR-0009');
 ctx.obtenerContextoUsuario_=()=>({ok:true,sesion:{rol:'JEFE',usuario:'jefe',permisos:['historial'],peajesCertificados:['Fragua']}});
 ctx.leerCertificadosRecaudo_=()=>[
  {ID:'A',PEAJE:'Fragua',DETALLE_JSON:'[]'},

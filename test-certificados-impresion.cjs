@@ -17,3 +17,8 @@ for(const file of ['historial-certificados.html','certificacion-recaudo.html']){
  const html=fs.readFileSync(__dirname+'/'+file,'utf8');assert(html.includes('certificados-impresion.js'));assert(html.includes('recaudo-bancario.css'));assert(!html.includes('Descargar Excel</button>'));
 }
 console.log('Impresión bloqueada por defecto; habilitación global, revocación, permisos y certificados vigentes comprobados.');
+const presentation=fs.readFileSync(__dirname+'/certificados-presentacion.css','utf8');
+assert(!/@media\s+print\s*\{/.test(presentation),'La presentación de la aplicación no debe rediseñar el certificado impreso');
+const exportSource=fs.readFileSync(__dirname+'/certificados-exportar.js','utf8');
+assert(!exportSource.includes('Responsable de Certificación'),'Conservar el cargo de la firma original');
+assert(exportSource.includes('Jefe de Recaudo.<br><strong>Zima Seguridad Ltda.</strong>'));

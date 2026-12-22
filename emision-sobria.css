@@ -1,0 +1,41 @@
+/* Pantalla de emisión: misma presentación operativa del historial. */
+@media screen {
+ body.banking-recaudo.cert-workspace{background:#f5f6f7}
+ body.banking-recaudo.cert-workspace .page{padding:20px 24px;max-width:1600px}
+ body.banking-recaudo.cert-workspace:not(:has(.login-wrapper)) .hero{background:#fff!important;border:1px solid #dce1e6!important;border-radius:3px!important;box-shadow:0 1px 4px #00000012!important;padding:20px 24px!important;margin-bottom:16px;gap:20px}
+ body.banking-recaudo.cert-workspace .hero::before,body.banking-recaudo.cert-workspace .hero::after{display:none!important}
+ body.banking-recaudo.cert-workspace .hero h1{font:600 22px/1.3 Arial,sans-serif!important;letter-spacing:-.5px!important;color:#151b20!important;margin:0 0 6px!important}
+ body.banking-recaudo.cert-workspace .hero p{font-size:11px!important;color:#77818a!important;line-height:1.6!important}
+ body.banking-recaudo.cert-workspace .hero-actions{gap:12px;align-items:flex-end;margin-top:18px}
+ body.banking-recaudo.cert-workspace .hero-actions .field-wrap>span{font-size:11px!important;font-weight:500!important;color:#64747e!important;text-transform:none;letter-spacing:0}
+ body.banking-recaudo.cert-workspace .hero-actions .field,body.banking-recaudo.cert-workspace .cert-station-trigger{border:1px solid #d5dde2!important;border-radius:3px!important;background:#f7f8f9!important;min-height:36px;box-shadow:none!important;font-size:12px;font-weight:400;color:#243943!important}
+ body.banking-recaudo.cert-workspace .panel{border:1px solid #dce1e6!important;border-radius:3px!important;background:#fff;box-shadow:0 1px 4px #00000012!important;min-width:0}
+ body.banking-recaudo.cert-workspace .panel-head{background:#fff!important;border-bottom:1px solid #d8dde1;padding:15px 20px;min-height:46px;gap:12px}
+ body.banking-recaudo.cert-workspace .panel-head strong{font:600 14px Arial!important;color:#23343f!important;letter-spacing:0}
+ body.banking-recaudo.cert-workspace .panel-head small{font-size:10px!important;color:#77818a!important;line-height:1.5}
+ body.banking-recaudo.cert-workspace .panel-body{padding:16px 20px}
+ body.banking-recaudo.cert-workspace .metrics{border:1px solid #dce1e6;border-radius:3px;margin-bottom:16px;background:#fff;overflow:hidden}
+ body.banking-recaudo.cert-workspace .metric{border:0!important;border-right:1px solid #e2e6ea!important;border-radius:0!important;padding:14px 18px;min-height:70px;box-shadow:none!important;background:#fff!important}
+ body.banking-recaudo.cert-workspace .metric:last-child{border-right:0!important}
+ body.banking-recaudo.cert-workspace .metric span{font-size:10px!important;font-weight:400!important;color:#73808a!important;text-transform:none;letter-spacing:0}
+ body.banking-recaudo.cert-workspace .metric strong{font-size:19px!important;font-weight:600;color:#334b59!important;letter-spacing:-.25px}
+ body.banking-recaudo.cert-workspace .table-wrap{max-width:100%;overflow:auto;scrollbar-width:thin}
+ body.banking-recaudo.cert-workspace .table-wrap thead th{background:#fff!important;color:#17252c!important;font:600 italic 12px Arial!important;letter-spacing:0;text-transform:none;padding:13px 16px;border-bottom:1px solid #d8dde1;white-space:nowrap}
+ body.banking-recaudo.cert-workspace .table-wrap tbody td{background:#fff;color:#243943!important;font:11px Arial;padding:10px 16px;height:44px;border-bottom:1px solid #d8dde1}
+ body.banking-recaudo.cert-workspace .table-wrap tbody tr:nth-child(even) td{background:#f5faff}
+ body.banking-recaudo.cert-workspace .table-wrap tbody tr:hover td{background:#edf5f8}
+ body.banking-recaudo.cert-workspace .table-wrap td input{border:1px solid #d4dde3!important;border-radius:3px!important;font:11px Arial!important;box-shadow:none!important;background:#fff!important;color:#243943!important;height:31px}
+ body.banking-recaudo.cert-workspace .table-wrap tfoot th{background:#f3f7fa!important;color:#334f60!important;font:600 11px Arial!important;border-top:1px solid #d8dde1}
+ body.banking-recaudo.cert-workspace .btn,body.banking-recaudo.cert-workspace .small-btn{border:1px solid #cfd9df!important;border-radius:3px!important;box-shadow:none!important;background:#fff!important;color:#3e5867!important;font-size:11px!important;font-weight:500!important;min-height:32px;padding:7px 12px;transform:none!important}
+ body.banking-recaudo.cert-workspace .actions #saveBtn:not(:disabled){background:#073543!important;border-color:#073543!important;color:#fff!important}
+ body.banking-recaudo.cert-workspace .btn:hover:not(:disabled),body.banking-recaudo.cert-workspace .small-btn:hover:not(:disabled){background:#edf3f6!important}
+ body.banking-recaudo.cert-workspace .actions #saveBtn:hover:not(:disabled){background:#134b59!important}
+ body.banking-recaudo.cert-workspace .btn:disabled{background:#f4f6f8!important;color:#8b969f!important;border-color:#dce3e8!important;opacity:1;cursor:not-allowed}
+ body.banking-recaudo.cert-workspace input[type=file]{background:#f7f8f9;border-color:#d5dde2;border-radius:3px;font:11px Arial;min-height:40px}
+ body.banking-recaudo.cert-workspace input[type=file]::file-selector-button{background:#073543;color:#fff;border:1px solid #073543;border-radius:3px;font-weight:500}
+ body.banking-recaudo.cert-workspace .help{font-size:11px!important;color:#73808a!important;line-height:1.6}
+ body.banking-recaudo.cert-workspace .actions{gap:8px;margin-top:12px;padding:0;flex-wrap:wrap}
+ body.banking-recaudo.cert-workspace .notice,body.banking-recaudo.cert-workspace #verificacionEstado{border-radius:3px;box-shadow:none}
+ body.banking-recaudo.cert-workspace :is(input,button,select,a):focus-visible{outline:2px solid #536f85;outline-offset:2px}
+ @media(max-width:700px){body.banking-recaudo.cert-workspace .page{padding:14px}body.banking-recaudo.cert-workspace:not(:has(.login-wrapper)) .hero{padding:18px 16px!important}body.banking-recaudo.cert-workspace .panel-head{padding:14px 16px}body.banking-recaudo.cert-workspace .panel-body{padding:14px 16px}body.banking-recaudo.cert-workspace .metric{padding:12px;min-width:0;border-bottom:1px solid #e2e6ea!important}body.banking-recaudo.cert-workspace .metric strong{font-size:16px!important}body.banking-recaudo.cert-workspace .hero-actions{display:flex;flex-wrap:wrap}body.banking-recaudo.cert-workspace .hero-actions .field-wrap{flex:1 1 125px;min-width:0}body.banking-recaudo.cert-workspace .hero-actions .field-wrap .field{width:100%;min-width:0}body.banking-recaudo.cert-workspace .hero-actions .cert-station-picker{min-width:0;width:100%}}
+}

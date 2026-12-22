@@ -77,30 +77,8 @@
       const total = days.reduce((s, d) => s + (col === 'F' ? d.totalEntregado : col === 'G' ? d.totalIpRev : d.totalEntregado + d.totalIpRev), 0);
       ws.getCell(col + totalRow).value = {formula: `SUM(${col}10:${col}${lastDataRow})`, result: total};
     });
-    // Corporate palette shared with the printable certificate.
-    const navy='FF173D56',ink='FF18354D',line='FFD3DEE6';
-    for(let r=2;r<=27+extraRows;r++)for(let col=2;col<=8;col++){
-      const cell=ws.getCell(r,col);if(cell.isMerged&&cell.master.address!==cell.address)continue;
-      cell.font={...cell.font,name:'Arial',color:{argb:ink}};
-      if(r>=10&&r<totalRow){
-        cell.font={...cell.font,size:10,bold:col>=6};
-        cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:r%2?'FFFFFFFF':'FFF3F7FA'}};
-        cell.alignment={...cell.alignment,vertical:'middle',horizontal:col>=6?'right':'center'};
-        cell.border={bottom:{style:'hair',color:{argb:line}}};
-      }
-    }
-    for(const r of [6,8,totalRow])for(let col=2;col<=8;col++){
-      const cell=ws.getCell(r,col);if(cell.isMerged&&cell.master.address!==cell.address)continue;
-      cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:r===8?'FFEAF1F6':navy}};
-      cell.font={...cell.font,name:'Arial',bold:true,color:{argb:r===8?ink:'FFFFFFFF'}};
-      cell.alignment={...cell.alignment,vertical:'middle',wrapText:true};
-    }
-    for(const r of [3,4]){const cell=ws.getCell('D'+r);cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF0F5F8'}};cell.font={...cell.font,bold:true,color:{argb:ink}};}
-    ws.getCell('C2').font={...ws.getCell('C2').font,bold:true,color:{argb:navy}};
-    for(let r=10;r<totalRow;r++)ws.getRow(r).height=23;
-    ws.getRow(8).height=30;ws.getRow(totalRow).height=28;
-    ws.getCell('B'+noteRow).font={name:'Arial',size:9,color:{argb:'FF50677A'}};
-    ws.getCell('B'+noteRow).alignment={wrapText:true,vertical:'middle',horizontal:'left'};
+    // Preserve the supplied form's fonts, fills, borders and row heights.
+    // Application branding must not restyle the exported certificate.
     // Template dimensions and printing match the supplied portrait form.
     ws.pageSetup = {...ws.pageSetup, orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printArea: `B2:H${27+extraRows}`};
     ws.views = [{showGridLines: false}];
