@@ -64,8 +64,11 @@ async function main() {
   const buffer = await wb.xlsx.writeBuffer();
   const roundtrip = new ExcelJS.Workbook(); await roundtrip.xlsx.load(buffer);
   const s = roundtrip.worksheets[0];
-  assert.equal(s.getCell('H16').value.result, 256093200);
-  assert.equal(s.getCell('F16').value.result, 242551889);
+  assert.equal(s.getCell('F8').value, 'RECAUDO TOTAL');
+  assert.equal(s.getCell('G8').value, 'IP/REV');
+  assert.equal(s.getCell('H8').value, 'EFECTIVO');
+  assert.equal(s.getCell('F16').value.result, 256093200);
+  assert.equal(s.getCell('H16').value.result, 242551889);
   assert.equal(s.getCell('G16').value.result, 13541311);
   assert.equal(s.getCell('B6').value, 'RESUMEN DE RECAUDOS  CR-00000352');
   assert.equal(s.getCell('D3').value, 'AUTOPISTA DEL NORDESTE S.A.S.');
@@ -73,7 +76,10 @@ async function main() {
   for(const row of [20,21,22])assert.equal(s.getCell('B'+row).value,null);
   for(const row of [23,25,26,27])assert.equal(s.getCell('B'+row).value,sheet.getCell('B'+row).value,'Conservar firma inferior');
   assert.equal(s.getCell('I16').value, null);
-  assert.equal(s.getCell('H10').value.formula, 'SUM(F10:G10)');
+  assert.equal(s.getCell('F10').value.formula, 'SUM(G10:H10)');
+  assert.equal(s.getCell('F10').value.result, 42408500);
+  assert.equal(s.getCell('G10').value, 2182691);
+  assert.equal(s.getCell('H10').value, 40225809);
   assert.equal(s.getCell('B10').value.toISOString().slice(0,10), '2026-11-27');
   assert.equal(s.getCell('E10').value.toISOString().slice(0,10), '2026-12-01');
   assert.equal(s.getCell('F10').numFmt, sheet.getCell('F10').numFmt);
@@ -95,9 +101,10 @@ async function main() {
   assert.deepEqual([...s.model.merges].sort(), [...sheet.model.merges].sort());
   const short = await template.createWorkbook(ExcelJS, source, {...certificate, detalle: days.slice(0,1)});
   assert.equal(short.worksheets[0].getCell('F11').value, null, 'No historic sample values in unused rows');
-  assert.equal(short.worksheets[0].getCell('H16').value.result, 42408500);
+  assert.equal(short.worksheets[0].getCell('F16').value.result, 42408500);
+  assert.equal(short.worksheets[0].getCell('H16').value.result, 40225809);
   await assert.rejects(template.createWorkbook(ExcelJS, source, {...certificate, detalle:[...days, days[0]]}), /duplicadas/);
-  const extended=await template.createWorkbook(ExcelJS,source,{...certificate,detalle:[...days,{...days[0],peaje:'Otro',concesion:'Otra concesion',nitConcesion:'123456789-0'}]});assert.equal(extended.worksheets[0].getCell('H17').value.result,298501700);
+  const extended=await template.createWorkbook(ExcelJS,source,{...certificate,detalle:[...days,{...days[0],peaje:'Otro',concesion:'Otra concesion',nitConcesion:'123456789-0'}]});assert.equal(extended.worksheets[0].getCell('F17').value.result,298501700);
   await assert.rejects(template.createWorkbook(ExcelJS, source, {...certificate, estado:'BORRADOR'}), /aprueba/);
   if (process.argv[3]) {fs.mkdirSync(process.argv[3],{recursive:true});fs.writeFileSync(path.join(process.argv[3], 'certificado-prueba.xlsx'), buffer);}
   console.log('OK: plantilla, fechas, concesión, NIT, fórmulas con resultados guardados, estilos, logos, impresión y filas vacías.');

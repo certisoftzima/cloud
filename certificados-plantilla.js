@@ -54,6 +54,9 @@
     ws.getCell('D4').value = meta.nit;
     ws.getCell('B6').value = 'RESUMEN DE RECAUDOS  ' + c.id;
     ws.getCell('G7').value = null; // Old template contains an empty merged range.
+    ws.getCell('F8').value = 'RECAUDO TOTAL';
+    ws.getCell('G8').value = 'IP/REV';
+    ws.getCell('H8').value = 'EFECTIVO';
     // Conservar la firma inferior original sin agregar un bloque duplicado.
     const noteRow=19+extraRows,totalRow=16+extraRows,lastDataRow=9+days.length;
     ws.getCell('B'+noteRow).value = ' *Si en el termino de 72 horas no recibimos observaciones sobre los valores, se aceptan estos como definitivos.';
@@ -68,13 +71,13 @@
       ws.getCell('D' + r).value = d.cuentaAhorro;
       ws.getCell('D' + r).numFmt = '@';
       ws.getCell('E' + r).value = new Date(d.fechaAbono + 'T00:00:00Z');
-      ws.getCell('F' + r).value = d.totalEntregado;
+      ws.getCell('F' + r).value = {formula: `SUM(G${r}:H${r})`, result: d.totalEntregado + d.totalIpRev};
       ws.getCell('G' + r).value = d.totalIpRev;
-      ws.getCell('H' + r).value = {formula: `SUM(F${r}:G${r})`, result: d.totalEntregado + d.totalIpRev};
+      ws.getCell('H' + r).value = d.totalEntregado;
       ['B', 'E'].forEach(col => {ws.getCell(col + r).numFmt = 'dd-mmm-yy';});
     });
     ['F', 'G', 'H'].forEach(col => {
-      const total = days.reduce((s, d) => s + (col === 'F' ? d.totalEntregado : col === 'G' ? d.totalIpRev : d.totalEntregado + d.totalIpRev), 0);
+      const total = days.reduce((s, d) => s + (col === 'F' ? d.totalEntregado + d.totalIpRev : col === 'G' ? d.totalIpRev : d.totalEntregado), 0);
       ws.getCell(col + totalRow).value = {formula: `SUM(${col}10:${col}${lastDataRow})`, result: total};
     });
     // Preserve the supplied form's fonts, fills, borders and row heights.

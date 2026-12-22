@@ -2,7 +2,7 @@
   "id": "./login.html",
   "name": "CERTISOFZIMA",
   "short_name": "CERTISOFZIMA",
-  "description": "Planillas y control de operación de Transportadora ZIMA.",
+  "description": "Emisión y gestión de certificados de recaudo de ZIMA.",
   "lang": "es-CO",
   "start_url": "./login.html",
   "scope": "./",
@@ -11,7 +11,7 @@
   "theme_color": "#103b57",
   "icons": [
     {
-      "src": "img/certisoft-favicon.svg",
+      "src": "img/certisoft-favicon.svg?v=20261222-certificado1",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
