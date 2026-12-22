@@ -1,0 +1,74 @@
+[
+  {
+    "name": "01-ingreso",
+    "url": "http://127.0.0.1:50928/login.html"
+  },
+  {
+    "name": "02-panel",
+    "url": "http://127.0.0.1:50928/dashboard.html"
+  },
+  {
+    "name": "03-certificado",
+    "url": "http://127.0.0.1:50928/certificacion-recaudo.html"
+  },
+  {
+    "name": "03a-informes",
+    "url": "http://127.0.0.1:50928/certificacion-recaudo.html"
+  },
+  {
+    "name": "03b-verificacion",
+    "url": "http://127.0.0.1:50928/certificacion-recaudo.html"
+  },
+  {
+    "name": "03c-advertencia",
+    "url": "http://127.0.0.1:50928/certificacion-recaudo.html"
+  },
+  {
+    "name": "04-historial",
+    "url": "http://127.0.0.1:50928/historial-certificados.html"
+  },
+  {
+    "name": "05-corregir",
+    "url": "http://127.0.0.1:50928/historial-certificados.html"
+  },
+  {
+    "name": "06-anular",
+    "url": "http://127.0.0.1:50928/historial-certificados.html"
+  },
+  {
+    "name": "07-usuarios",
+    "url": "http://127.0.0.1:50928/usuarios.html"
+  },
+  {
+    "name": "08-permisos",
+    "url": "http://127.0.0.1:50928/usuarios.html"
+  },
+  {
+    "name": "09-fosevi",
+    "url": "http://127.0.0.1:50928/ajuste-fosevi.html"
+  },
+  {
+    "name": "10-transbank",
+    "url": "http://127.0.0.1:50928/ingreso-transbank.html"
+  },
+  {
+    "name": "11-peajes",
+    "url": "http://127.0.0.1:50928/peajes.html"
+  },
+  {
+    "name": "12-configuracion",
+    "url": "http://127.0.0.1:50928/configuracion-sistema.html"
+  },
+  {
+    "name": "13-soporte",
+    "url": "http://127.0.0.1:50928/soporte.html"
+  },
+  {
+    "name": "14-perfil",
+    "url": "http://127.0.0.1:50928/perfil.html"
+  },
+  {
+    "name": "15-auditoria",
+    "url": "http://127.0.0.1:50928/auditoria-valores.html"
+  }
+]
