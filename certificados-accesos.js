@@ -99,6 +99,23 @@
      row.append(a,arrow);nav.append(row,submenu);
     }else nav.append(a);
    }
+   const manual=document.createElement('a');manual.className='nav-item cert-menu-link';manual.href='manual-usuario.html';
+   manual.addEventListener('click',event=>{
+    event.preventDefault();
+    let viewer=document.getElementById('zimaManualViewer');
+    if(!viewer){
+     viewer=document.createElement('dialog');viewer.id='zimaManualViewer';viewer.setAttribute('aria-label','Manual de uso');viewer.style.cssText='width:96vw;max-width:1400px;height:94vh;max-height:94vh;padding:0;border:1px solid #cdd9e4;border-radius:12px;background:#fff;color:#173858;';
+     const layout=document.createElement('div');layout.style.cssText='display:flex;flex-direction:column;height:100%;min-height:0';
+     const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid #cdd9e4;background:#f7f9fc';
+     const title=document.createElement('strong');title.textContent='Manual de uso';
+     const close=document.createElement('button');close.type='button';close.textContent='Volver al sistema';close.style.cssText='padding:10px 16px;border:1px solid #173858;border-radius:8px;background:#173858;color:white;cursor:pointer;font:inherit';close.addEventListener('click',()=>viewer.close());
+     const frame=document.createElement('iframe');frame.title='Contenido del manual de uso';frame.src='manual-usuario.html';frame.style.cssText='width:100%;flex:1;min-height:0;border:0;background:#edf1f5';
+     bar.append(title,close);layout.append(bar,frame);viewer.append(layout);document.body.append(viewer);
+    }
+    viewer.showModal();
+   });
+   const manualIcon=document.createElement('span');manualIcon.className='nav-icon cert-menu-icon';manualIcon.setAttribute('aria-hidden','true');manualIcon.innerHTML=ZimaUI.icon('journal-check');
+   const manualLabel=document.createElement('span');manualLabel.className='cert-menu-label';manualLabel.textContent='Manual de uso';manual.append(manualIcon,manualLabel);nav.append(manual);
   });
   document.querySelectorAll('.sidebar').forEach(function(menu){
    const logout=menu.querySelector('#logout');if(logout){logout.classList.add('cert-menu-logout');logout.innerHTML=ZimaUI.icon('box-arrow-right')+'<span>Cerrar sesión</span>'}
