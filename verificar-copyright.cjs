@@ -1,0 +1,4 @@
+const path=require('path'),{createRequire}=require('module');
+const runtime=createRequire('C:/Users/USUARIO/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/index.js');
+const {chromium}=runtime('playwright');
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{const page=await browser.newPage();await page.route('**/*.js*',r=>r.abort());await page.goto('file:///'+path.resolve('certisoft/certisoft/login.html').replaceAll('\\','/'));for(const width of [1440,390]){await page.setViewportSize({width,height:900});const result=await page.locator('.login-copyright p').first().evaluate(el=>{const s=getComputedStyle(el);return{size:s.fontSize,align:s.textAlign,color:s.color}});if(result.size!=='10px'||result.align!=='center')throw Error(JSON.stringify(result));console.log(width+'px: '+JSON.stringify(result));}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,23 @@
+const fs=require('fs'),path=require('path'),{createRequire}=require('module');
+const runtime=createRequire('C:/Users/USUARIO/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/index.js');
+const {chromium}=runtime('playwright');
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
+ const page=await browser.newPage();
+ await page.goto('file:///'+path.resolve('certisoft/certisoft/manual-usuario.html').replaceAll('\\','/'));
+ if(await page.locator('h1').textContent()!=='Manual de uso de CERTISOFZIMA')throw Error('Falta título');
+ if(await page.locator('section[id^="cap"]').count()!==19)throw Error('Faltan capítulos');
+ const link=page.getByRole('link',{name:'Descargar manual en PDF'});
+ if(!fs.existsSync(new URL(await link.getAttribute('href'),page.url())))throw Error('PDF inexistente');
+ await page.setContent('<nav class="main-nav"></nav><main></main>');
+ await page.evaluate(()=>{window.ZimaUI={getSupportSession:()=>({token:'demo',permisos:['certificados']}),icon:()=>'',renderAvatar:()=>{},apiUrl:'https://example.invalid/'};window.fetch=()=>new Promise(()=>{});});
+ await page.addScriptTag({path:path.resolve('certisoft/certisoft/certificados-accesos.js')});
+ const manual=page.getByRole('link',{name:'Manual de uso',exact:true});
+ if(await manual.getAttribute('href')!=='manual-usuario.html')throw Error('Enlace incorrecto');
+ await page.locator('main').evaluate(el=>{el.inert=false;el.innerHTML='<input id="datoPrueba" value="Contenido conservado">'});
+ await manual.click();
+ if(!await page.locator('#zimaManualViewer').evaluate(el=>el.open))throw Error('No abre el manual dentro del sistema');
+ await page.getByRole('button',{name:'Volver al sistema'}).click();
+ if(await page.locator('#zimaManualViewer').evaluate(el=>el.open))throw Error('No cierra el manual');
+ if(await page.locator('#datoPrueba').inputValue()!=='Contenido conservado')throw Error('Se perdió el contenido');
+ console.log('OK: manual dentro del sistema, botón de regreso y contenido conservado.');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
