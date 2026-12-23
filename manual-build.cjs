@@ -24,7 +24,8 @@ for(const [file,name]of [['login','01-ingreso'],['dashboard','02-panel'],['certi
   sheet.mergeCells('A2:J2');sheet.getCell('A2').value='PEAJE FRAGUA - RECAUDO DIARIO';
   sheet.getCell('C3').value='2026-12-'+day;
   sheet.mergeCells('A25:J25');sheet.getCell('A25').value='Total efectivo entregado a la transportadora de valores';sheet.getCell('K25').value=cash;
-  sheet.mergeCells('A26:J26');sheet.getCell('A26').value='Fondo de Seguridad Vial';sheet.getCell('K26').value=fosevi;
+  sheet.getCell('K5').value='Total';sheet.getCell('B12').value='REV';sheet.getCell('K12').value=fosevi;sheet.getCell('B13').value='Especiales REV';sheet.getCell('K13').value=0;
+  sheet.mergeCells('A26:J26');sheet.getCell('A26').value='Fondo de Seguridad Vial';sheet.getCell('K26').value=999;
   files.push({name:'Informe-Fragua-'+day+'-demo.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(await wb.xlsx.writeBuffer())});
  }
  await page.locator('#informePeajeFile').setInputFiles(files);

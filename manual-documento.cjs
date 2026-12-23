@@ -48,7 +48,7 @@ const chapters=[
     "Prepara archivos .xlsx del formato de recaudo diario de los peajes.",
     [
       "En Informes Excel, pulsa Elegir archivos. Selecciona varios Excel usando Ctrl o Mayus. También puedes agregar archivos en otra seleccion sin quitar el lote anterior.",
-      "El sistema lee de la primera hoja el peaje y la fecha del encabezado, junto con Total efectivo entregado a la transportadora de valores y Fondo de Seguridad Vial. No necesitas seleccionar columnas.",
+      "El sistema lee de la primera hoja el peaje y la fecha del encabezado, junto con Total efectivo entregado a la transportadora de valores y los importes de la columna Total de REV y Especiales REV. IP/REV es la suma de REV y Especiales REV; Fondo de Seguridad Vial no se incorpora. No necesitas seleccionar columnas.",
       "Cada archivo debe pesar 20 MB o menos. El peaje debe estar autorizado para tu cuenta. El lote admite un período de hasta tres días consecutivos.",
       "El sistema agrupa los archivos por fecha y peaje. Si hay un archivo repetido para la misma fecha y peaje, un formato no reconocido o un rango demasiado largo, aparece un aviso y la seleccion nueva no se incorpora.",
       "Abre Ver archivos cargados para consultar los nombres, fechas, peajes e importes del lote. Para reemplazar el lote, pulsa Quitar lote y vuelve a cargar los archivos.",
