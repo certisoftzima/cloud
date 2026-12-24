@@ -1,0 +1,54 @@
+const {createRequire}=require('node:module'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const runtime=createRequire('C:/Users/USUARIO/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/index.js');
+const {chromium}=runtime('playwright');
+const Excel=require('../../zima360-main/assets/vendor/exceljs.min.js');
+(async()=>{
+ const wb=new Excel.Workbook();await wb.xlsx.load(fs.readFileSync('tmp/certificados/certificado-prueba.xlsx'));
+ const s=wb.worksheets[0],days=Array.from({length:6},(_,i)=>{const r=i+10;return{fechaRecaudo:s.getCell('B'+r).value.toISOString().slice(0,10),peaje:s.getCell('C'+r).value.replace('PEAJE ',''),cuentaAhorro:s.getCell('D'+r).value,fechaAbono:s.getCell('E'+r).value.toISOString().slice(0,10),totalEntregado:s.getCell('F'+r).value,totalIpRev:s.getCell('G'+r).value,totalIpRevReportado:s.getCell('G'+r).value,ipRevCompleto:true,ipRevReportado:true,planillas:[]};});
+ const root=path.resolve('zima360-main');
+ const server=http.createServer((req,res)=>{const filename=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!filename.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{res.setHeader('Content-Type',filename.endsWith('.js')?'text/javascript':filename.endsWith('.html')?'text/html':filename.endsWith('.css')?'text/css':'application/octet-stream');res.end(fs.readFileSync(filename));}catch{res.writeHead(404);res.end();}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ let browser;
+ try {
+  browser=await chromium.launch({headless:true,channel:"chrome"});const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:1000}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await context.route('https://unpkg.com/**',r=>r.fulfill({contentType:'text/javascript',body:'window.lucide={createIcons(){}};'}));
+  await context.route('https://script.google.com/**',async route=>{let q=Object.fromEntries(new URL(route.request().url()).searchParams);if(route.request().method()==='POST')q=JSON.parse(route.request().postData());let response={ok:true};if(q.action==='peajes')response.peajes=['Fragua','Zaragoza','Santa Isabel','SOPORTE SISTEMA','SOPORTE SIMA','Armando'];if(q.action==='certificadosrecaudo')response.rows=[];if(q.action==='resumencertificacionrecaudo'){const selected=q.peaje.split(' + ').map(v=>v.toUpperCase());const d=days.filter(d=>selected.includes(d.peaje));response.rows=[{peaje:q.peaje,detalleDiario:d,ipRevCompleto:true,cantidadPlanillas:d.length,totalEntregado:d.reduce((s,d)=>s+d.totalEntregado,0),totalIpRev:d.reduce((s,d)=>s+d.totalIpRev,0),valorTotal:d.reduce((s,d)=>s+d.totalEntregado+d.totalIpRev,0)}];}if(q.action==='guardarcertificadorecaudo'){response={ok:true,id:'CR-00000352',fechaDesde:q.fechaDesde,fechaHasta:q.fechaHasta,fechaAbono:'2026-12-01',totalPlanillas:6,totalEntregado:242551889,totalIpRev:13541311,totalRecaudo:256093200,totalNeto:256093200,detalle:days};}await route.fulfill({contentType:'application/json',body:JSON.stringify(response)});});
+  await page.addInitScript(()=>{localStorage.setItem('ZIMA360_SESION',JSON.stringify({usuario:'test',nombre:'Prueba certificaciÃ³n',rol:'JEFE',peaje:'',token:'test'}));});
+  await page.goto(`http://127.0.0.1:${server.address().port}/certificacion-recaudo.html`);
+  await page.getByRole('checkbox',{name:'Santa Isabel',exact:true}).waitFor();
+  assert.equal(await page.locator('#certPeajes input').count(),3,'Fragua, Zaragoza and Santa Isabel; never support or user names');
+  await page.getByRole('checkbox',{name:'Santa Isabel',exact:true}).check();
+  assert.equal(await page.locator('#peaje').inputValue(),'Santa Isabel');
+  await page.getByRole('checkbox',{name:'Santa Isabel',exact:true}).uncheck();
+  await page.locator('#fechaDesde').fill('2026-11-27');await page.locator('#fechaHasta').fill('2026-11-29');
+  await page.getByRole('checkbox',{name:'Fragua',exact:true}).check();
+  await page.waitForFunction(()=>document.querySelector('#iprevDetalle').rows.length===3);
+  await page.getByRole('checkbox',{name:'Zaragoza',exact:true}).check();
+  await page.waitForFunction(()=>document.querySelector('#iprevDetalle').rows.length===6);
+  assert.equal(await page.locator('#certPeajesResumen').innerText(),'Seleccionados: Fragua y Zaragoza');
+  await page.locator('#refreshBtn').click();
+  await page.waitForFunction(()=>!document.querySelector('#refreshBtn').disabled&&document.querySelector('#iprevDetalle').rows.length===6);
+  assert.equal(await page.getByRole('checkbox',{name:'Fragua',exact:true}).isChecked(),true);
+  assert.equal(await page.getByRole('checkbox',{name:'Zaragoza',exact:true}).isChecked(),true);
+  await page.getByRole('checkbox',{name:'Fragua',exact:true}).uncheck();
+  await page.waitForFunction(()=>document.querySelector('#iprevDetalle').rows.length===3);
+  assert.equal(await page.locator('#peaje').inputValue(),'Zaragoza');
+  await page.getByRole('checkbox',{name:'Fragua',exact:true}).check();
+  await page.waitForFunction(()=>document.querySelector('#iprevDetalle').rows.length===6);
+  await page.locator('#compararArchivo').setInputFiles('C:/Users/USUARIO/Downloads/PROCEFSCOPS036C7SB5505F30112026.pdf');
+  await page.waitForFunction(()=>document.querySelector('#compararResultado').innerText.includes('TOTALES COINCIDEN'),{timeout:20000});
+  assert.equal(await page.locator('#compararResultado li').count(),6);
+  await page.screenshot({path:'tmp/certificados/pantalla-comparacion.png',fullPage:true});
+  await page.locator('[data-cert-row="0"][data-campo="entregado"]').fill('40225810');
+  assert.match(await page.locator('#compararResultado').innerText(),/cambiaron/);
+  await page.locator('#compararArchivo').setInputFiles('C:/Users/USUARIO/Downloads/PROCEFSCOPS036C7SB5505F30112026.pdf');
+  await page.getByText('CON DIFERENCIAS',{exact:true}).waitFor();
+  await page.locator('[data-cert-row="0"][data-campo="entregado"]').fill('40225809');
+  await page.locator('#saveBtn').click();await page.waitForFunction(()=>!document.querySelector('#printBtn').disabled);
+  const downloadEvent=page.waitForEvent('download');await page.getByRole('button',{name:'Descargar Excel',exact:true}).click();const download=await downloadEvent;await download.saveAs('tmp/certificados/descarga-navegador.xlsx');
+  await page.evaluate(()=>{document.querySelector('#printDocument').innerHTML=htmlCertificado(certificadoActual);});
+  await page.emulateMedia({media:'print'});await page.pdf({path:'tmp/certificados/certificado-navegador.pdf',printBackground:true,preferCSSPageSize:true});
+  assert.deepEqual(errors,[]);console.log('OK navegador: ambos peajes, PDF real, novedades, diferencia, invalidaciÃ³n, aprobaciÃ³n y descarga Excel; sin errores JavaScript.');
+ } finally {if(browser)await browser.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
+
