@@ -1,0 +1,20 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let raw=null,admin=true,validSession=true;const props={getProperty:()=>raw,setProperty:(k,v)=>{raw=v}};
+const ctx=vm.createContext({Date,PropertiesService:{getScriptProperties:()=>props},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},registrarAuditoria_(){},obtenerContextoUsuario_:()=>validSession?{ok:true,sesion:{usuario:'prueba'}}:{ok:false},esGranAdministrador_:()=>admin});
+const source=fs.readFileSync(__dirname+'/code.gs','utf8');new vm.Script(source);vm.runInContext(source.slice(source.indexOf('/* Mantenimiento compartido,')),ctx);
+assert.equal(ctx.estadoMantenimiento_().active,false);
+const start='2099-01-01T10:00',end='2099-01-01T11:00';
+admin=false;assert.equal(ctx.guardarMantenimiento_({config:{mode:'now',end}}).ok,false);assert.equal(raw,null);admin=true;
+const saved=ctx.guardarMantenimiento_({config:{mode:'scheduled',start,end},revision:''});assert.equal(saved.ok,true);assert.equal(saved.config.start,'2099-01-01T15:00:00.000Z');
+const begin=Date.parse(saved.config.start),finish=Date.parse(saved.config.end);
+assert.equal(ctx.estadoMantenimiento_(begin-1).active,false);assert.equal(ctx.estadoMantenimiento_(begin).active,true);assert.equal(ctx.estadoMantenimiento_(finish-1).active,true);assert.equal(ctx.estadoMantenimiento_(finish).active,false);
+assert.equal(ctx.guardarMantenimiento_({config:{mode:'off'},revision:''}).ok,false);
+for(const config of [{mode:'scheduled',start,end:start},{mode:'scheduled',start:'2099-02-30T10:00',end:'2099-03-03T11:00'},{mode:'now',end:'2000-01-01T00:00'},{mode:'bad'}])assert.equal(ctx.guardarMantenimiento_({config,revision:saved.config.updatedAt}).ok,false);
+const active=ctx.guardarMantenimiento_({config:{mode:'now',end},revision:saved.config.updatedAt});assert.equal(active.status.active,true);
+assert.equal(ctx.consultarMantenimiento_({token:'demo'}).bypass,true);assert.equal(ctx.bloqueoMantenimiento_({token:'demo'},'guardarcertificadorecaudo'),null);
+admin=false;assert.equal(ctx.bloqueoMantenimiento_({token:'demo'},'guardarcertificadorecaudo').code,'MAINTENANCE');assert.equal(ctx.bloqueoMantenimiento_({token:'demo'},'certificadosrecaudo').code,'MAINTENANCE');assert.equal(ctx.consultarMantenimiento_({token:'demo'}).bypass,false);
+validSession=false;assert.equal(ctx.consultarMantenimiento_({token:'demo'}).bypass,false);assert.equal(ctx.bloqueoMantenimiento_({},'certificadosrecaudo').code,'MAINTENANCE');
+validSession=true;admin=true;const off=ctx.guardarMantenimiento_({config:{mode:'off'},revision:active.config.updatedAt});assert.equal(off.status.active,false);
+for(const name of ['mantenimiento-admin.js','mantenimiento-sistema.js'])new vm.Script(fs.readFileSync(__dirname+'/'+name,'utf8'));
+for(const name of fs.readdirSync(__dirname).filter(f=>f.endsWith('.html'))){const s=fs.readFileSync(__dirname+'/'+name,'utf8');if(s.includes('</body>'))assert(s.includes('mantenimiento-sistema.js'),name+' sin control');}
+console.log('OK: horario Colombia, límites de inicio y fin, permisos reales, bloqueo de consultas y guardados, desactivación y sintaxis.');
