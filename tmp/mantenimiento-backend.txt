@@ -1,0 +1,48 @@
+
+/* Mantenimiento compartido, con horario de Colombia y excepción administrativa. */
+function leerMantenimiento_(){
+ const raw=PropertiesService.getScriptProperties().getProperty('ZIMA_MAINTENANCE');
+ return raw?JSON.parse(raw):{mode:'off',start:'',end:'',updatedAt:''};
+}
+function estadoMantenimiento_(now){
+ const c=leerMantenimiento_(),time=now==null?Date.now():now;
+ return {active:c.mode!=='off'&&time>=Date.parse(c.start)&&time<Date.parse(c.end),mode:c.mode,start:c.start,end:c.end,serverNow:time};
+}
+function consultarMantenimiento_(data){
+ let bypass=false;
+ if(data.token||data.sessionToken||data.sesion){const c=obtenerContextoUsuario_(data);bypass=c.ok&&esGranAdministrador_(c.sesion)}
+ return Object.assign({ok:true,bypass:bypass},estadoMantenimiento_());
+}
+function configuracionMantenimiento_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el Gran Administrador puede configurar el mantenimiento.'};
+ return {ok:true,config:leerMantenimiento_(),status:estadoMantenimiento_()};
+}
+function bloqueoMantenimiento_(data,action){
+ if(['login','logout','sesion','identidadsistema','temaaniversario'].indexOf(action)!==-1)return null;
+ if(!estadoMantenimiento_().active)return null;
+ const c=obtenerContextoUsuario_(data);
+ return c.ok&&esGranAdministrador_(c.sesion)?null:{ok:false,code:'MAINTENANCE',error:'El sistema está en mantenimiento. Espera a que finalice para continuar.'};
+}
+function guardarMantenimiento_(data){
+ const context=obtenerContextoUsuario_(data);if(!context.ok)return context;
+ if(!esGranAdministrador_(context.sesion))return {ok:false,error:'Solo el Gran Administrador puede configurar el mantenimiento.'};
+ const input=data.config||{},mode=String(input.mode||'');
+ if(['off','now','scheduled'].indexOf(mode)===-1)return {ok:false,error:'Selecciona un modo de mantenimiento válido.'};
+ function parseLocal(value){
+  const s=String(value||'');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return NaN;
+  const n=Date.parse(s+':00-05:00');
+  return Number.isFinite(n)&&new Date(n-5*3600000).toISOString().slice(0,16)===s?n:NaN;
+ }
+ const now=Date.now(),start=mode==='now'?now:parseLocal(input.start),end=parseLocal(input.end);
+ if(mode!=='off'&&(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end<=now||mode==='scheduled'&&start<=now))return {ok:false,error:'Revisa las fechas y horas de Colombia. El fin debe ser posterior al inicio y a la hora actual; el inicio programado debe estar en el futuro.'};
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  const previous=leerMantenimiento_();
+  if(String(data.revision||'')!==String(previous.updatedAt||''))return {ok:false,error:'Otro administrador cambió el mantenimiento. Consulta la configuración actual.'};
+  const config={mode:mode,start:mode==='off'?'':new Date(start).toISOString(),end:mode==='off'?'':new Date(end).toISOString(),updatedAt:new Date(now).toISOString()};
+  PropertiesService.getScriptProperties().setProperty('ZIMA_MAINTENANCE',JSON.stringify(config));
+  registrarAuditoria_('MAINTENANCE',{usuario:context.sesion.usuario},'Modo '+mode+(mode==='off'?'':' desde '+config.start+' hasta '+config.end));
+  return {ok:true,config:config,status:estadoMantenimiento_()};
+ }finally{lock.releaseLock()}
+}
