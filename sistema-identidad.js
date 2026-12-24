@@ -11,6 +11,7 @@
   document.querySelectorAll('.brand-copy span').forEach(el=>el.textContent=c.description);
   document.querySelectorAll('.menu-version').forEach(el=>el.textContent='v'+c.version);
   document.querySelectorAll('.cert-menu-footer>div:first-child').forEach(el=>el.textContent='© '+new Date().getFullYear()+' '+c.name+' · v'+c.version);
+  document.querySelectorAll('.sidebar.cert-menu').forEach(menu=>{let brand=menu.querySelector('.brand-block');if(!brand)return;let img=brand.querySelector('.brand-mark img,.brand-symbol img,.zima-menu-logo');if(!img){const mark=document.createElement('div');mark.className='brand-mark';img=document.createElement('img');img.className='zima-menu-logo';mark.append(img);brand.prepend(mark)}if(!img.dataset.systemOriginal)img.dataset.systemOriginal=img.getAttribute('src')||'img/logo-zima-menu.png';img.src=c.logoUrl||img.dataset.systemOriginal;img.alt=c.name});
   document.querySelectorAll('.brand-mark img,.logo-container img.logo,.login-loading-logo,.zima-welcome-logo').forEach(el=>{if(!el.dataset.systemOriginal)el.dataset.systemOriginal=el.getAttribute('src');el.src=c.logoUrl||el.dataset.systemOriginal;el.alt=c.name});
   let style=document.getElementById('systemTypography');if(!style){style=document.createElement('style');style.id='systemTypography';document.head.append(style)}
   const fonts=['Arial','Segoe UI','Verdana','Georgia'];
