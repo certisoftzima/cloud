@@ -1,6 +1,6 @@
 {
   "name": "zima-360-desktop",
-  "version": "3.3.0",
+  "version": "4.1.0",
   "author": "Transportadora ZIMA",
   "description": "Aplicación de escritorio CERTISOFZIMA conectada a la base central.",
   "private": true,
@@ -19,7 +19,7 @@
     "productName": "CERTISOFZIMA",
     "electronDist": "node_modules/electron/dist",
     "directories": {
-      "output": "installer-update-3.3.0"
+    "output": "installer-update-4.1.0"
     },
     "artifactName": "ZIMA-360-Setup-${version}.${ext}",
     "files": [

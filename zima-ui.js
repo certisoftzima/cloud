@@ -124,6 +124,30 @@
     el.innerHTML = '<div class="notice' + kind + '">' + escapeHtml(message) + '</div>';
   }
 
+  let toastTimer = 0;
+  function toast(message, type) {
+    if (!message) return;
+    let host = document.getElementById('zimaToast');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'zimaToast';
+      host.className = 'zima-toast';
+      host.setAttribute('role', 'status');
+      host.setAttribute('aria-live', 'polite');
+      host.innerHTML = '<span class="zima-toast-icon" aria-hidden="true"></span><span class="zima-toast-copy"></span>';
+      document.body.appendChild(host);
+    }
+    const failed = type === 'error';
+    host.classList.toggle('is-error', failed);
+    host.querySelector('.zima-toast-icon').textContent = failed ? '!' : '✓';
+    host.querySelector('.zima-toast-copy').textContent = message;
+    host.classList.remove('is-visible');
+    void host.offsetWidth;
+    host.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { host.classList.remove('is-visible'); }, 4400);
+  }
+
   function busy(button, isBusy, label) {
     const el = byId(button);
     if (!el) return;
@@ -690,7 +714,7 @@
   function installAdminTicketNotifications(launcher, openSupport) {
     const session = getSupportSession();
     if (!session.token || !/^(ADMIN|ADMINISTRADOR|SOPORTE)$/.test(String(session.rol).trim().toUpperCase()) || /\/login(?:-soporte)?\.html$/i.test(location.pathname)) return;
-    const endpoint = 'https://script.google.com/macros/s/AKfycbxUzp6L4mSFG_hA4COENAvRZq6xXVtUlfOLTBdSP8H8q0YT6OesOXb2LJ2AvaY8pBP83Q/exec';
+    const endpoint = 'https://script.google.com/macros/s/AKfycbxFim-aVtqUTW-AkVCWFKkA9KYt5i38BBfV--xLh59UK13lMNKb86a8yG7QKFHCr8JbSg/exec';
     const key = 'ZIMA_ADMIN_TICKETS_REVIEWED:' + String(session.usuario).trim().toLowerCase();
     let seen = new Set();
     try {
@@ -925,7 +949,7 @@
   }
 
   window.ZimaUI = {
-    apiUrl: 'https://script.google.com/macros/s/AKfycbxUzp6L4mSFG_hA4COENAvRZq6xXVtUlfOLTBdSP8H8q0YT6OesOXb2LJ2AvaY8pBP83Q/exec',
+    apiUrl: 'https://script.google.com/macros/s/AKfycbxFim-aVtqUTW-AkVCWFKkA9KYt5i38BBfV--xLh59UK13lMNKb86a8yG7QKFHCr8JbSg/exec',
     busy: busy,
     icon: icon,
     clearSession: clearSession,
@@ -936,6 +960,7 @@
     escapeHtml: escapeHtml,
     fixMojibake: fixMojibake,
     notice: notice,
+    toast: toast,
     openModal: openModal,
     repairVisibleText: repairVisibleText,
     renderAvatar: renderAvatar,
@@ -944,7 +969,7 @@
     getSupportSession: getSupportSession
   };
 
-  const identityScript=document.createElement('script');identityScript.src='sistema-identidad.js?v=20261217-settings1';identityScript.async=false;document.head.appendChild(identityScript);
+  const identityScript=document.createElement('script');identityScript.src='sistema-identidad.js?v=20261224-version410';identityScript.async=false;document.head.appendChild(identityScript);
 
   installWelcomeModal();
 

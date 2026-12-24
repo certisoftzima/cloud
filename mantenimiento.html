@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#0d3ac7">
+ <title>CERTISOFZIMA · En mantenimiento</title>
+ <link rel="icon" type="image/png" href="assets/templates/logo-certificado.png?v=20261223-zima1">
+ <link rel="stylesheet" href="login-lobby.css?v=20261223-copyright1">
+ <style>
+  .login-wrapper{width:min(100%,500px);max-width:500px}
+  .maintenance-card{text-align:center;padding:30px 36px 25px;background:linear-gradient(160deg,#fff 60%,#f5f8fc);border:1px solid #dce5f0;box-shadow:0 24px 70px #163b7017}
+  .maintenance-card:before{height:4px;background:linear-gradient(90deg,#173f76 0% 55%,#f4c643 55% 80%,#cf4e44 80%);border-radius:22px 22px 0 0}
+  .maintenance-card .access-heading{min-height:0;display:flex;flex-direction:row-reverse;justify-content:center;align-items:center;gap:15px;margin-bottom:28px}
+  .maintenance-card .access-heading .logo-container{width:62px;height:48px;flex:0 0 62px;margin:0}
+  .maintenance-card .access-heading .logo{width:62px;height:48px}
+  .maintenance-card .login-brand-name{width:auto;flex:0 1 auto;margin:0;font-size:11px;letter-spacing:2.5px;padding-left:15px;border-left:1px solid #dce5f0}
+  .maintenance-emblem{position:relative;display:grid;place-items:center;width:86px;height:86px;margin:0 auto 16px;border:1px solid #dce7f5;border-radius:26px;background:linear-gradient(145deg,#f5f9ff,#e7effa);box-shadow:inset 0 1px 0 #fff,0 8px 22px #173f7610;color:#24518b}
+  .maintenance-emblem>svg{width:38px;height:38px}
+  .maintenance-emblem:after{content:'';position:absolute;right:-3px;bottom:5px;width:17px;height:17px;border:4px solid #fff;border-radius:50%;background:#e6b746}
+  .maintenance-card h1{margin:14px 0;font-size:30px;line-height:1.18;color:#12386b;letter-spacing:-.9px}
+  .maintenance-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #e5d29a;border-radius:30px;background:#fff9e8;color:#796026;font-size:11px;font-weight:700}
+  .maintenance-badge svg{width:15px;height:15px}
+  .maintenance-message{margin:0 auto 24px;max-width:350px;color:#62758d;font-size:13px;line-height:1.8}
+  .maintenance-info{margin:0;padding:18px 20px;border:1px solid #dfe8f4;border-radius:14px;background:#fff;text-align:left;color:#62758d;font-size:12px;line-height:1.7;box-shadow:0 4px 14px #173f7605}
+  .maintenance-status{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#8a6b23;font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+  .maintenance-status:before{content:'';width:6px;height:6px;flex-shrink:0;background:#d8aa35;border-radius:50%;box-shadow:0 0 0 3px #fbf4df}
+  .maintenance-info strong{display:block;margin-bottom:3px;color:#173f6e;font-size:13px}
+  .maintenance-card .login-button{display:flex;width:100%;justify-content:center;align-items:center;text-decoration:none;gap:10px}
+  .maintenance-help{margin:19px auto 20px;max-width:280px;color:#71849b;font-size:11px;line-height:1.6}
+  .maintenance-help strong{display:block;color:#48617e;font-weight:600}
+  .maintenance-card .login-copyright{margin:16px auto 0;max-width:380px;text-align:center;color:#64748b;font:10px/1.5 Arial,sans-serif}
+  .maintenance-card .login-copyright p{margin:3px 0;font:inherit;color:inherit}
+  .maintenance-card .login-copyright{padding-top:16px;border-top:1px solid #e2e9f2}
+  @media(max-width:480px){.maintenance-card{padding:26px 23px 22px}.maintenance-card h1{font-size:26px}.maintenance-message{font-size:12px}.maintenance-card .login-brand-name{font-size:10px;letter-spacing:1.5px}.maintenance-info{padding:16px}}
+ </style>
+</head>
+<body class="login-lobby">
+ <a class="skip-link" href="#mantenimiento">Ir al aviso de mantenimiento</a>
+ <main class="lobby-main">
+  <img class="login-wave-art" src="img/login-cinta-ondulada.png" alt="" aria-hidden="true" width="2155" height="730">
+  <section class="login-wrapper" id="mantenimiento" aria-labelledby="maintenance-title">
+   <div class="login-card maintenance-card">
+    <img class="login-ribbon-art" src="img/login-remolino-decorativo.png" alt="" aria-hidden="true" width="2172" height="724">
+    <img class="login-ribbon-art login-ribbon-art-top" src="img/login-remolino-decorativo.png" alt="" aria-hidden="true" width="2172" height="724">
+    <div class="login-form-inner">
+     <div class="access-heading">
+      <p class="login-brand-name">CERTISOFZIMA</p>
+      <div class="logo-container"><img class="logo" src="img/logo-zima-menu.png" width="145" height="129" alt="ZIMA Seguridad"></div>
+     </div>
+     <div class="maintenance-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a5 5 0 0 0-6.2 6.2L3 18a2.1 2.1 0 0 0 3 3l5.3-5.3a5 5 0 0 0 6.2-6.2L14 13l-3-3 3.5-3.5Z"/><path d="M18 2v4m-2-2h4"/></svg></div>
+     <p class="maintenance-badge">Mantenimiento del sistema</p>
+     <h1 id="maintenance-title">Estamos mejorando<br>tu espacio de trabajo</h1>
+     <p class="maintenance-message">CERTISOFZIMA se encuentra temporalmente en mantenimiento. Estamos realizando ajustes para que puedas seguir trabajando con normalidad.</p>
+     <div class="maintenance-info"><span class="maintenance-status">Servicio temporalmente pausado</span><strong>Pronto estaremos de vuelta</strong>Al finalizar los ajustes, podrás ingresar y continuar con tus actividades. Gracias por tu paciencia.</div>
+     <p class="maintenance-help"><strong>¿Necesitas ayuda?</strong>Contacta al administrador del sistema.</p>
+     <footer class="login-copyright"><p>&copy; 2026 ZIMA Seguridad Ltda. &middot; CERTISOFZIMA</p><p>Todos los derechos reservados. Prohibida su copia, reproducción o distribución sin autorización.</p></footer>
+    </div>
+   </div>
+  </section>
+ </main>
+<script src="mantenimiento-sistema.js?v=20261224-api-deployment3"></script></body>
+</html>

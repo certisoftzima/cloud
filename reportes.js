@@ -119,7 +119,7 @@
   try{
    const response=await ZimaAccess.api('guardarinforme',{fecha:$('reportDate').value,peaje:$('reportToll').value,hash:record.sha256,archivo:record.name,hoja:source.name,detalle:{rowCount:source.rowCount,columnCount:source.columnCount,cells:source.cells,warnings:source.warnings}},true);
    if(!response.ok){
-    if(response.error==='Acción no disponible o sin permiso en Certificados.')throw Error('La implementación de Apps Script todavía no reconoce Guardar informe. Copia el code.gs versión 3.3.0 y actualiza la implementación seleccionando Nueva versión. Los datos del Excel siguen disponibles para reintentar.');
+    if(response.error==='Acción no disponible o sin permiso en Certificados.')throw Error('La implementación de Apps Script todavía no reconoce Guardar informe. Copia el code.gs versión 4.1.0 y actualiza la implementación seleccionando Nueva versión. Los datos del Excel siguen disponibles para reintentar.');
     throw Error(response.error||'No fue posible guardar el informe.');
    }
    await storage('readwrite',store=>store.delete(record.id));clearPreview();await refresh();status(response.mensaje);await loadDaily();$('dailyDate').value=response.informe.fecha;$('dailyToll').value=response.informe.peaje;renderDaily();section('daily');await openDaily(response.informe.id);

@@ -123,7 +123,7 @@
    profile.querySelector('.cert-menu-user').textContent=menuUser;profile.querySelector('.cert-menu-access').textContent='Acceso actual · '+now;
    const photo=Object.prototype.hasOwnProperty.call(current,'foto')?current.foto:session.foto;ZimaUI.renderAvatar(profile.querySelector('.cert-menu-avatar'),photo);
    let footer=menu.querySelector('.cert-menu-footer');if(!footer){footer=document.createElement('div');footer.className='cert-menu-footer';menu.append(footer)}
-   footer.replaceChildren();const copyright=document.createElement('div');copyright.textContent='© '+new Date().getFullYear()+' CERTISOFZIMA · v3.1.0';
+   footer.replaceChildren();const copyright=document.createElement('div');copyright.textContent='© '+new Date().getFullYear()+' CERTISOFZIMA · v4.1.0';
    const credit=document.createElement('div');credit.className='cert-menu-credit';const flag=document.createElementNS('http://www.w3.org/2000/svg','svg');flag.setAttribute('viewBox','0 0 30 20');flag.setAttribute('role','img');flag.setAttribute('aria-label','Bandera de Colombia');
    [['rect',{width:'30',height:'10',fill:'#FCD116'}],['rect',{y:'10',width:'30',height:'5',fill:'#003893'}],['rect',{y:'15',width:'30',height:'5',fill:'#CE1126'}]].forEach(([tag,attrs])=>{const shape=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.keys(attrs).forEach(key=>shape.setAttribute(key,attrs[key]));flag.appendChild(shape)});
    const creditText=document.createElement('span');creditText.textContent='Desarrollado por Ing. Alvarez';credit.append(flag,creditText);footer.append(copyright,credit);
@@ -160,9 +160,12 @@
    startSessionGuard();
    document.dispatchEvent(new Event('zima:ready'));return true;
   }catch(error){
-   const main=document.createElement('section'),p=document.createElement('p'),a=document.createElement('a');main.setAttribute('role','alert');main.style.cssText='position:fixed;right:24px;bottom:24px;z-index:9999;max-width:410px;padding:20px;border:1px solid #d7e2ec;border-radius:12px;background:#fff;box-shadow:0 8px 32px #18335425;font:14px/1.5 Arial;color:#183354';
-   const retry=document.createElement('button');retry.type='button';retry.textContent='Reintentar conexión';retry.style.cssText='display:block;margin:18px 0;padding:10px 16px;cursor:pointer';retry.addEventListener('click',()=>location.reload());
-   p.textContent=error.message;a.href='login.html';a.textContent='Volver al ingreso';main.append(p,retry,a);document.body.append(main);document.documentElement.classList.add('cert-access-ready');return false;
+   const expired=/sesi[oó]n.*expir/i.test(error.message||'');
+   const main=document.createElement('section'),heading=document.createElement('h2'),p=document.createElement('p'),a=document.createElement('a');main.setAttribute('role','alert');main.style.cssText='position:fixed;right:24px;bottom:24px;z-index:9999;width:min(410px,calc(100vw - 32px));padding:22px 24px;border:1px solid #d8e3ee;border-radius:16px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 16px 44px #18335424;font:14px/1.55 Arial,sans-serif;color:#183354';
+   heading.textContent=expired?'Tu sesión terminó':'No pudimos conectar';heading.style.cssText='margin:0 0 7px;font-size:17px;line-height:1.3;color:#173858';
+   p.textContent=expired?'Por seguridad, vuelve a ingresar para continuar.':'Revisa tu conexión e inténtalo de nuevo.';p.style.cssText='margin:0;color:#61758b';
+   const retry=document.createElement('button');retry.type='button';retry.textContent='Intentar de nuevo';retry.style.cssText='display:block;margin:17px 0 14px;padding:10px 16px;border:0;border-radius:9px;background:#1765a6;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 4px 10px #1765a633';retry.addEventListener('click',()=>location.reload());
+   a.href='login.html';a.textContent='Volver al inicio de sesión';a.style.cssText='color:#1765a6;font-weight:650;text-underline-offset:3px';main.append(heading,p,retry,a);document.body.append(main);document.documentElement.classList.add('cert-access-ready');return false;
   }
  })();
  window.ZimaAccess={ready,puede,api,get usuario(){return current}};

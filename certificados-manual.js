@@ -12,7 +12,7 @@ function actualizarResumen(){
  $('mEstado').textContent=certificadoActual?'APROBADO':valido?'Listo para generar':!detalle.length?'Selecciona peajes y fechas':`Faltan ${pendientesFecha} fechas de abono y ${pendientesImporte} filas de importes`;
  $('mCertificados').textContent=certificados.filter(c=>c.estado==='APROBADO').length;
  $('saveBtn').disabled=!valido||Boolean(certificadoActual)||cargandoInformes;
- $('saveBtn').title=valido?'Generar el certificado':`Completa las ${detalle.length} filas: fecha de abono, entregado y FOSEVI en cada peaje y día.`;
+ $('saveBtn').title=valido?'Generar el certificado':`Completa las ${detalle.length} filas: fecha de abono, entregado y IP/REV en cada peaje y día.`;
  $('saveBtn').textContent=resumenSistema?.fila?.certificado?'Guardar corrección':'Generar certificado';
  document.querySelectorAll('[data-manual-row]').forEach(row=>{const d=detalle.find(d=>d.fechaRecaudo===row.dataset.fecha&&d.peaje===row.dataset.peaje);row.querySelector('[data-total]').textContent=money(Number(d.totalEntregado||0)+Number(d.totalIpRev||0));});
 }
@@ -32,16 +32,22 @@ function valorCeldaInforme(value){
 }
 async function leerLibroComparacion(file){if(!file||!file.name.toLowerCase().endsWith('.xlsx'))throw Error('Selecciona un archivo Excel .xlsx.');if(file.size>20*1024*1024)throw Error('Cada archivo debe pesar 20 MB o menos.');const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());const sheet=wb.worksheets[0];if(!sheet)throw Error('El archivo no contiene hojas.');const headers=[];sheet.getRow(1).eachCell({includeEmpty:false},(cell,col)=>{const label=valorCeldaInforme(cell?.value);headers.push({col,label:String(label||('Columna '+col)).trim()})});if(!headers.length)throw Error('La primera fila debe contener los nombres de las columnas.');return{sheet,headers}}
 function extraerTotalesInforme(sheet){
- const found={entregado:[],iprev:[]};
+ const found={entregado:[],rev:[],especialesRev:[]};
  const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();
+ const totalColumns=new Set();
+ sheet.eachRow(row=>row.eachCell(cell=>{if((!cell.isMerged||cell.master.address===cell.address)&&normalize(valorCeldaInforme(cell.value))==='TOTAL')totalColumns.add(cell.col)}));
  sheet.eachRow(row=>row.eachCell(cell=>{
   if(cell.isMerged&&cell.master.address!==cell.address)return;
   const label=normalize(valorCeldaInforme(cell.value));
-  const key=/^TOTAL EFECTIVO ENTREGADO A LA TRANSPORTADORA DE VALORES[:.]?$/.test(label)?'entregado':/^FONDO DE SEGURIDAD VIAL[:.]?$/.test(label)?'iprev':null;
+  const key=/^TOTAL EFECTIVO ENTREGADO A LA TRANSPORTADORA DE VALORES[:.]?$/.test(label)?'entregado':/^REV[:.]?$/.test(label)?'rev':/^ESPECIALES REV[:.]?$/.test(label)?'especialesRev':null;
   if(!key)return;
   const candidates=[];
   row.eachCell((next,col)=>{
    if(col<=cell.col||(next.isMerged&&next.master.address!==next.address))return;
+   if(key!=='entregado'){
+    if(totalColumns.size!==1)throw Error('No se pudo identificar una columna Total unica para REV y Especiales REV.');
+    if(!totalColumns.has(col))return;
+   }
    const raw=valorCeldaInforme(next.value);
    if(typeof raw!=='number'&&!/^\s*\$?\s*\d[\d.,\s]*$/.test(String(raw)))return;
    const value=importeInforme(typeof raw==='string'&&/^\s*\$?\s*\d{1,3}(?:\.\d{3})+(?:,00)?\s*$/.test(raw)?raw.replace(/\./g,''):raw);
@@ -50,8 +56,10 @@ function extraerTotalesInforme(sheet){
   if(candidates.length!==1)throw Error('No se encontro un importe unico guardado para '+label+'. Abre y guarda el archivo en Excel si contiene formulas.');
   found[key].push(candidates[0]);
  }));
- if(found.entregado.length!==1||found.iprev.length!==1)throw Error('El informe debe contener una sola fila de Total efectivo entregado a la transportadora de valores y una de Fondo de Seguridad Vial.');
- return {totalEntregado:found.entregado[0],totalIpRev:found.iprev[0]};
+ if(found.entregado.length!==1||found.rev.length!==1||found.especialesRev.length!==1)throw Error('El informe debe contener una sola fila de Total efectivo entregado a la transportadora de valores, REV y Especiales REV.');
+ const totalIpRev=found.rev[0]+found.especialesRev[0];
+ if(!Number.isSafeInteger(totalIpRev))throw Error('La suma de REV y Especiales REV no es un importe valido.');
+ return {totalEntregado:found.entregado[0],totalIpRev};
 }
 function identificarInforme(sheet){
  const fechas=new Set(),peajes=new Set(),meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -100,12 +108,12 @@ async function cargarTotalesInforme(){
   establecerPeajesSeleccionados(peajes);
   await cargarResumenSistema();
   invalidarActual();pintarInformesCargados();
-  avisoComparacion(items.length+' informes cargados. Se identificaron fechas, peajes, efectivo y FOSEVI. Revisa las filas y completa las fechas de abono.');
+  avisoComparacion(items.length+' informes cargados. Se identificaron fechas, peajes, efectivo y IP/REV. Revisa las filas y completa las fechas de abono.');
  }catch(e){avisoComparacion(e.message,true)}finally{cargandoInformes=false;input.disabled=false;input.value='';actualizarResumen()}
 }
 function pintarInformesCargados(){
  const list=$('informesCargados');if(!list)return;
- list.innerHTML=[...informesCargados.values()].map(r=>'<tr><td>'+esc(r.archivo)+'</td><td>'+esc(r.fecha)+'</td><td>'+esc(r.peaje)+'</td><td>'+money(r.totalEntregado)+'</td><td>'+money(r.totalIpRev)+'</td></tr>').join('');
+ list.innerHTML=[...informesCargados.values()].map(r=>'<tr><td>'+esc(r.archivo)+'</td><td>'+esc(r.fecha)+'</td><td>'+esc(r.peaje)+'</td><td>'+money(r.totalEntregado)+'</td><td>'+money(r.totalIpRev)+'</td></tr>').join('')||'<tr><td class="empty" colspan="5">Carga informes Excel para ver sus datos aquí.</td></tr>';
 }
 function avisoComparacion(message,error=false){const el=$('comparacionAviso');el.textContent=message;el.classList.add('show');el.classList.toggle('error',error)}
 function fechaCelda(value){if(value instanceof Date)return value.toISOString().slice(0,10);if(typeof value==='number'){const d=new Date(Date.UTC(1899,11,30)+value*86400000);return d.toISOString().slice(0,10)}const s=String(value?.text??value??'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);return m?`${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''}
@@ -124,9 +132,9 @@ async function cargarResumenSistema(){
   const imported=informesCargados.get(ZimaCertificados.station(peaje)+'|'+fecha);
   if(imported){old.totalEntregado=imported.totalEntregado;old.totalIpRev=imported.totalIpRev;}
   const cfg=catalogoPeajes.find(p=>ZimaCertificados.station(p.nombre)===ZimaCertificados.station(peaje));
-  rows.push(`<tr data-manual-row data-fecha="${fecha}" data-peaje="${esc(peaje)}" data-cuenta="${esc(cfg?.cuentaAhorro||'')}"><td>${fecha}</td><td>${esc(peaje)}</td><td>${esc(cfg?.cuentaAhorro||'')}</td><td><input type="date" data-campo="abono" aria-label="Fecha de abono ${peaje} ${fecha}" value="${esc(old.fechaAbono||'')}"></td><td><input type="number" min="0" step="1" data-campo="entregado" aria-label="Entregado por transportadora ${peaje} ${fecha}" placeholder="Digita el valor" value="${esc(old.totalEntregado??'')}"></td><td><input type="number" min="0" step="1" data-campo="iprev" aria-label="FOSEVI ${peaje} ${fecha}" placeholder="Digita el valor" value="${esc(old.totalIpRev??'')}"></td><td class="money" data-total>$ 0</td></tr>`);
+  rows.push(`<tr data-manual-row data-fecha="${fecha}" data-peaje="${esc(peaje)}" data-cuenta="${esc(cfg?.cuentaAhorro||'')}"><td>${fecha}</td><td>${esc(peaje)}</td><td>${esc(cfg?.cuentaAhorro||'')}</td><td><input type="date" data-campo="abono" aria-label="Fecha de abono ${peaje} ${fecha}" value="${esc(old.fechaAbono||'')}"></td><td><input type="number" min="0" step="1" data-campo="entregado" aria-label="Entregado por transportadora ${peaje} ${fecha}" placeholder="Digita el valor" value="${esc(old.totalEntregado??'')}"></td><td><input type="number" min="0" step="1" data-campo="iprev" aria-label="IP/REV ${peaje} ${fecha}" placeholder="Digita el valor" value="${esc(old.totalIpRev??'')}"></td><td class="money" data-total>$ 0</td></tr>`);
  }
- $('iprevDetalle').innerHTML=rows.join('');$('iprevDetalleResumen').textContent=rows.length+' filas manuales para '+peajes.length+' peaje'+(peajes.length===1?'':'s')+'. Completa fecha de abono, entregado y FOSEVI en cada fila.';
+ $('iprevDetalle').innerHTML=rows.join('');$('iprevDetalleResumen').textContent=rows.length+' filas manuales para '+peajes.length+' peaje'+(peajes.length===1?'':'s')+'. Completa fecha de abono, entregado y IP/REV en cada fila.';
  document.querySelectorAll('[data-manual-row] input').forEach(input=>input.addEventListener('input',()=>{certificadoActual=null;$('excelBtn').disabled=true;$('printBtn').disabled=true;actualizarResumen()}));
  actualizarResumen();
 }

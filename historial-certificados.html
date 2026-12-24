@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <link rel="icon" type="image/png" href="assets/templates/logo-certificado.png?v=20261223-zima1">
+
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,7 +22,7 @@
   .hero-actions .field-wrap span{display:block;color:#52657b;font-size:9px;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.hero-actions .field-wrap .field{min-width:155px}.history-row{grid-template-columns:1fr .9fr 1.4fr 1fr 1.4fr .8fr .7fr auto}@media(max-width:700px){.history-row{grid-template-columns:1fr 1fr}}</style>
   <link rel="stylesheet" href="jefe-menu.css?v=20261222-restaurado1">
   <link rel="stylesheet" href="certificados.css?v=20261222-original3">
-<style>.manual-history-row{display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr 1fr auto;gap:15px;align-items:center;padding:16px 0;border-bottom:1px solid #edf0f4;font-size:11px}.manual-history-row small{display:block;color:#718095;font-size:10px;margin:4px 0}.manual-history-row a{display:inline-flex;align-items:center;text-decoration:none}@media(max-width:1100px){.manual-history-row{grid-template-columns:1fr 1fr 1fr}}@media(max-width:600px){.manual-history-row{grid-template-columns:1fr 1fr}}</style><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="recaudo-bancario.css?v=20261217-admin3"><link rel="stylesheet" href="certificados-dialogos.css?v=20261220-modal1"><link rel="stylesheet" href="certificados-presentacion.css?v=20261222-formato-original2"><link rel="stylesheet" href="historial-sobrio.css?v=20261222-tabla-inicio3"></head>
+<style>.manual-history-row{display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr 1fr auto;gap:15px;align-items:center;padding:16px 0;border-bottom:1px solid #edf0f4;font-size:11px}.manual-history-row small{display:block;color:#718095;font-size:10px;margin:4px 0}.manual-history-row a{display:inline-flex;align-items:center;text-decoration:none}@media(max-width:1100px){.manual-history-row{grid-template-columns:1fr 1fr 1fr}}@media(max-width:600px){.manual-history-row{grid-template-columns:1fr 1fr}}</style><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="recaudo-bancario.css?v=20261217-admin3"><link rel="stylesheet" href="certificados-dialogos.css?v=20261224-eliminar1"><link rel="stylesheet" href="certificados-presentacion.css?v=20261222-formato-original2"><link rel="stylesheet" href="historial-sobrio.css?v=20261222-tabla-inicio3"></head>
 <body class="historial-page jefe-menu-limpio cert-menu-pending">
   <div class="shell">
     <aside class="sidebar">
@@ -51,7 +52,7 @@
  </div></section>
  </div></main></div>  <section class="print-document" id="printDocument" aria-hidden="true"></section>
   <style id="historial-profile-contrast">body.historial-page .topbar .avatar{overflow:hidden;width:38px;height:38px;flex:0 0 38px;border:2px solid #dce8f3;background:#eaf1f8!important;color:#173858!important;box-shadow:0 2px 7px #17385820}body.historial-page .topbar .zima-logout-button{background:#edf4fa!important;border:1px solid #cbd9e7!important;color:#173858!important;box-shadow:0 2px 6px #17385816!important}body.historial-page .topbar .zima-logout-button:hover{background:#dfeefa!important;border-color:#9db8d0!important;color:#0c477e!important}body.historial-page .topbar .zima-logout-button svg{width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}</style>
-  <script src="zima-ui.js?v=20261222-api-impresion3"></script><script src="certificados-accesos.js?v=20261223-manual2"></script>
+  <script src="zima-ui.js?v=20261224-api-deployment3"></script><script src="certificados-accesos.js?v=20261224-version410"></script>
   <script src="assets/vendor/exceljs.min.js"></script>
   <script src="assets/vendor/pdf.min.js"></script>
   <script src="certificados-core.js"></script>
@@ -77,7 +78,7 @@
     function fechaMes(value){return fechaISO(value).slice(0,7)}
     function fechaLarga(value){const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'})}
     let certificados=[],resumenSistema=null,certificadoActual=null;
-    function aviso(text,error=false){const el=$('notice');el.textContent=text;el.classList.toggle('error',error);el.classList.add('show')}
+    function aviso(text,error=false){if(window.ZimaUI?.toast){ZimaUI.toast(text,error?'error':'success');return}const el=$('notice');el.textContent=text;el.classList.toggle('error',error);el.classList.add('show')}
     function limpiarAviso(){ $('notice').textContent='';$('notice').classList.remove('show','error') }
     function setLoading(active,message='Cargando información…'){let mask=document.getElementById('certLoading');if(!mask){mask=document.createElement('div');mask.id='certLoading';mask.style.cssText='position:fixed;inset:0;z-index:99;display:none;place-items:center;background:#102d5577;backdrop-filter:blur(3px);font:600 14px Arial;color:#173858';mask.innerHTML='<div style="min-width:260px;padding:24px 28px;border-radius:16px;background:#fff;box-shadow:0 18px 60px #081b3350;text-align:center"><div style="width:38px;height:38px;margin:0 auto 14px;border:4px solid #dce8f4;border-top-color:#1762a4;border-radius:50%;animation:certSpin .8s linear infinite"></div><div data-loading-label></div><small style="display:block;margin-top:7px;color:#8291a3">CERTISOFZIMA</small></div>';const style=document.createElement('style');style.textContent='@keyframes certSpin{to{transform:rotate(360deg)}}';document.head.appendChild(style);document.body.appendChild(mask)}mask.querySelector('[data-loading-label]').textContent=message;mask.style.display=active?'grid':'none'}
     function sonidoExito(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),now=ctx.currentTime;[[659.25,0],[830.61,.13],[987.77,.27]].forEach(([freq,delay])=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now+delay);gain.gain.exponentialRampToValueAtTime(.13,now+delay+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.24);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+delay);osc.stop(now+delay+.25)});setTimeout(()=>ctx.close(),900)}catch(e){}}
@@ -87,6 +88,6 @@
     function imprimirActual(){if(!certificadoActual)return;descargarPDF(certificadoActual)}
     function imprimirGuardado(id){const c=certificados.find(x=>String(x.id)===String(id));if(!c)return;descargarPDF({...c,cuentaAhorro:'69000005276',creadoPorNombre:'Jose M. Simancas T.'})}
     function cerrarSesion(){return ZimaUI.confirmLogout({detail:SESSION.name+' · '+SESSION.office})}
-  </script><style>.manual-history-row.is-void{opacity:.66;background:#fafbfc}.void-badge{display:inline-flex;margin-top:5px;padding:3px 7px;border-radius:99px;background:#fff0f0;color:#a33138;font-size:8px;font-weight:800;letter-spacing:.06em}.small-btn.danger{color:#a33138;border-color:#edc6c8}.small-btn:disabled{opacity:.5;cursor:not-allowed}</style><script src="historial-tabla.js?v=20261222-tabla-inicio3"></script><script src="certificados-historial.js?v=20261222-tabla-inicio3"></script><script src="certificados-exportar.js?v=20261222-formato-unificado1"></script><script src="certificados-dialogos.js?v=20261220-modal1"></script><script src="certificados-impresion.js?v=20261220-panel1"></script></body></html>
+  </script><style>.manual-history-row.is-void{opacity:.66;background:#fafbfc}.void-badge{display:inline-flex;margin-top:5px;padding:3px 7px;border-radius:99px;background:#fff0f0;color:#a33138;font-size:8px;font-weight:800;letter-spacing:.06em}.small-btn.danger{color:#a33138;border-color:#edc6c8}.small-btn:disabled{opacity:.5;cursor:not-allowed}</style><script src="historial-tabla.js?v=20261224-eliminar1"></script><script src="certificados-historial.js?v=20261222-tabla-inicio3"></script><script src="certificados-exportar.js?v=20261222-formato-unificado1"></script><script src="certificados-dialogos.js?v=20261224-eliminar1"></script><script src="certificados-impresion.js?v=20261220-panel1"></script><script src="mantenimiento-sistema.js?v=20261224-api-deployment3"></script></body></html>
 
 

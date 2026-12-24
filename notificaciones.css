@@ -1,4 +1,11 @@
 .zima-notifications{position:relative;display:flex;align-items:center;flex:0 0 auto;margin-right:6px;font-family:Inter,Arial,sans-serif}
+.zima-toast{position:fixed;z-index:12000;left:50%;bottom:28px;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(520px,calc(100vw - 32px));padding:13px 20px 13px 15px;border:1px solid #c9ead5;border-radius:12px;background:linear-gradient(135deg,#fff 0%,#f5fcf7 100%);box-shadow:0 12px 38px #143d2b24;color:#183b2b;font:600 13px/1.45 Inter,Arial,sans-serif;opacity:0;pointer-events:none;transform:translate(-50%,18px) scale(.98);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1)}
+.zima-toast.is-visible{opacity:1;transform:translate(-50%,0) scale(1)}
+.zima-toast-icon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#19b957;color:#fff;font-size:15px;font-weight:800}
+.zima-toast-copy{overflow-wrap:anywhere}
+.zima-toast.is-error{border-color:#f0d1d1;background:linear-gradient(135deg,#fff 0%,#fff7f7 100%);color:#742e35}
+.zima-toast.is-error .zima-toast-icon{background:#c84b51}
+@media(max-width:600px){.zima-toast{bottom:18px;padding:12px 15px;font-size:12px}}
 .zima-notification-bell{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:8px;border:1px solid #dce6f0;border-radius:11px;background:#f7faff;color:#244b72;cursor:pointer;transition:background .15s,border-color .15s}
 .zima-notification-bell:hover,.zima-notification-bell[aria-expanded=true]{background:#eaf3fc;border-color:#a9c7df}
 .zima-notification-bell svg{width:21px;height:21px}

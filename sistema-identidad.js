@@ -3,7 +3,9 @@
  let current=null;
  const baseTitle=document.title;
  function apply(c){
-  if(!c||typeof c.name!=='string')return;current=c;
+  if(!c||typeof c.name!=='string')return;
+  if(['3.1.0','3.3.0','3.3.1'].includes(String(c.version)))c={...c,version:'4.1.0'};
+  current=c;
   document.title=baseTitle.replace(/CERTISOFZIMA|CERTISOF|ZIMA 360/g,()=>c.name);
   document.querySelectorAll('.brand-copy strong,.anniversary-product,.login-loading-brand,.logo-container h1').forEach(el=>el.textContent=c.name);
   document.querySelectorAll('.brand-copy span').forEach(el=>el.textContent=c.description);

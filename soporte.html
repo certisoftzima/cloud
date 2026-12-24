@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <link rel="icon" type="image/png" href="assets/templates/logo-certificado.png?v=20261223-zima1">
+
   
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -158,7 +159,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
         <a class="nav-item active" href="soporte.html" aria-current="page"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><path d="M5 13h2v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zm14 0h-2v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2zM17 19a5 5 0 0 1-5 3h-1"/></svg></span><span>ZimaTicket</span></a>
         
       </nav>
-      <div class="sidebar-bottom"><div class="secure-line"><span class="secure-dot"></span> Conexi&oacute;n segura</div><div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.3.0</span></div></div>
+      <div class="sidebar-bottom"><div class="secure-line"><span class="secure-dot"></span> Conexi&oacute;n segura</div><div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v4.1.0</span></div></div>
     </aside>
     <main class="main-content">
       <header class="topbar">
@@ -181,7 +182,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
       </section>
       <section class="card cases"><div class="section-head list-head"><div><span class="eyebrow">SEGUIMIENTO</span><h2 id="listTitle">Mis tickets</h2><p>Consulta estados y respuestas en un solo lugar.</p></div><button class="secondary" id="refresh" type="button"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar</button></div><div class="filter"><label class="filter-status" for="status"><i class="bi bi-filter" aria-hidden="true"></i> Estado</label><select id="status" aria-label="Filtrar tickets por estado"><option value="">Todos</option><option value="ABIERTO">Abiertos</option><option value="EN_PROCESO">En proceso</option><option value="RESUELTO">Resueltos</option></select><label class="ticket-search" for="ticketSearch"><i class="bi bi-search" aria-hidden="true"></i><input id="ticketSearch" type="search" placeholder="Buscar por asunto o código" autocomplete="off"></label></div><div id="tickets" aria-live="polite"><p class="empty"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Consultando tus tickets…</p></div></section>
     </div>
-    <footer>CERTISOFZIMA · ZimaTicket <div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v3.3.0</span></div></footer>
+    <footer>CERTISOFZIMA · ZimaTicket <div class="menu-edition"><span class="menu-country"><span class="menu-colombia-flag" role="img" aria-label="Bandera de Colombia"></span>Hecho en Colombia</span><span class="menu-version">v4.1.0</span></div></footer>
       </div>
     </main>
   </div>
@@ -205,10 +206,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
     <div class="success-ticket-code"><span>CÓDIGO DE SEGUIMIENTO</span><strong id="ticketSuccessCode"></strong></div>
     <div class="success-dialog-actions"><button id="closeTicketSuccess" class="secondary" type="button">Cerrar</button><button id="viewNewTicket" class="primary" type="button"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Ver seguimiento</button></div>
   </dialog>
-  <script src="zima-ui.js?v=20261222-api-impresion3"></script><script src="certificados-accesos.js?v=20261223-manual2"></script><script src="soporte.js?v=20261216-api2></script><script>
-(function(){
-  const ui=window.ZimaUI;
-  const sesion=ui&&typeof ui.getSupportSession==='function'?ui.getSupportSession():{};
+  <script src="zima-ui.js?v=20261224-api-deployment3"></script><script src="certificados-accesos.js?v=20261224-version410"></script><script src="soporte.js?v=20261224-api-deployment3'function'?ui.getSupportSession():{};
   if(String(sesion&&sesion.rol||'').trim().toUpperCase()!=='JEFE')return;
   document.body.classList.add('jefe-menu-limpio');
   const titulo=document.querySelector('.main-nav .nav-title');
@@ -222,7 +220,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
   });
 })();
 </script>
-</body>
+<script src="mantenimiento-sistema.js?v=20261224-api-deployment3"></script></body>
 </html>
 
 
