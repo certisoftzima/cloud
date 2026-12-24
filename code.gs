@@ -1,6 +1,6 @@
 /* CERTISOFZIMA: certificados manuales, accesos por usuario y soporte. */
 const ZIMA = {
-  "VERSION": "3.2.0-informes",
+  "VERSION": "4.1.0",
   "SPREADSHEET_PROPERTY": "ZIMA_SPREADSHEET_ID",
   "SHEET_AUDITORIA": "AUDITORIA",
   "SHEET_CONFIG": "CONFIG",
@@ -77,6 +77,8 @@ const ZIMA = {
   "VALORES_DIARIOS_HEADERS": ["ID","FECHA","ANIO","PEAJE","VEHICULOS","TARIFA_FOSEVI","TOTAL_FOSEVI","VALOR_TRANSBANK","CREADO_POR","CREADO_EN","ACTUALIZADO_POR","ACTUALIZADO_EN"]
 };
 const TICKET_HEADERS = ["id","requestId","fecha","usuario","nombre","peaje","email","categoria","prioridad","titulo","mensaje","estado","respuesta","updatedAt","conversacion"];
+// Se reutiliza únicamente durante esta ejecución, sin cachear permisos entre solicitudes.
+let ZIMA_SPREADSHEET_RUNTIME_ = null;
 
 // Ejecutar desde el editor de Apps Script, una sola vez.
 // Antes, agregar ZIMA_ADMIN_PASSWORD_INICIAL en Propiedades de la secuencia de comandos.
@@ -90,7 +92,7 @@ function configurarPrimerGranAdmin(){
   const nombre=String(props.getProperty('ZIMA_ADMIN_NOMBRE_INICIAL')||'Gran Administrador').trim();
   const password=String(props.getProperty('ZIMA_ADMIN_PASSWORD_INICIAL')||'');
   if(!/^[a-zA-Z0-9._-]{3,80}$/.test(usuario))throw Error('El usuario debe tener entre 3 y 80 letras, números, puntos, guiones o guiones bajos.');
-  if(password.trim().length<8)throw Error('Agregue la propiedad ZIMA_ADMIN_PASSWORD_INICIAL con su contraseña de al menos 8 caracteres y vuelva a ejecutar configurarPrimerGranAdmin.');
+  if(password.trim().length<12)throw Error('Agregue la propiedad ZIMA_ADMIN_PASSWORD_INICIAL con su contraseña de al menos 12 caracteres y vuelva a ejecutar configurarPrimerGranAdmin.');
   let id=String(props.getProperty(ZIMA.SPREADSHEET_PROPERTY)||'').trim();
   if(!id){
    const ss=SpreadsheetApp.getActiveSpreadsheet()||SpreadsheetApp.create('CERTISOFZIMA · Certificados');
@@ -449,7 +451,7 @@ function obtenerUsuariosDesdeHoja_(sh) {
       encabezados.forEach(
         function(campo, indice) {
 
-          obj[campo] =
+          obj[String(campo || '').trim()] =
             fila[indice];
 
         }
@@ -459,9 +461,32 @@ function obtenerUsuariosDesdeHoja_(sh) {
     });
 }
 
-function autenticarUsuario(usuario,password,portal){
+function comprobarCredenciales_(usuario,password){
+ const lock=LockService.getScriptLock();lock.waitLock(30000);
+ try{
+ const props=PropertiesService.getScriptProperties(),key='LOGIN_GUARD_'+hashContrasena_(String(usuario||'').trim().toLowerCase());
+ let guard;try{guard=JSON.parse(props.getProperty(key)||'{}')}catch(e){guard={}}
+ const now=Date.now();
  const u=buscarUsuario_(usuario);
- if(!u||!verificarContrasena_(password,u.CONTRASENA))return {ok:false,mensaje:'Usuario o contraseña incorrectos.'};
+ // El gran administrador conserva el acceso sin bloqueo por intentos fallidos.
+ if(u&&esGranAdministrador_(u)){
+ props.deleteProperty(key);
+ return verificarContrasena_(password,u.CONTRASENA)?{ok:true,cuenta:u}:{ok:false,mensaje:'Usuario o contraseña incorrectos.'};
+ }
+ if(Number(guard.until)>now)return {ok:false,mensaje:'Acceso bloqueado temporalmente. Intenta en '+Math.ceil((guard.until-now)/60000)+' minutos.'};
+ if(!u||!verificarContrasena_(password,u.CONTRASENA)){
+ guard.failures=Number(guard.failures||0)+1;
+ if(guard.failures>=5){guard.level=Math.min(6,Number(guard.level||0)+1);guard.until=now+30*60000*Math.pow(2,guard.level-1);guard.failures=0;}
+ props.setProperty(key,JSON.stringify(guard));
+ return {ok:false,mensaje:guard.until>now?'Acceso bloqueado por '+(30*Math.pow(2,guard.level-1))+' minutos.':'Usuario o contraseña incorrectos.'};
+ }
+ props.deleteProperty(key);return {ok:true,cuenta:u};
+ }finally{lock.releaseLock()}
+}
+function autenticarUsuario(usuario,password,portal){
+ const credentials=comprobarCredenciales_(usuario,password);if(!credentials.ok)return credentials;
+ const u=credentials.cuenta;
+ if(estadoMantenimiento_().active&&!esGranAdministrador_(u))return {ok:false,code:'MAINTENANCE',mensaje:'El sistema se encuentra en mantenimiento. Espera a que finalice para ingresar.'};
  if(!cuentaHabilitada_(u))return {ok:false,mensaje:'Tu cuenta no está habilitada en Certificados. Solicita acceso al gran administrador.'};
  const r=autenticarUsuarioBase_(usuario,password,portal);
  if(r.ok){r.permisos=permisosCertificados_(u);r.permisosEdicionReportes=permisosEdicionReportes_(u);r.granAdmin=esGranAdministrador_(u);r.usuarioData.permisos=r.permisos;r.usuarioData.permisosEdicionReportes=r.permisosEdicionReportes;r.usuarioData.granAdmin=r.granAdmin;}
@@ -469,6 +494,7 @@ function autenticarUsuario(usuario,password,portal){
 }
 
 function crearSesion_(usuarioSesion) {
+  usuarioSesion=Object.assign({},usuarioSesion,{lastActivity:Date.now()});
 
   const token =
     Utilities.getUuid() +
@@ -478,6 +504,10 @@ function crearSesion_(usuarioSesion) {
   const cache =
     CacheService.getScriptCache();
 
+  const accountKey='ZIMA_ACTIVE_'+hashContrasena_(String(usuarioSesion.usuario||'').trim().toLowerCase());
+  const previous=cache.get(accountKey);
+  if(previous)cache.remove(ZIMA.SESSION_PREFIX+previous);
+  cache.put(accountKey,token,ZIMA.SESSION_SECONDS);
   cache.put(
     ZIMA.SESSION_PREFIX + token,
     JSON.stringify(
@@ -514,7 +544,13 @@ function obtenerSesion_(token) {
 
   try {
 
-    return JSON.parse(raw);
+    const session=JSON.parse(raw),now=Date.now();
+    const accountKey='ZIMA_ACTIVE_'+hashContrasena_(String(session.usuario||'').trim().toLowerCase());
+    if(cache.get(accountKey)!==token||!session.lastActivity||now-Number(session.lastActivity)>=300000){cache.remove(ZIMA.SESSION_PREFIX+token);return null;}
+    session.lastActivity=now;
+    cache.put(accountKey,token,ZIMA.SESSION_SECONDS);
+    cache.put(ZIMA.SESSION_PREFIX+token,JSON.stringify(session),ZIMA.SESSION_SECONDS);
+    return session;
 
   } catch (e) {
 
@@ -554,7 +590,7 @@ function obtenerContextoUsuario_(data){
  const u=buscarUsuario_(s.usuario);
  if(!u||String(u.ESTADO).toUpperCase()!=='ACTIVO'||!cuentaHabilitada_(u))return {ok:false,error:'Cuenta inactiva o sin acceso a Certificados.'};
  const cambio=new Date(u.FECHA_CAMBIO_CONTRASENA).getTime();if(cambio&&(!s.loginAt||new Date(s.loginAt).getTime()<cambio))return {ok:false,error:'La contraseña cambió. Inicie sesión nuevamente.'};
- return {ok:true,sesion:Object.assign({},s,{rol:u.ROL,peaje:u.PEAJE,nombre:u.NOMBRE,PEAJES_CERTIFICADOS:u.PEAJES_CERTIFICADOS||'',permisos:permisosCertificados_(u),permisosEdicionReportes:permisosEdicionReportes_(u),granAdmin:esGranAdministrador_(u)})};
+ return {ok:true,sesion:Object.assign({},s,{rol:u.ROL,peaje:u.PEAJE,nombre:u.NOMBRE,foto:obtenerFotoUsuarioPersistente_(u.USUARIO,u.FOTO),PEAJES_CERTIFICADOS:u.PEAJES_CERTIFICADOS||'',permisos:permisosCertificados_(u),permisosEdicionReportes:permisosEdicionReportes_(u),granAdmin:esGranAdministrador_(u)})};
 }
 
 function buscarUsuario_(usuario) {
@@ -562,8 +598,8 @@ function buscarUsuario_(usuario) {
   const ss =
     getSpreadsheet_();
 
-  const sh =
-    prepararHojaUsuarios_(ss);
+  const sh = ss.getSheetByName(ZIMA.SHEET_USUARIOS);
+  if(!sh)return null;
 
   const usuarios =
     obtenerUsuariosDesdeHoja_(sh);
@@ -994,11 +1030,13 @@ function obtenerColumnaCambioContrasena_(sh) {
 }
 
 function renovarContrasena_(datos) {
+  const credentials=comprobarCredenciales_(datos.usuario,datos.passwordActual);
+  if(!credentials.ok)throw Error(credentials.mensaje);
   const usuario = String(datos.usuario || '').trim().toLowerCase();
   const actual = String(datos.passwordActual || '');
   const nueva = String(datos.nuevaContrasena || '');
   if (!usuario || !actual) throw new Error('Ingrese usuario y contraseña actual.');
-  if (nueva.trim().length < 6) throw new Error('La nueva contraseña debe tener al menos 6 caracteres.');
+  if (nueva.trim().length < 12) throw new Error('La nueva contraseña debe tener al menos 12 caracteres.');
   if (nueva !== String(datos.confirmarContrasena || '')) throw new Error('Las contraseñas no coinciden.');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -1039,23 +1077,29 @@ function listarUsuariosInterno_() {
     .map(function(u) {
       const copia = Object.assign({}, u);
       delete copia.CONTRASENA;
+      copia.FOTO = obtenerFotoUsuarioPersistente_(u.USUARIO,u.FOTO);
       return copia;
     });
 }
 
-function doGet(e){const p=e&&e.parameter||{};try{const writes=['autorizarimpresioncertificado','guardarconfiguracionsistema','login','logout','crearusuario','actualizarusuario','guardarpeajes','guardaraniversario','guardarpermisosedicionreportes','guardartarifafosevi','guardarvalordiario','guardarcertificadorecaudo','crearticket','actualizarticket','responderticket','actualizarperfil','soporte','reportarsoporte'];return jsonOutput_(String(p.action).toLowerCase()==='guardaraniversario'?{ok:false,error:'Esta operacion requiere POST.'}:writes.indexOf(String(p.action).toLowerCase())!==-1?apiPost(p):apiGet(p),p.callback)}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)},p.callback)}}
+function doGet(e){const p=e&&e.parameter||{};try{const writes=['guardarmantenimiento','autorizarimpresioncertificado','guardarconfiguracionsistema','login','logout','crearusuario','actualizarusuario','guardarpeajes','gestionarpeaje','guardaraniversario','guardarpermisosedicionreportes','guardartarifafosevi','guardarvalordiario','guardarcertificadorecaudo','eliminarcertificadorecaudo','crearticket','actualizarticket','responderticket','actualizarperfil','soporte','reportarsoporte'];return jsonOutput_(writes.indexOf(String(p.action).toLowerCase())!==-1?{ok:false,error:'Esta operación requiere POST.'}:apiGet(p),p.callback)}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)},p.callback)}}
 
 function doPost(e){try{return jsonOutput_(apiPost(parsePost_(e)))}catch(error){return jsonOutput_({ok:false,error:errorMessage_(error)})}}
 
 function apiGet(data){
  data=data||{};const a=String(data.action||'sesion').toLowerCase();
+ if(a==='estadomantenimiento')return consultarMantenimiento_(data);
+ if(a==='configuracionmantenimiento')return configuracionMantenimiento_(data);
+ const maintenanceBlock=bloqueoMantenimiento_(data,a);if(maintenanceBlock)return maintenanceBlock;
  if(a==='identidadsistema')return {ok:true,config:leerConfiguracionSistema_()};
  if(a==='configuracionsistema')return obtenerConfiguracionSistema_(data);
  if(a==='sesion')return obtenerSesionRespuesta_(data);
  if(a==='temaaniversario')return {ok:true,config:leerTemaAniversario_(),serverNow:Date.now()};
  if(a==='configuracionaniversario'){const c=obtenerContextoUsuario_(data);if(!c.ok)return c;if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el gran administrador puede configurar la versión aniversario.'};return {ok:true,config:leerTemaAniversario_(),serverNow:Date.now()}}
  if(a==='notificaciones')return listarNotificaciones_(data);
+ if(a==='consolidadocertificados')return consolidadoCertificados_(data);
  if(a==='usuarios')return listarUsuariosAutorizados_(data);
+ if(a==='catalogopeajes')return consultarGestionPeajes_(data);
  if(a==='peajes')return listarCatalogoPeajesAutorizado_(data);
  if(a==='configuracionedicionreportes')return obtenerConfiguracionEdicionReportes_(data);
  if(a==='tarifasfosevi')return listarTarifasFosevi_(data);
@@ -1064,12 +1108,14 @@ function apiGet(data){
  if(a==='informesdiarios')return listarInformesDiarios_(data);
  if(a==='detalleinforme')return obtenerDetalleInforme_(data);
  const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
- if(a==='certificadosrecaudo')return listarCertificadosRecaudo_(data);
+ if(a==='certificadosrecaudo')return listarCertificadosRecaudo_(data,c);
  if(a==='perfil')return obtenerPerfilUsuario_(data);
  if(a==='tickets'&&tienePermiso_(c.sesion,'soporte'))return listarTickets_(data);
  if(a==='auditoria'&&esGranAdministrador_(c.sesion))return listarAuditoria_(data);
  return {ok:false,error:'Acción no disponible en Certificados.'};
 }
+
+function obtenerSesionRespuesta_(data){const c=obtenerContextoUsuario_(data);return c.ok?Object.assign({ok:true},c.sesion):c}
 
 function leerTemaAniversario_(){
  const defaults={enabled:true,startDate:'2026-12-20',endDate:''};
@@ -1085,10 +1131,18 @@ function guardarTemaAniversario_(data){
  try{PropertiesService.getScriptProperties().setProperty('ZIMA_ANNIVERSARY_THEME',JSON.stringify(config));registrarAuditoria_('ANNIVERSARY_THEME',{usuario:c.sesion.usuario},'Versión aniversario '+(config.enabled?'habilitada':'desactivada')+' desde '+start+(end?' hasta '+end:'. Sin fecha de fin.'));return {ok:true,config:config,serverNow:Date.now(),mensaje:'Configuración de aniversario guardada.'}}finally{lock.releaseLock()}
 }
 
-function obtenerSesionRespuesta_(data){const c=obtenerContextoUsuario_(data);return c.ok?Object.assign({ok:true},c.sesion):c}
+function consolidadoCertificados_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ const periodos=leerConfiguracionEdicionReportes_();
+ if(['dia','mes','anio'].indexOf(data.periodo)===-1||periodos.indexOf(data.periodo)===-1||!tienePermiso_(c.sesion,'reportes'))return {ok:false,error:'Este periodo no está habilitado para tu cuenta.'};
+ const result=listarCertificadosRecaudo_(data,c);
+ return result.ok?Object.assign({},c.sesion,result):result;
+}
 
 function apiPost(data){
  data=data||{};const a=String(data.action||'').toLowerCase();
+ if(a==='guardarmantenimiento')return guardarMantenimiento_(data);
+ const maintenanceBlock=bloqueoMantenimiento_(data,a);if(maintenanceBlock)return maintenanceBlock;
  if(a==='autorizarimpresioncertificado')return autorizarImpresionCertificado_(data);
  if(a==='guardarconfiguracionsistema')return guardarConfiguracionSistema_(data);
  if(a==='login')return autenticarUsuario(data.usuario,data.password,data.portal);
@@ -1096,6 +1150,7 @@ function apiPost(data){
  if(a==='renovarcontrasena')return renovarContrasena_(data);
  if(a==='guardaraniversario')return guardarTemaAniversario_(data);
  if(['crearusuario','actualizarusuario'].indexOf(a)!==-1)return gestionarAccesos_(a,data);
+ if(a==='gestionarpeaje')return gestionarPeaje_(data);
  if(a==='guardarpeajes')return guardarCatalogoPeajes_(data);
  if(a==='guardarpermisosedicionreportes')return guardarConfiguracionEdicionReportes_(data);
  if(a==='guardartarifafosevi')return guardarTarifaFosevi_(data);
@@ -1104,6 +1159,7 @@ function apiPost(data){
  const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
  if(a==='guardarcertificadorecaudo'&&tienePermiso_(c.sesion,'certificados'))return guardarCertificadoRecaudo_(data);
  if(a==='anularcertificadorecaudo'&&tienePermiso_(c.sesion,'certificados'))return anularCertificadoRecaudo_(data);
+ if(a==='eliminarcertificadorecaudo')return eliminarCertificadoRecaudo_(data);
  if(a==='actualizarperfil')return actualizarPerfilPropio_(data);
  if(tienePermiso_(c.sesion,'soporte')){
   if(a==='crearticket')return crearTicket_(data);
@@ -1121,7 +1177,8 @@ function getCertificadosRecaudoSheet_() {
 }
 
 function leerCertificadosRecaudo_() {
-  const sh = getCertificadosRecaudoSheet_();
+  const sh = getSpreadsheet_().getSheetByName(ZIMA.SHEET_CERTIFICADOS_RECAUDO);
+  if(!sh)return [];
   if (sh.getLastRow() < 2) return [];
   const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function(value) { return String(value || '').trim(); });
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, headers.length).getValues();
@@ -1132,10 +1189,10 @@ function leerCertificadosRecaudo_() {
   }).filter(function(item) { return String(item.ID || '').trim(); });
 }
 
-function listarCertificadosRecaudo_(params) {
-  const ctx = obtenerContextoUsuario_(params || {});
+function listarCertificadosRecaudo_(params,contextoVerificado) {
+  const ctx = contextoVerificado || obtenerContextoUsuario_(params || {});
   if (!ctx.ok) return ctx;
-  if (!["panel","historial","certificados"].some(function(p){return tienePermiso_(ctx.sesion,p)})) return {ok:false,error:'Este espacio está disponible solo para Jefe de Recaudo, Administración central y Soporte.'};
+  if (!["panel","historial","certificados","reportes"].some(function(p){return tienePermiso_(ctx.sesion,p)})) return {ok:false,error:'Este espacio está disponible solo para usuarios con acceso a reportes o certificados.'};
   const registrosIpRev = [];
   const permitidos=peajesPermitidosUsuario_(ctx.sesion);
   const rows = leerCertificadosRecaudo_().filter(function(item){return peajesCertificado_(item.PEAJE).every(function(p){return permitidos.indexOf(p)!==-1})}).map(function(item) {
@@ -1251,6 +1308,26 @@ function anularCertificadoRecaudo_(data) {
   }finally{lock.releaseLock();}
 }
 
+function eliminarCertificadoRecaudo_(data) {
+  const ctx=obtenerContextoUsuario_(data||{});
+  if(!ctx.ok)return ctx;
+  if(!esGranAdministrador_(ctx.sesion))return {ok:false,error:'Solo el Gran Administrador puede eliminar certificados definitivamente.'};
+  const id=String(data.certificadoId||data.id||'').trim();
+  if(!id)return {ok:false,error:'No se indicó el certificado que deseas eliminar.'};
+  const lock=LockService.getScriptLock();lock.waitLock(15000);
+  try{
+    const sh=getCertificadosRecaudoSheet_(),headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0].map(function(v){return String(v||'').trim();}),idIndex=headers.indexOf('ID');
+    if(idIndex<0)return {ok:false,error:'La hoja de certificados no tiene la columna ID.'};
+    const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues():[],index=rows.findIndex(function(row){return String(row[idIndex]||'').trim()===id;});
+    if(index<0)return {ok:false,error:'No se encontró el certificado. Actualiza el historial.'};
+    const row=rows[index],peaje=String(row[headers.indexOf('PEAJE')]||''),rowNumber=index+2;
+    sh.deleteRow(rowNumber);
+    if(sh.getLastRow()<=1)PropertiesService.getScriptProperties().setProperty('CERTIFICADO_RECAUDO_CONSECUTIVO','0');
+    registrarAuditoria_('CERTIFICADO_RECAUDO_ELIMINADO',{id:id,peaje:peaje,usuario:ctx.sesion.usuario},'El Gran Administrador eliminó definitivamente el certificado '+id+'.');
+    return {ok:true,id:id,eliminado:true,mensaje:'Certificado '+id+' eliminado definitivamente.'};
+  }finally{lock.releaseLock();}
+}
+
 function guardarCertificadoRecaudo_(data) {
   data = data || {};
   const ctx = obtenerContextoUsuario_(data);
@@ -1342,7 +1419,7 @@ function listarCatalogoPeajesAutorizado_(data){
  if(!tienePermiso_(c.sesion,'certificados'))return {ok:false,error:'No tienes permiso para consultar los peajes.'};
  const allowed=peajesPermitidosUsuario_(c.sesion);return {ok:true,peajes:leerCatalogoPeajes_().filter(function(p){return allowed.indexOf(normalizarPeaje_(p.nombre))!==-1})};
 }
-function guardarCatalogoPeajes_(data){const c=obtenerContextoUsuario_(data);if(!c.ok)return c;if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el gran administrador puede configurar peajes.'};let list=data.peajes;if(typeof list==='string'){try{list=JSON.parse(list)}catch(e){return {ok:false,error:'La lista de peajes no es válida.'}}}if(!Array.isArray(list)||!list.length||list.length>50)return {ok:false,error:'Agrega entre uno y 50 peajes.'};const seen={};const clean=[];for(const p of list){const nombre=String(p.nombre||'').trim().replace(/\s+/g,' '),key=normalizarPeaje_(nombre);if(!nombre||nombre.length>80||seen[key])return {ok:false,error:'Cada peaje debe tener un nombre único de hasta 80 caracteres.'};seen[key]=true;const concesion=String(p.concesion||'').trim(),nit=String(p.nit||'').trim(),cuentaAhorro=String(p.cuentaAhorro||'').replace(/\s/g,'');if(!concesion||concesion.length>120||!/^\d{6,20}$/.test(cuentaAhorro)||nit&&!/^[0-9.-]{5,20}$/.test(nit))return {ok:false,error:'Completa concesión y cuenta (6 a 20 dígitos); revisa el NIT.'};clean.push({nombre:nombre,concesion:concesion,nit:nit,cuentaAhorro:cuentaAhorro,activo:true})}const ss=getSpreadsheet_();let sh=ss.getSheetByName(ZIMA.SHEET_CONFIG);if(!sh)sh=ss.insertSheet(ZIMA.SHEET_CONFIG);if(!sh.getLastRow())sh.getRange(1,1,1,2).setValues([['PARAMETRO','VALOR']]);const values=sh.getRange(1,1,sh.getLastRow(),Math.max(2,sh.getLastColumn())).getValues(),index=values.findIndex(function(r){return String(r[0]||'').trim()==='CERTIFICADOS_PEAJES'});if(index<0)sh.appendRow(['CERTIFICADOS_PEAJES',JSON.stringify(clean)]);else sh.getRange(index+1,2).setValue(JSON.stringify(clean));registrarAuditoria_('PEAJES_CONFIG',{usuario:c.sesion.usuario},'Configuracion de peajes actualizada.');return {ok:true,peajes:clean,mensaje:'Configuración de peajes guardada.'}}
+function guardarCatalogoPeajes_(data,delegado){const c=obtenerContextoUsuario_(data);if(!c.ok)return c;if(!esGranAdministrador_(c.sesion)&&delegado!==true)return {ok:false,error:'Solo el gran administrador puede configurar peajes.'};let list=data.peajes;if(typeof list==='string'){try{list=JSON.parse(list)}catch(e){return {ok:false,error:'La lista de peajes no es válida.'}}}if(!Array.isArray(list)||!list.length||list.length>50)return {ok:false,error:'Agrega entre uno y 50 peajes.'};const seen={};const clean=[];for(const p of list){const nombre=String(p.nombre||'').trim().replace(/\s+/g,' '),key=normalizarPeaje_(nombre);if(!nombre||nombre.length>80||seen[key])return {ok:false,error:'Cada peaje debe tener un nombre único de hasta 80 caracteres.'};seen[key]=true;const concesion=String(p.concesion||'').trim(),nit=String(p.nit||'').trim(),cuentaAhorro=String(p.cuentaAhorro||'').replace(/\s/g,'');if(!concesion||concesion.length>120||!/^\d{6,20}$/.test(cuentaAhorro)||nit&&!/^[0-9.-]{5,20}$/.test(nit))return {ok:false,error:'Completa concesión y cuenta (6 a 20 dígitos); revisa el NIT.'};clean.push({nombre:nombre,concesion:concesion,nit:nit,cuentaAhorro:cuentaAhorro,activo:true})}const ss=getSpreadsheet_();let sh=ss.getSheetByName(ZIMA.SHEET_CONFIG);if(!sh)sh=ss.insertSheet(ZIMA.SHEET_CONFIG);if(!sh.getLastRow())sh.getRange(1,1,1,2).setValues([['PARAMETRO','VALOR']]);const values=sh.getRange(1,1,sh.getLastRow(),Math.max(2,sh.getLastColumn())).getValues(),index=values.findIndex(function(r){return String(r[0]||'').trim()==='CERTIFICADOS_PEAJES'});if(index<0)sh.appendRow(['CERTIFICADOS_PEAJES',JSON.stringify(clean)]);else sh.getRange(index+1,2).setValue(JSON.stringify(clean));registrarAuditoria_('PEAJES_CONFIG',{usuario:c.sesion.usuario},'Configuracion de peajes actualizada.');return {ok:true,peajes:clean,mensaje:'Configuración de peajes guardada.'}}
 
 function puedeGestionarSoporte_(s){return tienePermiso_(s,'soporte')&&(esGranAdministrador_(s)||esUsuarioSoporte_(s))}
 
@@ -1356,7 +1433,7 @@ function gestionarAccesos_(action,data){
  if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el gran administrador puede gestionar usuarios y permisos.'};
  const lock=LockService.getScriptLock();lock.waitLock(15000);
  try{
-  const sh=prepararHojaUsuarios_(getSpreadsheet_()),rows=sh.getDataRange().getValues(),headers=rows[0].map(String);
+  const sh=prepararHojaUsuarios_(getSpreadsheet_()),rows=sh.getDataRange().getValues(),headers=rows[0].map(function(h){return String(h||'').trim()});
   const index=rows.findIndex(function(r,i){return i>0&&String(r[headers.indexOf('USUARIO')]).trim().toLowerCase()===String(data.usuario||'').trim().toLowerCase()});
   const previous=index<0?null:buscarUsuario_(data.usuario);
   if(previous&&esGranAdministrador_(previous))return {ok:false,error:'La cuenta del gran administrador mantiene todos sus accesos y no puede deshabilitarse desde esta pantalla.'};
@@ -1365,21 +1442,26 @@ function gestionarAccesos_(action,data){
   const role=String(data.rol||previous&&previous.ROL||'JEFE').toUpperCase();
   if(['JEFE','COORDINADOR_RECAUDO','GRAN_ADMIN','SOPORTE'].indexOf(role)<0)return {ok:false,error:'Seleccione un perfil válido: Jefe de Recaudo, Coordinador de Recaudo, Gran Administrador o Soporte.'};
   let p=data.permisos;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){return {ok:false,error:'Permisos no válidos.'}}}
-  if(!Array.isArray(p)||p.some(function(k){return ['panel','certificados','historial','soporte','reportes','reportesConfig','tarifasFosevi','ingresoTransbank','auditoriaValores'].indexOf(k)<0}))return {ok:false,error:'Seleccione permisos válidos.'};
+  if(!Array.isArray(p)||p.some(function(k){return ['panel','certificados','historial','soporte','peajesCrear','peajesEditar','peajesEliminar','tarifasFosevi','ingresoTransbank','auditoriaValores'].indexOf(k)<0}))return {ok:false,error:'Seleccione permisos válidos.'};
   const enabled=role==='GRAN_ADMIN'||data.habilitado===true||data.habilitado==='true';
   let peajesPermitidos=data.peajesCertificados;if(typeof peajesPermitidos==='string'){try{peajesPermitidos=JSON.parse(peajesPermitidos)}catch(e){peajesPermitidos=[]}}if(!Array.isArray(peajesPermitidos))return {ok:false,error:'Seleccione los peajes autorizados.'};const catalogo=leerCatalogoPeajes_(),keysPeajes=catalogo.map(function(x){return normalizarPeaje_(x.nombre)});if(peajesPermitidos.some(function(x){return keysPeajes.indexOf(normalizarPeaje_(x))===-1}))return {ok:false,error:'Seleccione peajes activos de la configuración.'};
   if(role!=='GRAN_ADMIN'&&enabled&&!p.length)return {ok:false,error:'Seleccione al menos un acceso para habilitar la cuenta.'};
   const name=String(data.nombre||'').trim(),password=String(data.password||'');
   if(!name||!String(data.usuario||'').trim())return {ok:false,error:'Complete usuario y nombre.'};
-  if((!previous||password)&&password.length<6)return {ok:false,error:'La contraseña debe tener al menos 6 caracteres.'};
+  if((!previous||password)&&password.length<12)return {ok:false,error:'La contraseña debe tener al menos 12 caracteres.'};
   if(role!=='GRAN_ADMIN'&&enabled&&p.indexOf('certificados')!==-1&&!peajesPermitidos.length)return {ok:false,error:'Asigna al menos un peaje a quien puede generar certificados.'};
   const item=Object.assign({},previous||{ID:Utilities.getUuid(),USUARIO:String(data.usuario).trim(),FECHA_CREACION:new Date(),PEAJE:'TODOS',ESTADO:'ACTIVO'},
    {NOMBRE:name,ROL:role,ESTADO:enabled?'ACTIVO':(previous&&previous.ESTADO||'ACTIVO'),HABILITADO_CERTIFICADOS:enabled?'SI':'NO',PERMISOS_CERTIFICADOS:JSON.stringify(p),PEAJES_CERTIFICADOS:JSON.stringify(peajesPermitidos)});
   if(password){item.CONTRASENA=hashContrasena_(password);item.FECHA_CAMBIO_CONTRASENA=new Date()}
   const values=headers.map(function(k){const v=item[k]==null?'':item[k];return typeof v==='string'&&/^[=+@-]/.test(v)?"'"+v:v});
   if(previous)sh.getRange(index+1,1,1,headers.length).setValues([values]);else sh.appendRow(values);
+  SpreadsheetApp.flush();
+  const confirmado=buscarUsuario_(item.USUARIO);
+  if(!confirmado||String(confirmado.HABILITADO_CERTIFICADOS)!==item.HABILITADO_CERTIFICADOS||String(confirmado.PERMISOS_CERTIFICADOS)!==item.PERMISOS_CERTIFICADOS||String(confirmado.PEAJES_CERTIFICADOS)!==item.PEAJES_CERTIFICADOS||String(confirmado.ROL)!==item.ROL){
+   return {ok:false,error:'No se pudo verificar el guardado de los permisos en la hoja USUARIOS. Actualiza la lista antes de volver a guardar.'};
+  }
   registrarAuditoria_(previous?'USER_PERMISSIONS':'USER_CREATED',{usuario:c.sesion.usuario},'Accesos de '+item.USUARIO+': '+p.join(', ')+'; habilitado: '+enabled);
-  return {ok:true,mensaje:'Usuario y permisos guardados.'};
+  return {ok:true,verificado:true,usuario:{USUARIO:confirmado.USUARIO,NOMBRE:confirmado.NOMBRE,ROL:confirmado.ROL,habilitado:cuentaHabilitada_(confirmado),permisos:permisosCertificados_(confirmado),peajesCertificados:peajesPermitidosUsuario_(confirmado),granAdmin:esGranAdministrador_(confirmado)},mensaje:'Permisos guardados y verificados en la hoja en línea.'};
  }finally{lock.releaseLock()}
 }
 
@@ -1699,6 +1781,7 @@ function listarNotificaciones_(data) {
   CERTIFICADO_RECAUDO:['Certificado creado','certificados','historial'],
   CERTIFICADO_RECAUDO_CORREGIDO:['Certificado corregido','certificados','historial'],
   CERTIFICADO_RECAUDO_ANULADO:['Certificado anulado','certificados','historial'],
+  CERTIFICADO_RECAUDO_ELIMINADO:['Certificado eliminado definitivamente','certificados','historial'],
   USER_CREATED:['Usuario creado','usuarios'],USER_PERMISSIONS:['Usuarios y permisos actualizados','usuarios'],
   REPORT_EDIT_ACCESS:['Configuración de reportes actualizada','reportesConfig','reportes'],
   FOSEVI_RATE:['Tarifa FOSEVI actualizada','tarifasFosevi','ingresoTransbank'],
@@ -2279,6 +2362,7 @@ function obtenerUsuario_() {
 }
 
 function getSpreadsheet_() {
+  if(ZIMA_SPREADSHEET_RUNTIME_)return ZIMA_SPREADSHEET_RUNTIME_;
 
   const id =
     PropertiesService
@@ -2296,9 +2380,10 @@ function getSpreadsheet_() {
 
   try {
 
-    return SpreadsheetApp.openById(
+    ZIMA_SPREADSHEET_RUNTIME_ = SpreadsheetApp.openById(
       id
     );
+    return ZIMA_SPREADSHEET_RUNTIME_;
 
   } catch (e) {
 
@@ -2413,10 +2498,11 @@ function peajesCertificado_(valor) {
 
 function siguienteConsecutivoRecaudo_(existentes) {
   const props=PropertiesService.getScriptProperties();
+  if(!existentes.length){props.setProperty('CERTIFICADO_RECAUDO_CONSECUTIVO','1');return 'CR-001';}
   const max=existentes.reduce(function(n,c) {const m=String(c.ID||'').match(/^CR-(\d+)$/);return m?Math.max(n,Number(m[1])):n;},Number(props.getProperty('CERTIFICADO_RECAUDO_CONSECUTIVO')||0));
   const next=max+1;
   props.setProperty('CERTIFICADO_RECAUDO_CONSECUTIVO',String(next));
-  return 'CR-'+String(next).padStart(4,'0');
+  return 'CR-'+String(next).padStart(3,'0');
 }
 
 function esGranAdministrador_(s){
@@ -2428,16 +2514,12 @@ function esGranAdministrador_(s){
 }
 
 function permisosCertificados_(u){
- const todos=['panel','certificados','historial','soporte','reportes','reportesConfig','tarifasFosevi','ingresoTransbank','auditoriaValores','usuarios'];if(esGranAdministrador_(u))return todos;
+ const todos=['panel','certificados','historial','soporte','peajesCrear','peajesEditar','peajesEliminar','tarifasFosevi','ingresoTransbank','auditoriaValores','usuarios'];if(esGranAdministrador_(u))return todos;
  let p=u.PERMISOS_CERTIFICADOS||u.permisos||[];if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p=[]}}
- return Array.isArray(p)?todos.filter(function(k){return k!=='usuarios'&&p.indexOf(k)!==-1}):[];
+ return Array.isArray(p)?todos.filter(function(k){return k!=='usuarios'&&(k!=='auditoriaValores'||esAdministradorValores_(u))&&p.indexOf(k)!==-1}):[];
 }
 
-function permisosEdicionReportes_(u){
- const todos=['turno','dia','mes','anio'];
- if(esGranAdministrador_(u))return todos;
- return leerConfiguracionEdicionReportes_();
-}
+function permisosEdicionReportes_(u){return []}
 
 function leerConfiguracionEdicionReportes_(){
  const validos=['turno','dia','mes','anio'];
@@ -2527,7 +2609,7 @@ function guardarValorDiario_(data){
 function listarAuditoriaValores_(data){
  const c=obtenerContextoUsuario_(data);if(!c.ok)return c;if(!tienePermiso_(c.sesion,'auditoriaValores'))return {ok:false,error:'Tu cuenta no tiene permiso para consultar la auditoría de valores.'};
  const sh=getSpreadsheet_().getSheetByName(ZIMA.SHEET_AUDITORIA);if(!sh||sh.getLastRow()<2)return {ok:true,rows:[]};
- const start=Math.max(2,sh.getLastRow()-999),rows=sh.getRange(start,1,sh.getLastRow()-start+1,7).getValues().reverse().filter(function(r){return ['FOSEVI_RATE','DAILY_VALUES'].indexOf(String(r[1]||''))!==-1}).map(function(r){return {fecha:r[0] instanceof Date?r[0].toISOString():String(r[0]||''),accion:String(r[1]||''),id:String(r[2]||''),periodo:String(r[3]||''),usuario:String(r[4]||''),detalle:String(r[5]||'')}});
+ const start=Math.max(2,sh.getLastRow()-999),rows=sh.getRange(start,1,sh.getLastRow()-start+1,7).getValues().reverse().filter(function(r){return ['FOSEVI_RATE','DAILY_VALUES','CERTIFICADO_RECAUDO','CERTIFICADO_RECAUDO_CORREGIDO','CERTIFICADO_RECAUDO_ANULADO','CERTIFICADO_RECAUDO_ELIMINADO','INFORME_DIARIO'].indexOf(String(r[1]||''))!==-1}).map(function(r){return {fecha:r[0] instanceof Date?r[0].toISOString():String(r[0]||''),accion:String(r[1]||''),id:String(r[2]||''),periodo:String(r[3]||''),usuario:String(r[4]||''),detalle:String(r[5]||'')}});
  return {ok:true,rows:rows};
 }
 
@@ -2590,7 +2672,8 @@ function guardarInformeDiario_(data){
 
 function cuentaHabilitada_(u){return esGranAdministrador_(u)||(['JEFE','COORDINADOR_RECAUDO','SOPORTE'].indexOf(String(u.ROL||u.rol||'').trim().toUpperCase())!==-1&&String(u.HABILITADO_CERTIFICADOS||'').toUpperCase()==='SI')}
 
-function tienePermiso_(s,p){return esGranAdministrador_(s)||permisosCertificados_(s).indexOf(p)!==-1}
+function tienePermiso_(s,p){if(p==='reportes'||p==='reportesConfig')return false;if(p==='auditoriaValores'&&!esAdministradorValores_(s))return false;return esGranAdministrador_(s)||permisosCertificados_(s).indexOf(p)!==-1}
+function esAdministradorValores_(s){return esGranAdministrador_(s)||['ADMIN','ADMINISTRADOR'].indexOf(String(s&&(s.rol||s.ROL)||'').toUpperCase())!==-1}
 
 function autenticarUsuarioBase_(
   usuario,
@@ -2928,15 +3011,15 @@ function autenticarUsuarioBase_(
 
 /* Configuración compartida: fuente única en las propiedades de Apps Script. */
 function leerConfiguracionSistema_(){
- const defaults={name:'CERTISOFZIMA',version:'3.3.0',description:'GESTIÓN DE CERTIFICADOS',logoUrl:'',font:'original',textScale:100,printEnabled:false,updatedAt:''};
+ const defaults={name:'CERTISOFZIMA',version:'4.1.0',description:'GESTIÓN DE CERTIFICADOS',logoUrl:'',font:'original',textScale:100,printEnabled:false,updatedAt:''};
  const sh=getSpreadsheet_().getSheetByName(ZIMA.SHEET_CONFIG);
  if(sh&&sh.getLastRow()){
   const rows=sh.getRange(1,1,sh.getLastRow(),2).getValues();
   const row=rows.find(function(r){return String(r[0])==='SYSTEM_SETTINGS'});
-  if(row&&row[1])return Object.assign(defaults,JSON.parse(String(row[1])));
+  if(row&&row[1]){const saved=Object.assign(defaults,JSON.parse(String(row[1])));if(['3.1.0','3.3.0','3.3.1'].indexOf(String(saved.version))!==-1)saved.version=ZIMA.VERSION;return saved;}
  }
  const raw=PropertiesService.getScriptProperties().getProperty('ZIMA_SYSTEM_SETTINGS');
- return raw?Object.assign(defaults,JSON.parse(raw)):defaults;
+ if(!raw)return defaults;const saved=Object.assign(defaults,JSON.parse(raw));if(['3.1.0','3.3.0','3.3.1'].indexOf(String(saved.version))!==-1)saved.version=ZIMA.VERSION;return saved;
 }
 function obtenerConfiguracionSistema_(data){
  const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
@@ -2978,4 +3061,77 @@ function autorizarImpresionCertificado_(data){
  if(!record)return {ok:false,error:"Certificado no disponible o sin acceso a sus peajes."};
  registrarAuditoria_("CERTIFICADO_PRINT",{id:record.id,usuario:c.sesion.usuario},"Impresion de certificado autorizada.");
  return {ok:true,certificado:record};
+}
+
+function consultarGestionPeajes_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ if(!['peajesCrear','peajesEditar','peajesEliminar'].some(function(p){return tienePermiso_(c.sesion,p)}))return {ok:false,error:'No tienes permiso para gestionar peajes.'};
+ return {ok:true,peajes:leerCatalogoPeajes_()};
+}
+function gestionarPeaje_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ const permiso={crear:'peajesCrear',editar:'peajesEditar',eliminar:'peajesEliminar'}[data.operacion];
+ if(!permiso||!tienePermiso_(c.sesion,permiso))return {ok:false,error:'No tienes permiso para esta operacion sobre peajes.'};
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  const list=leerCatalogoPeajes_(),key=normalizarPeaje_(data.nombreOriginal||''),index=list.findIndex(function(p){return normalizarPeaje_(p.nombre)===key});
+  if(data.operacion!=='crear'&&index<0)return {ok:false,error:'El peaje ya no existe. Actualiza la lista.'};
+  if(data.operacion!=='crear'&&JSON.stringify(data.original)!==JSON.stringify(list[index]))return {ok:false,error:'Otra persona modifico este peaje. Actualiza la lista antes de continuar.'};
+  if(data.operacion==='eliminar'){
+   if(list.length===1)return {ok:false,error:'Debe conservarse al menos un peaje.'};
+   list.splice(index,1);
+  }else{
+   const input=data.peaje||{},item={nombre:input.nombre,concesion:input.concesion,nit:input.nit,cuentaAhorro:input.cuentaAhorro,activo:true};
+   if(data.operacion==='crear')list.push(item);else list[index]=item;
+  }
+  return guardarCatalogoPeajes_(Object.assign({},data,{peajes:list}),true);
+ }finally{lock.releaseLock()}
+}
+
+/* Mantenimiento compartido, con horario de Colombia y excepción administrativa. */
+function leerMantenimiento_(){
+ const raw=PropertiesService.getScriptProperties().getProperty('ZIMA_MAINTENANCE');
+ return raw?JSON.parse(raw):{mode:'off',start:'',end:'',updatedAt:''};
+}
+function estadoMantenimiento_(now){
+ const c=leerMantenimiento_(),time=now==null?Date.now():now;
+ return {active:c.mode!=='off'&&time>=Date.parse(c.start)&&time<Date.parse(c.end),mode:c.mode,start:c.start,end:c.end,serverNow:time};
+}
+function consultarMantenimiento_(data){
+ let bypass=false;
+ if(data.token||data.sessionToken||data.sesion){const c=obtenerContextoUsuario_(data);bypass=c.ok&&esGranAdministrador_(c.sesion)}
+ return Object.assign({ok:true,bypass:bypass},estadoMantenimiento_());
+}
+function configuracionMantenimiento_(data){
+ const c=obtenerContextoUsuario_(data);if(!c.ok)return c;
+ if(!esGranAdministrador_(c.sesion))return {ok:false,error:'Solo el Gran Administrador puede configurar el mantenimiento.'};
+ return {ok:true,config:leerMantenimiento_(),status:estadoMantenimiento_()};
+}
+function bloqueoMantenimiento_(data,action){
+ if(['login','logout','sesion','identidadsistema','temaaniversario'].indexOf(action)!==-1)return null;
+ if(!estadoMantenimiento_().active)return null;
+ const c=obtenerContextoUsuario_(data);
+ return c.ok&&esGranAdministrador_(c.sesion)?null:{ok:false,code:'MAINTENANCE',error:'El sistema está en mantenimiento. Espera a que finalice para continuar.'};
+}
+function guardarMantenimiento_(data){
+ const context=obtenerContextoUsuario_(data);if(!context.ok)return context;
+ if(!esGranAdministrador_(context.sesion))return {ok:false,error:'Solo el Gran Administrador puede configurar el mantenimiento.'};
+ const input=data.config||{},mode=String(input.mode||'');
+ if(['off','now','scheduled'].indexOf(mode)===-1)return {ok:false,error:'Selecciona un modo de mantenimiento válido.'};
+ function parseLocal(value){
+  const s=String(value||'');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s))return NaN;
+  const n=Date.parse(s+':00-05:00');
+  return Number.isFinite(n)&&new Date(n-5*3600000).toISOString().slice(0,16)===s?n:NaN;
+ }
+ const now=Date.now(),start=mode==='now'?now:parseLocal(input.start),end=parseLocal(input.end);
+ if(mode!=='off'&&(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end<=now||mode==='scheduled'&&start<=now))return {ok:false,error:'Revisa las fechas y horas de Colombia. El fin debe ser posterior al inicio y a la hora actual; el inicio programado debe estar en el futuro.'};
+ const lock=LockService.getScriptLock();lock.waitLock(15000);
+ try{
+  const previous=leerMantenimiento_();
+  if(String(data.revision||'')!==String(previous.updatedAt||''))return {ok:false,error:'Otro administrador cambió el mantenimiento. Consulta la configuración actual.'};
+  const config={mode:mode,start:mode==='off'?'':new Date(start).toISOString(),end:mode==='off'?'':new Date(end).toISOString(),updatedAt:new Date(now).toISOString()};
+  PropertiesService.getScriptProperties().setProperty('ZIMA_MAINTENANCE',JSON.stringify(config));
+  registrarAuditoria_('MAINTENANCE',{usuario:context.sesion.usuario},'Modo '+mode+(mode==='off'?'':' desde '+config.start+' hasta '+config.end));
+  return {ok:true,config:config,status:estadoMantenimiento_()};
+ }finally{lock.releaseLock()}
 }

@@ -118,6 +118,9 @@
    const manualLabel=document.createElement('span');manualLabel.className='cert-menu-label';manualLabel.textContent='Manual de uso';manual.append(manualIcon,manualLabel);nav.append(manual);
   });
   document.querySelectorAll('.sidebar').forEach(function(menu){
+   let brand=menu.querySelector('.brand-block');
+   if(!brand){const copy=menu.querySelector('.brand-copy');brand=document.createElement('div');brand.className='brand-block cert-menu-brand';const mark=document.createElement('div');mark.className='brand-mark';const logo=document.createElement('img');logo.className='zima-menu-logo';logo.src='img/logo-zima-menu.png';logo.alt='CERTISOFZIMA';mark.append(logo);if(copy){copy.parentNode.insertBefore(brand,copy);brand.append(mark,copy)}else{const name=document.createElement('div'),strong=document.createElement('strong'),caption=document.createElement('span');name.className='brand-copy';strong.textContent='CERTISOFZIMA';caption.textContent='GESTIÓN DE CERTIFICADOS';name.append(strong,caption);brand.append(mark,name);menu.prepend(brand)}}
+   if(!brand.querySelector('img')){const mark=document.createElement('div');mark.className='brand-mark';const logo=document.createElement('img');logo.className='zima-menu-logo';logo.src='img/logo-zima-menu.png';logo.alt='CERTISOFZIMA';mark.append(logo);brand.prepend(mark)}
    const logout=menu.querySelector('#logout');if(logout){logout.classList.add('cert-menu-logout');logout.innerHTML=ZimaUI.icon('box-arrow-right')+'<span>Cerrar sesión</span>'}
    let profile=menu.querySelector('.cert-menu-profile');if(!profile){profile=document.createElement('section');profile.className='cert-menu-profile';const avatar=document.createElement('div');avatar.className='cert-menu-avatar';avatar.setAttribute('aria-hidden','true');avatar.innerHTML='<svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="10"/><path d="M5 43c1-11 8-17 19-17s18 6 19 17c-5 3-12 4-19 4S10 46 5 43z"/></svg>';const name=document.createElement('strong');name.className='cert-menu-user';const access=document.createElement('small');access.className='cert-menu-access';profile.append(avatar,name,access);menu.prepend(profile)}
    profile.querySelector('.cert-menu-user').textContent=menuUser;profile.querySelector('.cert-menu-access').textContent='Acceso actual · '+now;
@@ -171,7 +174,7 @@
  window.ZimaAccess={ready,puede,api,get usuario(){return current}};
  document.addEventListener('zima:periodos',event=>{current.permisosEdicionReportes=event.detail;navigation()});
  function startSessionGuard(){
-  const key='ZIMA_ACTIVITY_'+session.token,limit=300000;
+  const key='ZIMA_ACTIVITY_'+session.token;
   const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
   const write=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
   let last=Number(read(key))||Date.now(),sent=Date.now(),written=last,ending=false,pinging=false,notice,noticeText,noticeButton,noticeKind='';
@@ -219,10 +222,6 @@
   function check(){
    if(ending||switchSession())return false;
    const shared=Number(read(key));if(Number.isFinite(shared)&&shared>last)last=shared;
-   const remaining=limit-(Date.now()-last);
-   if(remaining<=0){expire('La sesión terminó tras 5 minutos sin actividad. Inicia sesión para continuar.');return false}
-   if(remaining<=30000)showNotice('idle','Tu sesión se cerrará en '+Math.ceil(remaining/1000)+' segundos por inactividad. Pulsa «Seguir trabajando» para continuar.');
-   else if(noticeKind==='idle')hideNotice();
    void heartbeat();return true;
   }
   function activity(event,fromNotice=false){

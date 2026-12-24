@@ -17,14 +17,12 @@ function fixture(){
  for(const type of ['pointermove','input','scroll','wheel'])assert(f.events[type][0].options.capture,'Internal events are captured even when they do not bubble');
  for(let i=0;i<72;i++){f.advance(10000);await f.activity(['pointermove','input','scroll'][i%3]);f.tick();await f.flush()}
  assert.equal(f.redirects.length,0,'Working for 12 minutes must not trigger inactivity logout');assert(f.calls.filter(c=>c==='sesion').length>=10);
- f=fixture();f.advance(270000);f.tick();assert(f.body.children[0].children[0].textContent.includes('30 segundos'));
- f.body.children[0].children[1].events.click({isTrusted:true});await f.flush();assert(f.body.children[0].hidden);f.advance(299999);f.tick();assert.equal(f.redirects.length,0);f.advance(1);f.tick();assert.equal(f.redirects.length,1);assert(f.localReasons.get('ZIMA_LOGOUT_REASON').includes('5 minutos'));f.tick();assert.equal(f.clears,1);
  for(const failure of [{ok:false,error:'Servicio temporalmente no disponible'},new Error('Sin red')]){
   f=fixture();f.response=failure;f.advance(46000);await f.activity();await f.flush();assert.equal(f.redirects.length,0,'Network or generic service failure must not log out');assert.equal(f.clears,0);
   f.response={ok:true};f.advance(46000);await f.activity();await f.flush();assert(f.body.children[0].hidden,'Recovered connection clears the warning');
  }
  f=fixture();f.response={ok:false,error:'La sesión ha expirado. Inicie sesión nuevamente.'};f.advance(46000);await f.activity();await f.flush();assert.equal(f.redirects.length,1,'A confirmed invalid session is revoked');
  f=fixture();const next=JSON.stringify({token:'new-session'});f.data.set('ZIMA360_SESION',next);f.windowEvents.storage({key:'ZIMA360_SESION',newValue:next});assert.equal(f.reloads,1);assert.equal(f.clears,0);assert.equal(f.data.get('ZIMA360_SESION'),next);assert(!f.calls.includes('logout'));
- f=fixture();f.data.delete('ZIMA_ACTIVITY_original');f.tick();assert.equal(f.redirects.length,0,'Missing activity key alone is not a logout');
- console.log('OK: activity beyond five minutes, internal scroll/input, idle warning and continuation, network recovery, confirmed expiry and cross-tab session protection.');
+ f=fixture();f.advance(3600000);f.tick();assert.equal(f.redirects.length,0,'An hour without activity must not trigger logout');
+ console.log('OK: activity beyond five minutes, internal scroll/input, network recovery, confirmed expiry and cross-tab session protection.');
 })().catch(error=>{console.error(error);process.exitCode=1});
