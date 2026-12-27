@@ -1,6 +1,7 @@
 ﻿const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ExcelJS=require('./assets/vendor/exceljs.min.js');
 const ctx=vm.createContext({ExcelJS,Date,ZimaCertificados:require('./certificados-core.js'),document:{addEventListener(){}}});
+vm.runInContext(fs.readFileSync(__dirname+'/informes-excel.js','utf8'),ctx);
 vm.runInContext(fs.readFileSync(__dirname+'/certificados-manual.js','utf8'),ctx);
 (async()=>{
  const empty=new Map(),item={fecha:'2026-12-18',peaje:'Fragua',totalEntregado:100,totalIpRev:20};
@@ -43,8 +44,55 @@ vm.runInContext(fs.readFileSync(__dirname+'/certificados-manual.js','utf8'),ctx)
  daily.getCell('K26').value=0;assert.equal(ctx.extraerTotalesInforme(daily).totalIpRev,95198300);
  daily.getCell('K13').value=0;assert.equal(ctx.extraerTotalesInforme(daily).totalIpRev,95175500);
  daily.getCell('K12').value=0;assert.equal(ctx.extraerTotalesInforme(daily).totalIpRev,0);
- daily.getCell('K13').value={formula:'A99'};assert.throws(()=>ctx.extraerTotalesInforme(daily),/importe unico/);
+ daily.getCell('K12').value=95175500;
+ for(const empty of [null,'','—','-', {formula:'A99'}]){
+  daily.getCell('K13').value=empty;
+  const result=ctx.extraerTotalesInforme(daily);
+  assert.equal(result.totalIpRev,95175500);assert.match(result.avisoEspeciales,/Solo REV/);
+ }
+ daily.getCell('K13').value='valor incorrecto';assert.throws(()=>ctx.extraerTotalesInforme(daily),/importe unico/);
  daily.getCell('K13').value=100;daily.getCell('B27').value='Especiales REV';daily.getCell('K27').value=200;assert.throws(()=>ctx.extraerTotalesInforme(daily),/una sola fila/);
- daily.getCell('B27').value=null;daily.getCell('B13').value=null;assert.throws(()=>ctx.extraerTotalesInforme(daily),/una sola fila/);
+ daily.getCell('B27').value=null;daily.getCell('B13').value=null;assert.equal(ctx.extraerTotalesInforme(daily).totalIpRev,95175500);
+ daily.getCell('B12').value=null;
+ assert.equal(ctx.extraerTotalesInforme(daily).totalIpRev,0);
+ daily.getCell('B13').value='Especiales REV';
+ assert.equal(ctx.extraerTotalesInforme(daily).totalIpRev,100);
+ daily.getCell('B12').value='REV';
+ for(const empty of [null,'','—','-', {formula:'A99'}]){
+  daily.getCell('K12').value=empty;daily.getCell('K13').value=empty;
+  const result=ctx.extraerTotalesInforme(daily);
+  assert.equal(result.totalIpRev,0);assert.equal(result.totalEntregado,57334600);
+  assert.match(result.avisoEspeciales,/IP\/REV en/);
+  if(empty?.formula)assert.match(result.avisoEspeciales,/fórmulas/);
+ }
+ daily.getCell('K12').value='texto inválido';assert.throws(()=>ctx.extraerTotalesInforme(daily),/importe unico/);
+ daily.getCell('K12').value=null;
+ daily.getCell('K25').value=null;assert.throws(()=>ctx.extraerTotalesInforme(daily),/importe unico|una sola fila/);
+ // Carga directa en Certificados con un Excel sin ninguna de las dos filas.
+ const simple=new ExcelJS.Workbook(),first=simple.addWorksheet('Diario');
+ first.getCell('A1').value='PEAJE FRAGUA - RECAUDO DIARIO';
+ first.getCell('A2').value='2026-12-18';
+ first.getCell('A3').value='Total efectivo entregado a la transportadora de valores';
+ first.getCell('B3').value=57334600;
+ const archivo=await simple.xlsx.writeBuffer();
+ const nodes={},get=id=>nodes[id]??={value:''};
+ Object.assign(ctx,{$:get,catalogoPeajes:[{nombre:'Fragua'}],ZimaAccess:{puede:()=>false},
+  establecerPeajesSeleccionados(){},cargarResumenSistema:async()=>{},invalidarActual(){},
+  pintarInformesCargados(){},actualizarResumen(){},avisoComparacion:m=>get('mensaje').value=m});
+ ctx.document.querySelectorAll=()=>[];
+ get('informePeajeFile').files=[{name:'Diario.xlsx',size:archivo.length,arrayBuffer:async()=>archivo}];
+ await ctx.cargarTotalesInforme();
+ const imported=vm.runInContext('[...informesCargados.values()][0]',ctx);
+ assert.equal(imported?.totalIpRev,0,get('mensaje').value);
+ assert.equal(imported.totalEntregado,57334600);
+ assert.match(get('mensaje').value,/IP\/REV en/);
+ const dias=ctx.agruparCarpetasInforme(['DIA 10/a.xlsx','DIA 01/turno/a.xlsx','DIA 01/turno/b.xlsx','DIA 04/c.XLSX','DIA 03/~$tmp.xlsx','DIA 03/test.pdf'].map(path=>({name:path.split('/').pop(),webkitRelativePath:'DICIEMBRE 2026/'+path})));
+ assert.deepEqual(Array.from(dias,([key,files])=>[key,files.length]),[['DICIEMBRE 2026/DIA 01',2],['DICIEMBRE 2026/DIA 04',1],['DICIEMBRE 2026/DIA 10',1]]);
+ const file=name=>({isFile:true,name,file:done=>done({name})});
+ const folder=(...groups)=>({isDirectory:true,createReader:()=>({readEntries:done=>done(groups.shift()||[])})});
+ const nested=folder([file('uno.xlsx'),file('otro.txt')],[folder([file('~$temporal.xlsx'),file('dos.XLSX')])]);
+ const selected=await ctx.informesArrastrados({items:[{webkitGetAsEntry:()=>nested}]});
+ assert.deepEqual(Array.from(selected,f=>f.name),['uno.xlsx','dos.XLSX']);
+ console.log('OK: REV y Especiales REV opcionales, efectivo obligatorio, carpetas anidadas y exclusión de temporales.');
  console.log('OK: carga XLSX con encabezados y peajes combinados vacios, formulas, fechas, texto enriquecido y cero.');
 })().catch(e=>{console.error(e);process.exitCode=1});

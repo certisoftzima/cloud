@@ -1,7 +1,7 @@
 (async function(){
   if (!await ZimaAccess.ready) return;
   'use strict';
-  const API_URL='https://script.google.com/macros/s/AKfycbxFim-aVtqUTW-AkVCWFKkA9KYt5i38BBfV--xLh59UK13lMNKb86a8yG7QKFHCr8JbSg/exec';
+  const API_URL=ZimaUI.apiUrl;
   const $=id=>document.getElementById(id);
   const esc=ZimaUI.escapeHtml;
   const session=ZimaUI.getSupportSession();

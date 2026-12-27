@@ -1,7 +1,7 @@
-(async function(){
+async function iniciarSistemaAdmin(root,onSaved){
  'use strict';
  if(!await ZimaAccess.ready||!ZimaAccess.usuario.granAdmin)return;
- const form=document.getElementById('systemSettingsForm'),fields=document.getElementById('systemSettingsFields'),notice=document.getElementById('settingsNotice'),retry=document.getElementById('settingsRetry'),preview=document.getElementById('settingsPreview'),fileInput=document.getElementById('systemLogoFile'),logoStatus=document.getElementById('systemLogoStatus');
+ const form=root.getElementById('systemSettingsForm'),fields=root.getElementById('systemSettingsFields'),notice=root.getElementById('settingsNotice'),retry=root.getElementById('settingsRetry'),preview=root.getElementById('settingsPreview'),fileInput=root.getElementById('systemLogoFile'),logoStatus=root.getElementById('systemLogoStatus');
  let revision='',saving=false,processing=false,logoUrl='';
  const defaults={name:'CERTISOFZIMA',version:'4.1.0',description:'GESTIÓN DE CERTIFICADOS',font:'original',textScale:100,printEnabled:false,logoUrl:'',updatedAt:''};
  const values=()=>({...Object.fromEntries(['name','version','description','font','textScale'].map(key=>[key,form.elements[key].value])),logoUrl,printEnabled:form.elements.printEnabled.checked});
@@ -25,8 +25,9 @@
   }finally{URL.revokeObjectURL(url)}
  }
  fileInput.addEventListener('change',async()=>{const file=fileInput.files[0];if(!file)return;processing=true;fields.disabled=true;logoStatus.textContent='Preparando imagen…';try{logoUrl=await prepareLogo(file);logoStatus.textContent='Imagen lista. Pulsa Guardar en la nube para aplicarla.'}catch(e){logoStatus.textContent=e.message;fileInput.value=''}finally{processing=false;fields.disabled=false;showPreview()}});
- document.getElementById('systemLogoReset').addEventListener('click',()=>{logoUrl='';fileInput.value='';logoStatus.textContent='Logo original seleccionado. Guarda para aplicar el cambio.';showPreview()});
+ root.getElementById('systemLogoReset').addEventListener('click',()=>{logoUrl='';fileInput.value='';logoStatus.textContent='Logo original seleccionado. Guarda para aplicar el cambio.';showPreview()});
  form.addEventListener('input',showPreview);retry.addEventListener('click',load);
- form.addEventListener('submit',async event=>{event.preventDefault();if(saving||processing||!form.reportValidity())return;const config=values();saving=true;fields.disabled=true;notice.textContent='Guardando en la nube…';notice.classList.remove('error');try{const r=await ZimaAccess.api('guardarconfiguracionsistema',{config,revision},true);if(!r.ok)throw Error(r.error);fields.disabled=false;fill(r.config);window.ZimaSystemSettings?.apply(r.config);notice.textContent='Configuración y logo guardados en la nube.'}catch(e){notice.textContent=e.message+' Consulta nuevamente la nube antes de reintentar.';notice.classList.add('error');fields.disabled=true;retry.hidden=false}finally{saving=false}});
- document.getElementById('logout').addEventListener('click',()=>ZimaUI.confirmLogout());fill(defaults);await load();
-})();
+ form.addEventListener('submit',async event=>{event.preventDefault();if(saving||processing||!form.reportValidity())return;const config=values();saving=true;fields.disabled=true;notice.textContent='Guardando en la nube…';notice.classList.remove('error');try{const r=await ZimaAccess.api('guardarconfiguracionsistema',{config,revision},true);if(!r.ok)throw Error(r.error);fields.disabled=false;fill(r.config);window.ZimaSystemSettings?.apply(r.config);onSaved?.();notice.textContent='Configuración y logo guardados en la nube.'}catch(e){notice.textContent=e.message+' Consulta nuevamente la nube antes de reintentar.';notice.classList.add('error');fields.disabled=true;retry.hidden=false}finally{saving=false}});
+ if(root===document)root.getElementById('logout').addEventListener('click',()=>ZimaUI.confirmLogout());fill(defaults);await load();
+}
+if(!document.currentScript?.hasAttribute('data-inline'))iniciarSistemaAdmin(document);

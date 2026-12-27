@@ -1,12 +1,12 @@
-(async function(){
+async function iniciarValoresAdmin(root,page){
  'use strict';
  if(!await ZimaAccess.ready)return;
- const $=id=>document.getElementById(id),esc=ZimaUI.escapeHtml;
+ const $=id=>root.getElementById(id),esc=ZimaUI.escapeHtml;
  const money=value=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(value)||0);
  const show=(message,error=false)=>{$('status').textContent=message;$('status').classList.toggle('error',error)};
  const api=(action,data={},write=false)=>ZimaAccess.api(action,data,write);
  const logout=$('logout');if(logout)logout.addEventListener('click',()=>ZimaUI.confirmLogout());
- const page=document.body.dataset.page;
+
  if(page==='tarifas'){
   const form=$('rateForm');
   async function load(){const r=await api('tarifasfosevi');if(!r.ok)throw Error(r.error);$('rateRows').innerHTML=r.rows.length?r.rows.map(x=>`<tr><td>${x.anio}</td><td class="numeric">${money(x.valorPorVehiculo)}</td><td>${esc(x.actualizadoPor||'—')}</td><td>${x.actualizadoEn?new Date(x.actualizadoEn).toLocaleString('es-CO'):'—'}</td><td><button class="edit-row" type="button" data-edit="${x.anio}" data-value="${x.valorPorVehiculo}">Editar</button></td></tr>`).join(''):'<tr><td class="admin-empty" colspan="5">Aún no hay tarifas registradas.</td></tr>'}
@@ -26,7 +26,9 @@
   form.addEventListener('submit',async e=>{e.preventDefault();const b=$('saveDaily');b.disabled=true;show('Guardando valores…');try{const r=await api('guardarvalordiario',{fecha:$('date').value,peaje:$('toll').value,vehiculos:$('vehicles').value,valorTransbank:$('transbank').value},true);if(!r.ok)throw Error(r.error);show(r.mensaje+` FOSEVI calculado: ${money(r.row.totalFosevi)}.`);form.reset();showPreview();await load()}catch(x){show(x.message,true)}finally{b.disabled=false}});
  }
  if(page==='auditoria'){
+  const printAudit=$('printAudit'),auditIssued=$('auditIssued');
   printAudit.onclick=()=>window.print();auditIssued.textContent='CERTISOFZIMA · Auditoría administrativa · Consultado: '+new Date().toLocaleString('es-CO');
   try{const r=await api('auditoriavalores');if(!r.ok)throw Error(r.error);$('auditRows').innerHTML=r.rows.length?r.rows.map(x=>`<tr><td>${x.fecha?new Date(x.fecha).toLocaleString('es-CO'):'—'}</td><td>${esc(({FOSEVI_RATE:'Tarifa FOSEVI',DAILY_VALUES:'Valores diarios',CERTIFICADO_RECAUDO:'Certificado emitido',CERTIFICADO_RECAUDO_CORREGIDO:'Certificado corregido',CERTIFICADO_RECAUDO_ANULADO:'Certificado anulado',INFORME_DIARIO:'Informe Excel guardado'})[x.accion]||x.accion)}</td><td>${esc(x.usuario||'—')}</td><td>${esc(x.periodo||x.id||'—')}</td><td>${esc(x.detalle||'')}</td></tr>`).join(''):'<tr><td class="admin-empty" colspan="5">Aún no hay ajustes o ingresos para mostrar.</td></tr>'}catch(e){show(e.message,true)}
  }
-})();
+}
+if(!document.currentScript?.hasAttribute('data-inline'))iniciarValoresAdmin(document,document.body.dataset.page);

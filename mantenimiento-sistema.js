@@ -5,7 +5,7 @@
  const preview=isMaintenance&&new URLSearchParams(location.search).get('vista')==='previa';
  let timer,busy=false,offset=0,status;
  const token=()=>{try{return JSON.parse(localStorage.getItem('ZIMA360_SESION')||'{}').token||''}catch(e){return ''}};
- const apiUrl=()=>window.ZimaUI?.apiUrl||localStorage.getItem('ZIMA_API_URL')||'https://script.google.com/macros/s/AKfycbxFim-aVtqUTW-AkVCWFKkA9KYt5i38BBfV--xLh59UK13lMNKb86a8yG7QKFHCr8JbSg/exec';
+ const apiUrl=()=>window.ZimaUI?.apiUrl||'https://script.google.com/macros/s/AKfycbzNLnNDqfkRyyWIrjbAtlkKGtsLLcvZv2txWseLL5ehYaNqQSf2nuQzxAoeSeLHl4qzmw/exec';
  function read(){return new Promise((resolve,reject)=>{
   const cb='__maintenance_'+Date.now()+'_'+Math.random().toString(36).slice(2),script=document.createElement('script');
   const cleanup=()=>{clearTimeout(timeout);delete window[cb];script.remove()};

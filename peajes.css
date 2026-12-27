@@ -1,29 +1,56 @@
-body[data-page="peajes"] .admin-page{max-width:1100px}
-.toll-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
-.toll-toolbar a{color:#52657b;font-size:13px;text-decoration:none;margin-right:auto}
-#tolls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-#tolls .admin-card{margin:0;padding:22px;box-shadow:none}
-#tolls h2{font-size:19px;margin:0 0 12px;color:#173858}
-#tolls p{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.toll-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.admin-button.secondary{background:#fff;color:#245479;border:1px solid #cad7e5}
-.admin-button.danger{background:#fff;color:#a33138;border:1px solid #edc6c8}
-.admin-button:hover{filter:brightness(.96)}
-.admin-button:focus-visible{outline:3px solid #8db9e2;outline-offset:3px}
+body[data-page="peajes"] .admin-page{max-width:1200px}
+#tollDirectory{container-type:inline-size;background:#f1f3f5;border:1px solid #e3e7ec;padding:20px;box-shadow:none;border-radius:8px;font:14px/1.4 "Segoe UI",Arial,sans-serif}
+.toll-toolbar,.toll-tools,.toll-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toll-toolbar{margin-bottom:18px;justify-content:space-between}
+.toll-toolbar a{color:#52657b;font-size:13px;text-decoration:none;flex:1 0 100%}
+.toll-toolbar a:hover{text-decoration:underline}
+#tollDirectory h2{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600;color:#263e51;margin:0}
+#tollCount{display:inline-grid;place-items:center;min-width:25px;height:23px;background:#e1e7ec;color:#466175;border-radius:12px;padding:0 7px;font-size:12px}
+#tollDirectory .admin-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:35px;height:auto;font:600 13px "Segoe UI",Arial,sans-serif;border-radius:6px;padding:8px 13px;background:#146a9b;color:#fff;border:1px solid #146a9b}
+#tollDirectory .admin-button[hidden],#tollDirectory[hidden],#tollEditor[hidden]{display:none!important}
+#tollDirectory .admin-button.secondary{background:white;border-color:#cbd6df;color:#295472}
+#tollDirectory .admin-button.danger{color:#a33138;background:transparent;border-color:transparent}
+.toll-tools svg,.toll-chevron{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tolls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.toll-card{min-width:0;background:#fff;border:1px solid #dce2e6;border-top:3px solid #cbd4db;border-radius:5px;box-shadow:0 2px 4px #213b5010}
+.toll-card:hover,.toll-card[open]{border-top-color:#207aa8;box-shadow:0 3px 10px #213b5020}
+.toll-card summary{display:flex;align-items:center;gap:14px;min-height:108px;cursor:pointer;padding:16px;list-style:none}
+.toll-card summary::-webkit-details-marker{display:none}
+.toll-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;background:#283e4b;color:white;border-radius:50%}
+.toll-icon svg{width:30px;height:30px}
+.toll-card[open] .toll-icon{background:#126995}
+.toll-caption{display:grid;flex:1;min-width:0;gap:5px;overflow-wrap:anywhere}
+.toll-caption strong{font-size:16px;font-weight:600;color:#233a4c}
+.toll-caption span{color:#386885;font-size:13px;line-height:1.45}
+.toll-chevron{flex:none;color:#698092}
+.toll-card[open] .toll-chevron{transform:rotate(180deg)}
+.toll-data{border-top:1px solid #e6ecf0;padding:12px 0;margin:0 16px;display:grid;gap:8px}
+.toll-data div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.toll-data dt{font-size:12px;color:#63788b}
+.toll-data dd{margin:0;color:#1c3552;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.toll-actions{margin:0 16px;gap:4px}
+.toll-actions:has(button){padding:0 0 14px}
+#tollDirectory .toll-actions button{padding:6px 8px;font-size:12px;min-height:30px}
+.toll-empty{grid-column:1/-1;text-align:center;color:#587089;padding:24px;background:white}
+.admin-button:hover{filter:brightness(.95)}
+.admin-button:focus-visible,.toll-card summary:focus-visible{outline:3px solid #8db9e2;outline-offset:2px}
 #tollEditor{margin-top:20px}
-.toll-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0}
-.toll-data>div{min-width:0}
-.toll-data .toll-concession{grid-column:1/-1}
-.toll-data dt{font-size:11px;color:#64758c;margin-bottom:5px}
-.toll-data dd{font-size:14px;line-height:1.5;color:#1c3552;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-body[data-page="peajes"] #tollForm{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#tollForm{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 #tollForm label{font-size:12px;gap:9px}
 #tollForm input{min-width:0;height:46px;font-size:15px}
 .toll-editor-help{font-size:14px;color:#64758c;line-height:1.6;margin-bottom:24px}
 .toll-form-actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid #e8edf3}
 .toll-form-actions button{min-height:44px}
 .toll-form-actions button.secondary{background:white;color:#245479;border:1px solid #cad7e5}
-#tollDirectory[hidden],#tollEditor[hidden]{display:none!important}
-@media(max-width:850px){#tolls{grid-template-columns:1fr}}
-@media(max-width:600px){body[data-page="peajes"] #tollForm{grid-template-columns:minmax(0,1fr)}.toll-form-actions button{flex:1}.toll-data{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){#tolls{grid-template-columns:1fr}.toll-toolbar a{width:100%}.toll-toolbar .admin-button{flex:1}}
+@container (max-width:875px){#tolls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:560px){
+ #tolls{grid-template-columns:minmax(0,1fr);gap:12px}
+ .toll-tools{width:100%;gap:6px}
+ #tollDirectory .toll-tools .admin-button{padding:8px;flex:1 1 auto;font-size:12px;gap:4px}
+ .toll-card summary{min-height:92px;padding:12px;gap:10px}
+}
+@media(max-width:600px){
+ #tollDirectory{padding:12px}
+ #tollForm{grid-template-columns:minmax(0,1fr)}
+ .toll-form-actions button{flex:1}
+}

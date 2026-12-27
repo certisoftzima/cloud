@@ -1,0 +1,127 @@
+.accounts{min-width:0;color:#173858}
+.accounts [hidden]{display:none!important}
+.accounts .account-title{padding:13px 18px;background:#f3f6f9;border:1px solid #d8e0e8;border-radius:6px 6px 0 0}
+.account-title h1{font-size:18px;line-height:1.4;margin:0;color:#173858}
+.account-workspace{background:#fff;border:1px solid #d8e0e8;border-top:0;padding:14px 18px 18px;min-width:0}
+.account-workspace.expanded{position:fixed;inset:0;z-index:9999;overflow:auto;padding:24px}
+body:has(.account-workspace.expanded){overflow:hidden}
+.accounts .account-tabs{display:flex;border-bottom:1px solid #d6dfe8;overflow:auto;gap:2px;padding-top:2px}
+.accounts .account-tabs button{background:transparent;color:#1764a3;white-space:nowrap;text-transform:uppercase;letter-spacing:.02em;font-size:12px;font-weight:500;border:1px solid transparent;border-radius:5px 5px 0 0;padding:10px 16px;min-height:38px}
+.accounts .account-tabs button:hover{background:#f4f8fb}
+.accounts .account-tabs button[aria-selected=true]{color:#173858;border-color:#d6dfe8;border-bottom-color:white;background:white;box-shadow:inset 0 2px #2469a3;font-weight:650}
+.accounts .account-tabs button:focus-visible{outline:2px solid #1764a3;outline-offset:-4px}
+.accounts .secondary{margin-top:16px}
+.accounts .account-workspace>section{padding:0 10px}
+.accounts .account-heading h2{font-weight:600;font-size:17px;color:#173858;margin:16px 0}
+.accounts .compact-list strong{display:flex;align-items:center;gap:8px}
+.accounts .compact-list svg{width:16px;height:16px}
+.account-heading,.account-tools,.account-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.account-heading{margin:10px 0}
+.account-actions,.account-search,.account-login{display:flex;align-items:center}
+.accounts .account-actions button,.accounts .account-tools select,.accounts .account-search input,.account-pagination .account-actions span{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;height:34px;border:1px solid #cdd8e3;background:white;color:#214664;
+ font:500 13px "Segoe UI",sans-serif;padding:0 11px;margin:0;border-radius:4px;width:auto;white-space:nowrap}
+.accounts .account-actions>*:not(:first-child){border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-1px}
+.accounts .account-actions>*:not(:last-child){border-top-right-radius:0;border-bottom-right-radius:0}
+.accounts .account-actions svg,.account-search svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.accounts #create{color:white;background:#126995;border-color:#126995}
+.accounts #expandUsers{background:#f5b24c;color:#39290f;border-color:#e9a338}
+.accounts .account-actions button:enabled:hover{filter:brightness(.95)}
+.accounts .account-actions button:disabled{opacity:.55;cursor:default}
+.accounts .account-tools{justify-content:flex-end;margin:0 0 14px}
+.accounts .account-search{background:#edf2f6;border:1px solid #cdd8e3;border-radius:4px;overflow:hidden}
+.accounts .account-search svg{margin:0 10px}
+.accounts .account-search input{width:175px;border:0;border-left:1px solid #cdd8e3;border-radius:0;height:32px;min-height:32px}
+.accounts .account-search:focus-within{outline:2px solid #2475ac}
+.accounts #notice:empty{display:none}
+.account-scroll{overflow:auto;border:1px solid #d7dfe7}
+.account-scroll table{width:100%;min-width:830px;border-collapse:collapse;color:#193954;font-size:13px;line-height:1.45}
+.account-scroll th,.account-scroll td{padding:8px 10px;text-align:left;border-right:1px solid #dce3ea;border-bottom:1px solid #dce3ea;overflow-wrap:anywhere;vertical-align:middle}
+.account-scroll th{background:#f4f7fa;font-weight:650;color:#133453}
+.account-scroll th:last-child,.account-scroll td:last-child{border-right:0;width:26%}
+.account-scroll tr:last-child td{border-bottom:0}
+.account-scroll th:first-child{width:90px}
+.account-scroll th:nth-child(2),.account-scroll th:nth-child(3){min-width:120px}
+.accounts #users{display:table-row-group;padding:0;margin:0}
+.account-scroll tbody tr:nth-child(odd){background:#fafbfd}
+.account-scroll tbody tr:hover{background:#f0f7fc}
+#users .account-login{font-weight:600;gap:8px}
+#users .user-avatar{display:grid;place-items:center;flex:none;width:28px;height:28px;padding:1px}
+#users .user-avatar svg{max-width:100%;max-height:100%}
+#users .badge{white-space:nowrap;font-size:11px}
+#users button[data-edit],.accounts .row-link{min-height:26px;padding:4px 12px;color:#764606;background:#fff2da;border:1px solid #ebbd71;border-radius:4px;font-size:12px}
+#users button[data-edit]:hover,.accounts .row-link:enabled:hover,.accounts a.row-link:hover{background:#ffe3ad}
+.fixed-account,.account-pagination{font-size:12px;color:#536b80}
+.account-pagination{margin-top:14px}
+@media(max-width:780px){
+ .accounts.main{padding:14px 10px}
+ .accounts .account-workspace{padding:10px}
+ .accounts .account-workspace>section{padding:0}
+ .accounts .account-tabs button{font-size:11px;padding:8px}
+ .accounts .account-heading,.accounts .account-tools{justify-content:flex-start;gap:8px}
+ .accounts .account-actions button{padding:0 8px;font-size:12px}
+ .accounts .account-search{width:100%}
+ .accounts .account-search input{flex:1;min-width:0}
+ .accounts .account-tools>select{flex:1;min-width:120px}
+ .accounts .account-heading h2{margin-bottom:4px!important}
+}
+@media(max-width:390px){.accounts .account-heading svg{display:none}}
+
+#accountLoading{background:#fff;border:1px solid #d8e0e8;border-top:0;padding:20px}
+#accountLoading p{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:14px;color:#28577d}
+#accountLoading p::before{content:"";width:15px;height:15px;border:2px solid #d7e5f0;border-top-color:#1764a3;border-radius:50%;animation:accounts-spin 1s linear infinite}
+.account-placeholder{height:220px;border:1px solid #e3ebf2;border-top:34px solid #eef4f9;background:repeating-linear-gradient(to bottom,white 0 36px,#e4edf5 36px 37px)}
+@keyframes accounts-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#accountLoading p::before{animation:none}}
+.accounts #users .account-loading{text-align:center;padding:30px;color:#28577d}
+
+.accounts .compact-list table{min-width:0}
+.accounts .compact-list th,.accounts .compact-list td{padding:11px 12px;min-width:0;width:auto}
+.accounts .compact-list thead th:first-child{width:110px}
+.accounts .compact-list tbody th{background:transparent;font-weight:600;border-bottom:1px solid #dce3ea}
+.accounts .compact-list tbody tr:last-child th{border-bottom:0}
+.accounts .compact-list strong{font-weight:600}
+.accounts .compact-list strong span{display:flex;color:#1764a3}
+.accounts .compact-list th:nth-child(2){width:32%}
+.accounts .compact-list .count,.accounts #overview th:last-child{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.accounts #overview th:nth-child(2){width:auto}
+.accounts #overview th:last-child{width:20%}
+.accounts #enabledUsers{color:#186841}
+.accounts .row-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600;line-height:1.4;white-space:nowrap}
+.accounts .row-link:disabled{opacity:.65;cursor:default}
+.accounts .account-note{margin:12px 0 0;color:#536b80;font-size:13px;line-height:1.6}
+.accounts .account-note a{color:#1764a3;font-weight:600;white-space:nowrap}
+.accounts .account-note:empty{display:none}
+@media(max-width:640px){
+ .accounts .compact-list th,.accounts .compact-list td{padding:8px;font-size:12px}
+ .accounts .compact-list thead th:first-child{width:72px}
+ .accounts .compact-list strong span{display:none}
+ .accounts .row-link{padding:5px 7px;white-space:normal}
+ .accounts #printing table{min-width:360px}
+ .accounts #overview table{min-width:260px}
+ .accounts #configuration .compact-list table{min-width:330px}
+}
+
+
+
+body:has(.settings-dialog[open]){overflow:hidden}
+.accounts .settings-dialog{color:#143854;background:#fff;margin:auto;width:min(1120px,94vw);max-width:96vw;max-height:90dvh;border:1px solid #ccd9e4;border-radius:14px;padding:0;box-shadow:0 24px 80px #071c3647;overflow:hidden;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+.settings-dialog::backdrop{background:rgba(13,35,55,.62);backdrop-filter:blur(4px)}
+.accounts .settings-dialog[open]{display:flex;flex-direction:column}
+.accounts .detail-heading{display:flex;flex:none;align-items:center;justify-content:space-between;gap:16px;padding:15px 24px;background:#f5f8fb;border-bottom:1px solid #d9e3ed}
+.accounts .detail-heading h2{margin:0;font-size:18px;line-height:1.3;font-weight:650;letter-spacing:-.25px}
+.accounts .detail-heading form{margin:0}
+.accounts .detail-heading button{display:flex;align-items:center;gap:10px;min-height:34px;font-size:13px;font-weight:600;padding:5px 12px;border-radius:6px;background:white;border:1px solid #c7d6e5;color:#1b517e}
+.accounts .detail-heading button:hover{background:#e7f1fa}
+.accounts .detail-heading span{font-size:20px;line-height:1}
+.accounts .detail-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 24px}
+.accounts .detail-scroll>p{margin:0 0 16px;color:#245b8d}
+@media(max-width:700px){
+ .accounts .settings-dialog{width:96vw;max-height:94dvh;border-radius:10px}
+ .accounts .detail-heading,.accounts .detail-scroll{padding:14px}
+ .accounts .detail-heading h2{font-size:16px}
+}
+@media print{
+ body:has(.settings-dialog[open]) .accounts>:not(.settings-dialog),.detail-heading button,.settings-dialog::backdrop{display:none!important}
+ .accounts .settings-dialog[open],.accounts .detail-scroll{position:static;display:block;max-height:none;overflow:visible;box-shadow:none;width:100%;padding:0;border:none}
+}

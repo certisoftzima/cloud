@@ -1,13 +1,30 @@
-(async function(){
+async function iniciarPeajesAdmin(root,onSaved){
  'use strict';
  if(!await ZimaAccess.ready)return;
- const $=id=>document.getElementById(id),esc=ZimaUI.escapeHtml,form=$('tollForm');
+ const $=id=>root.getElementById(id),esc=ZimaUI.escapeHtml,form=$('tollForm');
  let peajes=[],original=null,saving=false;
  const can=operation=>ZimaAccess.puede({crear:'peajesCrear',editar:'peajesEditar',eliminar:'peajesEliminar'}[operation]);
  $('newToll').hidden=!can('crear');
- if(!ZimaAccess.usuario.granAdmin){$('tollBack').href='dashboard.html';$('tollBack').textContent='← Volver al inicio'}
+ if(!ZimaAccess.usuario.granAdmin&&$('tollBack')){$('tollBack').href='dashboard.html';$('tollBack').textContent='← Volver al inicio'}
+ const icon='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h26L26 5H6L3 10Zm4 0v16m18-16v16M4 26h24M11 26V13h10v13M11 20h10M16 13v7M5 7.5h22"/></svg>';
  function render(){
-  $('tolls').innerHTML=peajes.map((p,i)=>`<article class="admin-card"><h2>${esc(p.nombre)}</h2><dl class="toll-data"><div class="toll-concession"><dt>Concesi&#243;n</dt><dd>${esc(p.concesion)}</dd></div><div><dt>NIT</dt><dd>${esc(p.nit||'Sin registrar')}</dd></div><div><dt>Cuenta de ahorros</dt><dd>${esc(p.cuentaAhorro)}</dd></div></dl><div class="toll-actions">${can('editar')?`<button class="admin-button secondary" type="button" data-edit="${i}">Corregir datos</button>`:''} ${can('eliminar')?`<button class="admin-button danger" type="button" data-delete="${i}">Eliminar peaje</button>`:''}</div></article>`).join('');
+  $('tollCount').textContent=peajes.length;
+  $('tolls').innerHTML=peajes.map((p,i)=>`
+   <details class="toll-card">
+    <summary>
+     <span class="toll-icon">${icon}</span>
+     <span class="toll-caption"><strong>${esc(p.nombre)}</strong><span>${esc(p.concesion||'Concesión sin registrar')}</span></span>
+     <svg class="toll-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+    </summary>
+    <dl class="toll-data">
+     <div><dt>NIT</dt><dd>${esc(p.nit||'Sin registrar')}</dd></div>
+     <div><dt>Cuenta de ahorros</dt><dd>${esc(p.cuentaAhorro||'Sin registrar')}</dd></div>
+    </dl>
+    <div class="toll-actions">
+     ${can('editar')?`<button class="admin-button secondary" type="button" data-edit="${i}">Corregir datos</button>`:''}
+     ${can('eliminar')?`<button class="admin-button danger" type="button" data-delete="${i}">Eliminar peaje</button>`:''}
+    </div>
+   </details>`).join('')||'<p class="toll-empty">Aún no hay peajes registrados.</p>';
  }
  async function load(){
   const r=await ZimaAccess.api('catalogopeajes');if(!r.ok)throw Error(r.error||'No se pudo consultar los peajes.');
@@ -22,7 +39,7 @@
   if(saving)return;saving=true;$('saveToll').disabled=true;$('status').textContent='Guardando…';
   try{
    const r=await ZimaAccess.api('gestionarpeaje',payload,true);if(!r.ok)throw Error(r.error||'No se pudo guardar.');
-   peajes=r.peajes;render();$('tollEditor').hidden=true;$('tollDirectory').hidden=false;$('status').textContent=r.mensaje||'Peajes actualizados.';
+   peajes=r.peajes;render();onSaved?.();$('tollEditor').hidden=true;$('tollDirectory').hidden=false;$('status').textContent=r.mensaje||'Peajes actualizados.';
   }catch(e){$('status').textContent=e.message}finally{saving=false;$('saveToll').disabled=false}
  }
  $('newToll').onclick=()=>{if(!saving&&can('crear'))edit(null)};
@@ -41,6 +58,7 @@
   const peaje=Object.fromEntries(['nombre','concesion','nit','cuentaAhorro'].map(key=>[key,form.elements.namedItem(key).value.trim()]));
   write({operacion:original?'editar':'crear',nombreOriginal:original?.nombre||'',original,peaje});
  };
- $('logout').onclick=()=>ZimaUI.confirmLogout();
+ if(root===document)$('logout').onclick=()=>ZimaUI.confirmLogout();
  try{await load()}catch(e){$('status').textContent=e.message}
-})();
+}
+if(!document.currentScript?.hasAttribute('data-inline'))iniciarPeajesAdmin(document);

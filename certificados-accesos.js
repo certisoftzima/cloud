@@ -4,14 +4,15 @@
  document.querySelectorAll('main').forEach(el=>el.inert=true);
  document.querySelectorAll('.sidebar').forEach(function(menu){menu.classList.add('cert-menu')});
  const routes={'peajes.html':'peajes','dashboard.html':'panel','ajuste-fosevi.html':'tarifasFosevi','ingreso-transbank.html':'ingresoTransbank','auditoria-valores.html':'auditoriaValores','certificacion-recaudo.html':'certificados','historial-certificados.html':'historial','soporte.html':'soporte','usuarios.html':'usuarios','perfil.html':'perfil'};
+ routes['informes-diarios.html']='informesAdmin';
  routes['configuracion-sistema.html']='sistemaConfig';
- const labels={peajes:'Gestionar peajes',sistemaConfig:'Configuraci\u00f3n de sistema',panel:'Panel',tarifasFosevi:'Ajuste FOSEVI',ingresoTransbank:'Ingreso Transbank',auditoriaValores:'Auditoría de valores',certificados:'Certificados',historial:'Historial',soporte:'Soporte',usuarios:'Usuarios y permisos',perfil:'Mi perfil'};
+ const labels={informesAdmin:'Informes diarios',peajes:'Gestionar peajes',sistemaConfig:'Configuraci\u00f3n de sistema',panel:'Panel',tarifasFosevi:'Ajuste FOSEVI',ingresoTransbank:'Ingreso Transbank',auditoriaValores:'Auditoría de valores',certificados:'Certificados',historial:'Historial',soporte:'Soporte',usuarios:'Usuarios y permisos',perfil:'Mi perfil'};
  const adminSections=['peajes','tarifasFosevi','ingresoTransbank','auditoriaValores'];
 
  const session=ZimaUI.getSupportSession();
  let current={...session,permisos:Array.isArray(session.permisos)?session.permisos:[],granAdmin:session.granAdmin===true};
  const style=document.createElement('style');style.textContent='';document.head.append(style);
- function puede(p){if(p==='peajes')return current.granAdmin||['peajesCrear','peajesEditar','peajesEliminar'].some(k=>current.permisos.includes(k));if(['reportes','reportesConfig'].includes(p))return false;if(p==='sistemaConfig')return current.granAdmin===true;if(p==='auditoriaValores'&&!current.granAdmin&&!['ADMIN','ADMINISTRADOR','GRAN_ADMIN'].includes(String(current.rol||'').toUpperCase()))return false;if(p==='usuarios'&&current&&(adminSections.some(key=>current.permisos.includes(key))||['peajesCrear','peajesEditar','peajesEliminar'].some(key=>current.permisos.includes(key))))return true;return Boolean(current&&(p==='perfil'||current.granAdmin||current.permisos.includes(p)))}
+ function puede(p){if(p==='peajes')return current.granAdmin||['peajesCrear','peajesEditar','peajesEliminar'].some(k=>current.permisos.includes(k));if(['reportes','reportesConfig'].includes(p))return false;if(p==='informesAdmin'||p==='sistemaConfig')return current.granAdmin===true;if(p==='auditoriaValores'&&!current.granAdmin&&!['ADMIN','ADMINISTRADOR','GRAN_ADMIN'].includes(String(current.rol||'').toUpperCase()))return false;if(p==='usuarios'&&current&&(adminSections.some(key=>current.permisos.includes(key))||['peajesCrear','peajesEditar','peajesEliminar'].some(key=>current.permisos.includes(key))))return true;return Boolean(current&&(p==='perfil'||current.granAdmin||current.permisos.includes(p)))}
  const pendingReads=new Map();
  function api(action,data={},write=false){
   if(write)return requestOnce(action,data,true).then(result=>{
@@ -80,7 +81,7 @@
     const delegatedTolls=p==='usuarios'&&!current.granAdmin&&puede('peajes');
     if(delegatedTolls){a.href='peajes.html';a.classList.toggle('active',location.pathname.endsWith('peajes.html'))}
     if(p==='usuarios'&&adminSections.includes(routes[location.pathname.split('/').pop()]))a.classList.add('active');
-    const icon=document.createElement('span');icon.className='nav-icon cert-menu-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=ZimaUI.icon({peajes:'geo-alt',panel:'grid-1x2',reportes:'file-earmark-spreadsheet',certificados:'patch-check',historial:'clock-history',soporte:'headset',usuarios:'people',perfil:'person-circle'}[p]);
+    const icon=document.createElement('span');icon.className='nav-icon cert-menu-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=ZimaUI.icon({informesAdmin:'file-earmark-spreadsheet',peajes:'geo-alt',panel:'grid-1x2',reportes:'file-earmark-spreadsheet',certificados:'patch-check',historial:'clock-history',soporte:'headset',usuarios:'people',perfil:'person-circle'}[p]);
     const text=document.createElement('span');text.className='cert-menu-label';text.textContent=delegatedTolls?'Edici\u00f3n de datos de peajes':p==='usuarios'&&!current.granAdmin?'Configuraci\u00f3n':labels[p];
     const pages=[];
     const hasPanelSubmenu=pages.length>0;

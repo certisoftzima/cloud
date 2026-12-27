@@ -2,19 +2,190 @@
 <html lang="es"><head>
 <link rel="icon" type="image/png" href="assets/templates/logo-certificado.png?v=20261223-zima1">
 
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Usuarios y permisos Â· CERTISOFZIMA</title>
-<link rel="stylesheet" href="zima-brand.css?v=20261216-unified-mobile-nav1"><link rel="stylesheet" href="usuarios.css?v=20261220-compacto4"><link rel="stylesheet" href="jefe-menu.css?v=20261224-logo-menu1"><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script></head>
-<body class="jefe-menu-limpio cert-menu-pending"><aside class="sidebar"><div class="brand-block"><img src="img/logo-zima-menu.png" alt="ZIMA"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="NavegaciÃ³n principal"></nav><button id="logout" type="button">Cerrar sesiÃ³n</button></aside>
-<main class="main"><header class="users-header">
-  <div><p class="eyebrow">ADMINISTRACIÃ“N Â· CONTROL DE ACCESO</p><h1>Usuarios y permisos</h1><p>Administra cuentas, accesos y peajes desde un solo lugar.</p></div><button id="create" hidden class="primary-button" type="button"><span aria-hidden="true">ï¼‹</span> Nuevo usuario</button></header>
-<section id="adminPrintSettings" hidden style="margin:20px 0;padding:24px;border:1px solid #becddd;border-left:4px solid #b48b45;border-radius:10px;background:#fff;color:#173858"><h2 style="margin:0 0 12px;color:#173858">Impresi&#243;n de certificados del historial</h2><p>Control exclusivo del Gran Administrador. Habilita o deshabilita el bot&#243;n de impresi&#243;n para todo el sistema.</p><p data-status role="status" aria-live="polite">Consultando permiso en la nube...</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="primary-button" type="button" data-toggle disabled>Habilitar impresi&#243;n</button><button type="button" data-retry>Consultar estado</button><a href="historial-certificados.html" style="padding:10px;color:#173858">Ir al historial</a></div><p style="font-size:12px;color:#4c6178">Generar certificados y descargar Excel siguen disponibles.</p></section><section class="settings-hub" aria-label="ConfiguraciÃ³n y permisos">
-<details class="settings-group" id="systemSettings"><summary><span><strong>ConfiguraciÃ³n del sistema</strong><small>Identidad del sistema, peajes y tarifas FOSEVI</small></span><span class="settings-toggle" aria-hidden="true"><svg class="zima-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="assets/bootstrap-icons.svg#chevron-down"></use></svg></span></summary><div class="settings-links"><a href="configuracion-sistema.html" data-config-permission="sistemaConfig"><strong>Identidad e impresi&#243;n del sistema</strong><span>Nombre, logo, tipograf&#237;a y habilitaci&#243;n de impresi&#243;n.</span></a><a href="peajes.html" data-config-permission="peajes"><strong>Peajes y datos de certificaci&#243;n</strong><span>Nombre del peaje, concesi&#243;n, NIT y cuenta de ahorros.</span></a><a href="ajuste-fosevi.html" data-config-permission="tarifasFosevi"><strong>Ajuste FOSEVI</strong><span>Configurar la tarifa por vehÃ­culo y aÃ±o.</span></a></div></details>
-<details class="settings-group" id="valueSettings"><summary><span><strong>Permisos y valores</strong><small>Ingreso Transbank y auditorÃ­a de valores</small></span><span class="settings-toggle" aria-hidden="true"><svg class="zima-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="assets/bootstrap-icons.svg#chevron-down"></use></svg></span></summary><div class="settings-links"><a href="ingreso-transbank.html" data-config-permission="ingresoTransbank"><strong>Ingreso Transbank</strong><span>Consultar, ingresar y corregir los valores autorizados.</span></a><a href="auditoria-valores.html" data-config-permission="auditoriaValores"><strong>AuditorÃ­a de valores</strong><span>Consultar movimientos y descargar el informe de auditorÃ­a.</span></a></div></details>
-</section><div id="userAdministration" hidden><section class="users-summary" aria-label="Resumen de usuarios"><article><span>Cuentas registradas</span><strong id="totalUsers">â€”</strong></article><article><span>Ingreso habilitado</span><strong id="enabledUsers">â€”</strong></article><article><span>Sin acceso</span><strong id="disabledUsers">â€”</strong></article><article><span>Peajes configurados</span><strong id="totalTolls">â€”</strong></article></section>
-<p id="notice" role="status" aria-live="polite"></p>
-<section class="users-directory" aria-labelledby="directoryTitle"><div class="directory-heading"><div><h2 id="directoryTitle">Equipo y accesos</h2><p>El perfil identifica la funciÃ³n. Los permisos definen el acceso.</p></div><button id="refresh" type="button">Actualizar lista</button></div><div class="users-filters"><label class="search-field">Buscar usuario<input id="userSearch" type="search" placeholder="Nombre o usuario" autocomplete="off"></label><label>Perfil<select id="roleFilter"><option value="">Todos los perfiles</option><option value="JEFE">Jefe de Recaudo</option><option value="COORDINADOR_RECAUDO">Coordinador de Recaudo</option><option value="GRAN_ADMIN">Gran Administrador</option><option value="SOPORTE">Soporte</option></select></label><label>Estado de acceso<select id="accessFilter"><option value="">Todos los estados</option><option value="enabled">Habilitado</option><option value="disabled">Sin acceso</option></select></label></div><p id="resultsCount" class="results-count" role="status" aria-live="polite"></p><section id="users" aria-label="Usuarios"><p class="users-empty">Cargando equipoâ€¦</p></section></section>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Usuarios y permisos · CERTISOFZIMA</title>
+<link rel="stylesheet" href="zima-brand.css?v=20261216-unified-mobile-nav1"><link rel="stylesheet" href="usuarios.css?v=20261220-compacto4"><link rel="stylesheet" href="jefe-menu.css?v=20261224-logo-menu1"><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="usuarios-tabla.css?v=6"></head>
+<body class="jefe-menu-limpio cert-menu-pending"><aside class="sidebar"><div class="brand-block"><img class="zima-menu-logo" src="img/logo-zima-menu.png" alt="ZIMA"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="Navegación principal"></nav><button id="logout" type="button">Cerrar sesión</button></aside>
+
+<main class="main accounts">
+ <header class="account-title"><h1>Usuarios y permisos</h1></header>
+ <section id="accountLoading" role="status">
+  <p>Verificando acceso a Usuarios y permisos…</p>
+  <div class="account-placeholder" aria-hidden="true"></div>
+ </section>
+ <section class="account-workspace" hidden>
+  <div class="account-tabs" role="tablist" aria-label="Administración">
+   <button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="false">Resumen</button>
+   <button type="button" role="tab" id="tab-configuration" aria-controls="configuration" aria-selected="false">Configuración</button>
+   <button type="button" role="tab" id="tab-printing" aria-controls="printing" aria-selected="false">Impresión</button>
+  </div>
+  <section id="overview" hidden>
+   <div class="account-heading"><h2 id="overviewTitle">Resumen de usuarios y peajes</h2>
+    <div class="account-actions"><button id="refreshSummary" type="button">Actualizar</button></div>
+   </div>
+   <div class="account-scroll compact-list">
+     <table aria-labelledby="overviewTitle">
+      <thead><tr><th scope="col">Acciones</th><th scope="col">Indicador</th><th scope="col">Total</th></tr></thead>
+      <tbody>
+       <tr><td><button type="button" class="row-link" data-show-users="" aria-label="Ver usuarios · Cuentas registradas">Ver usuarios</button></td><th scope="row">Cuentas registradas</th><td class="count" id="totalUsers">—</td></tr>
+       <tr><td><button type="button" class="row-link" data-show-users="enabled" aria-label="Ver usuarios · Ingreso habilitado">Ver usuarios</button></td><th scope="row">Ingreso habilitado</th><td class="count" id="enabledUsers">—</td></tr>
+       <tr><td><button type="button" class="row-link" data-show-users="disabled" aria-label="Ver usuarios · Sin acceso">Ver usuarios</button></td><th scope="row">Sin acceso</th><td class="count" id="disabledUsers">—</td></tr>
+       <tr><td><a class="row-link" href="peajes.html">Ver peajes</a></td><th scope="row">Peajes configurados</th><td class="count" id="totalTolls">—</td></tr>
+      </tbody>
+     </table>
+    </div>
+   <p id="summaryStatus" class="account-note" role="status"></p>
+  </section>
+  <section id="printing" hidden>
+   <section id="adminPrintSettings" hidden>
+    <div class="account-heading"><h2 id="printingTitle">Impresión de certificados</h2>
+     <div class="account-actions"><button type="button" data-retry>Consultar estado</button></div>
+    </div>
+    <div class="account-scroll compact-list">
+     <table aria-labelledby="printingTitle">
+      <thead><tr><th scope="col">Acciones</th><th scope="col">Función</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+       <tr><td><button type="button" class="row-link" data-toggle disabled>Habilitar impresión</button></td><th scope="row">Impresión desde el historial</th><td data-status role="status">Consultando…</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <p class="account-note">Este permiso se aplica a todo el sistema. La generación de certificados y la descarga de Excel siguen disponibles. <a href="historial-certificados.html">Ir al historial</a></p>
+   </section>
+  </section>
+  <section id="configuration" hidden>
+   <div class="account-tabs secondary" role="tablist" aria-label="Configuración">
+    <button type="button" role="tab" id="tab-systemSettings" aria-controls="systemSettings" aria-selected="false">Parámetros</button>
+    <button type="button" role="tab" id="tab-userAdministration" aria-controls="userAdministration" aria-selected="false">Permisos de usuarios</button>
+    <button type="button" role="tab" id="tab-valueSettings" aria-controls="valueSettings" aria-selected="false">Valores</button>
+   </div>
+   <section id="systemSettings" hidden>
+    <div class="account-heading"><h2 id="systemSettingsTitle">Parámetros del sistema</h2></div>
+    <div class="account-scroll compact-list">
+     <table aria-labelledby="systemSettingsTitle">
+      <thead><tr><th scope="col">Acciones</th><th scope="col">Parámetro</th><th scope="col">Descripción</th></tr></thead>
+      <tbody>
+       <tr data-config-permission="sistemaConfig" hidden><td><a class="row-link" href="configuracion-sistema.html" aria-label="Abrir Identidad e impresi&#243;n del sistema">Abrir</a></td><th scope="row"><strong>Identidad e impresi&#243;n del sistema</strong></th><td>Nombre, logo, tipograf&#237;a y habilitaci&#243;n de impresi&#243;n.</td></tr>
+       <tr data-config-permission="peajes" hidden><td><a class="row-link" href="peajes.html" aria-label="Abrir Peajes y datos de certificaci&#243;n">Abrir</a></td><th scope="row"><strong>Peajes y datos de certificaci&#243;n</strong></th><td>Nombre del peaje, concesi&#243;n, NIT y cuenta de ahorros.</td></tr>
+       <tr data-config-permission="tarifasFosevi" hidden><td><a class="row-link" href="ajuste-fosevi.html" aria-label="Abrir Ajuste FOSEVI">Abrir</a></td><th scope="row"><strong>Ajuste FOSEVI</strong></th><td>Configurar la tarifa por vehículo y año.</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </section>
+   <section id="valueSettings" hidden>
+    <div class="account-heading"><h2 id="valueSettingsTitle">Permisos y valores</h2></div>
+    <div class="account-scroll compact-list">
+     <table aria-labelledby="valueSettingsTitle">
+      <thead><tr><th scope="col">Acciones</th><th scope="col">Módulo</th><th scope="col">Descripción</th></tr></thead>
+      <tbody>
+       <tr data-config-permission="ingresoTransbank" hidden><td><a class="row-link" href="ingreso-transbank.html" aria-label="Abrir Ingreso Transbank">Abrir</a></td><th scope="row"><strong>Ingreso Transbank</strong></th><td>Consultar, ingresar y corregir los valores autorizados.</td></tr>
+       <tr data-config-permission="auditoriaValores" hidden><td><a class="row-link" href="auditoria-valores.html" aria-label="Abrir Auditoría de valores">Abrir</a></td><th scope="row"><strong>Auditoría de valores</strong></th><td>Consultar movimientos y descargar el informe de auditoría.</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </section>
+   <section id="userAdministration" hidden>
+    <div class="account-heading">
+     <h2>Configuración de permisos de usuarios</h2>
+     <div class="account-actions">
+      <button id="create" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0"/></svg>Agregar</button>
+      <button id="exportUsers" type="button" disabled title="Descargar las cuentas filtradas en CSV"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Exportar</button>
+      <button id="expandUsers" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg><span>Expandir</span></button>
+     </div>
+    </div>
+    <div class="account-tools">
+     <label class="account-search"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6"/></svg><input id="userSearch" type="search" aria-label="Buscar usuario o nombre" placeholder="Buscar usuario…" autocomplete="off"></label>
+     <select id="roleFilter" aria-label="Perfil"><option value="">Todos los perfiles</option><option value="JEFE">Jefe de Recaudo</option><option value="COORDINADOR_RECAUDO">Coordinador de Recaudo</option><option value="GRAN_ADMIN">Gran Administrador</option><option value="SOPORTE">Soporte</option></select><select id="accessFilter" aria-label="Estado de acceso"><option value="">Todos los estados</option><option value="enabled">Habilitado</option><option value="disabled">Sin acceso</option></select>
+     <div class="account-actions">
+      <button id="refresh" type="button" title="Actualizar lista" aria-label="Actualizar lista"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg></button>
+      <select id="pageSize" aria-label="Filas por página"><option>10</option><option>25</option><option>50</option><option>100</option></select>
+     </div>
+    </div>
+    <p id="notice" role="status"></p>
+    <div class="account-scroll" tabindex="0" role="region" aria-label="Tabla de usuarios">
+     <table><thead><tr><th scope="col">Acciones</th><th scope="col">Usuario</th><th scope="col">Nombre</th><th scope="col">Perfil</th><th scope="col">Estado</th><th scope="col">Peajes</th><th scope="col">Permisos</th></tr></thead>
+     <tbody id="users"><tr><td colspan="7">Cargando usuarios…</td></tr></tbody></table>
+    </div>
+    <footer class="account-pagination"><span id="resultsCount" role="status"></span>
+     <div class="account-actions"><button id="previous" type="button" disabled>Anterior</button><span id="pageNumber"></span><button id="next" type="button" disabled>Siguiente</button></div>
+    </footer>
+   </section>
+  </section>
+ </section>
 <div hidden><div id="tollRows"></div><button id="addToll" type="button"></button><button id="saveTolls" type="button"></button></div>
-<dialog id="editor" aria-labelledby="editorTitle"><form id="userForm"><div class="editor-heading"><p class="eyebrow">GESTIÃ“N DE ACCESOS</p><h2 id="editorTitle">Editar usuario</h2><p>Define el perfil y selecciona los accesos de esta cuenta.</p></div><div class="editor-body"><div class="identity-grid"><label>Usuario<input id="username" required maxlength="80" autocomplete="off"></label><label>Nombre<input id="name" required maxlength="120"></label><label>Perfil<select id="role"><option value="JEFE">Jefe de Recaudo</option><option value="COORDINADOR_RECAUDO">Coordinador de Recaudo</option><option value="GRAN_ADMIN">Gran Administrador</option><option value="SOPORTE">Soporte</option></select></label><label>ContraseÃ±a <small id="passwordHint">Dejar vacÃ­a para conservarla</small><input id="password" type="password" minlength="12" autocomplete="new-password"></label></div><p id="roleHelp" class="role-help"></p><label class="check enabled-control"><input id="enabled" type="checkbox"> Habilitar ingreso a Certificados</label><fieldset class="permissions-group"><legend>01 / Espacios del sistema</legend><label class="check"><input type="checkbox" name="permission" value="panel"> Panel de certificados</label><label class="check"><input type="checkbox" name="permission" value="certificados"> Generar y corregir certificados</label><label class="check"><input type="checkbox" name="permission" value="historial"> Consultar y descargar historial</label><label class="check"><input type="checkbox" name="permission" value="soporte"> Soporte / ZimaTicket</label></fieldset><fieldset class="permissions-group"><legend>02 / ConfiguraciÃ³n y permisos de valores</legend><p>Estos permisos permiten consultar y guardar cambios en cada apartado.</p><label class="check"><input type="checkbox" name="permission" value="tarifasFosevi"> Ajustar tarifas FOSEVI</label><label class="check"><input type="checkbox" name="permission" value="ingresoTransbank"> Ingresar y corregir valores Transbank</label><label class="check"><input type="checkbox" name="permission" value="auditoriaValores"> Consultar auditorÃ­a de valores</label></fieldset><fieldset class="permissions-group"><legend>03 / Gestion de peajes</legend><p>Permite administrar nombre del peaje, concesion, NIT y cuenta de ahorros.</p><label class="check"><input type="checkbox" name="permission" value="peajesCrear"> Ingresar nuevos peajes</label><label class="check"><input type="checkbox" name="permission" value="peajesEditar"> Corregir datos de peajes</label><label class="check"><input type="checkbox" name="permission" value="peajesEliminar"> Eliminar peajes</label></fieldset><fieldset><legend>04 / Peajes asignados</legend><div id="userTolls"></div></fieldset><p>El Gran Administrador asigna los permisos de cada perfil. El perfil Gran Administrador tiene acceso completo.</p><p id="formNotice" role="alert"></p></div><footer class="editor-footer"><button type="button" id="cancel">Cancelar</button><button type="submit" id="save">Guardar permisos</button></footer></form></dialog></div></main>
-<script src="zima-ui.js?v=20261224-api-deployment3"></script><script src="certificados-accesos.js?v=20261224-logo-menu1"></script><script src="usuarios.js?v=20261220-verificado4"></script><script src="admin-impresion.js?v=20261217-control1"></script><script src="mantenimiento-sistema.js?v=20261224-api-deployment3"></script></body></html>
+<template id="inline-peajes">
+<link rel="stylesheet" href="panel-admin.css"><link rel="stylesheet" href="peajes.css?v=20261226-tarjetas">
+<link rel="stylesheet" href="usuarios-detalle.css?v=2">
+<div data-settings-form><div class="admin-page"><header>
+  <p>Selecciona un peaje para consultar sus datos de certificación.</p></header><p id="status" role="status" aria-live="polite"></p><section class="admin-card" id="tollDirectory"><div class="toll-toolbar"><h2>Peajes <span id="tollCount"></span></h2>
+<div class="toll-tools"><button class="admin-button secondary" id="refreshTolls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>Actualizar</button>
+<button class="admin-button" id="newToll" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Ingresar peaje</button></div></div><div id="tolls"></div></section><section class="admin-card" id="tollEditor" hidden><h2 id="editorTitle">Ingresar peaje</h2><p class="toll-editor-help">Revisa los datos que se usan para generar los certificados.</p><form id="tollForm" class="admin-form"><label>Nombre del peaje<input name="nombre" required maxlength="80"></label><label>Concesi&#243;n<input name="concesion" required maxlength="120"></label><label>NIT<input name="nit" maxlength="20" pattern="[0-9.\-]{5,20}"></label><label>Cuenta de ahorros<input name="cuentaAhorro" inputmode="numeric" pattern="[0-9]{6,20}" required maxlength="20"></label><div class="toll-form-actions"><button type="submit" id="saveToll">Guardar peaje</button><button type="button" class="secondary" id="cancelToll">Cancelar</button></div></form></section></div></div>
+</template>
+<template id="inline-configuracion-sistema">
+<style>.settings-card{padding:24px;background:white;border:1px solid #dce5ed;border-radius:14px;margin-top:20px}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}label{display:grid;gap:8px;font-size:14px}input,select,button{font:inherit;padding:11px;border:1px solid #c7d4df;border-radius:7px;min-width:0}button{cursor:pointer}button[type=submit]{background:#155ca1;color:white}fieldset{border:0;padding:0;margin:0}p{line-height:1.6;color:#52657b}#settingsPreview{margin:20px 0;padding:20px;border:1px dashed #afc3d6;border-radius:10px}#settingsPreview img{width:70px;height:70px;object-fit:contain}#settingsPreview strong{display:block;margin:8px 0}#settingsNotice{min-height:28px}#settingsNotice.error{color:#a02c38}</style>
+<link rel="stylesheet" href="usuarios-detalle.css?v=2">
+<div class="identity-section">
+ <section class="settings-card">
+  <form id="systemSettingsForm">
+   <fieldset disabled id="systemSettingsFields">
+    <div class="identity-columns">
+     <div>
+      <h3>Datos del sistema</h3>
+      <div class="settings-grid">
+       <label>Nombre del sistema<input name="name" value="CERTISOFZIMA" required maxlength="60"></label>
+       <label>Versión visible<input name="version" value="4.1.0" required maxlength="30"></label>
+       <label class="wide">Descripción<input name="description" value="GESTIÓN DE CERTIFICADOS" required maxlength="120"></label>
+       <label>Tipografía<select name="font"><option value="original">Predeterminada del sistema (actual)</option><option value="Arial">Arial</option><option value="Segoe UI">Segoe UI</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option></select></label>
+       <label>Tamaño del texto<select name="textScale"><option value="100">Normal (100 %)</option><option value="110">Ampliado (110 %)</option><option value="120">Grande (120 %)</option></select></label>
+      </div>
+      <p class="hint">La versión visible es informativa. Cambiarla no instala actualizaciones.</p>
+     </div>
+     <div class="brand-preview">
+      <h3>Vista previa</h3>
+      <div id="settingsPreview"><img alt="Logo del sistema" hidden><strong></strong><span></span></div>
+      <label>Subir logo<input id="systemLogoFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <small>PNG, JPG o WebP de hasta 10 MB.</small>
+      <div class="logo-options"><span id="systemLogoStatus" role="status"></span><button type="button" id="systemLogoReset">Usar logo original</button></div>
+     </div>
+    </div>
+    <div class="print-choice"><label><input name="printEnabled" type="checkbox">Habilitar impresión de certificados para todo el sistema</label>
+     <p>La generación de certificados y la descarga de Excel siguen disponibles con la impresión desactivada.</p>
+    </div>
+    <div class="save-row"><p id="settingsNotice" role="status" aria-live="polite">Consultando configuración…</p><button type="submit">Guardar en la nube</button></div>
+   </fieldset>
+  </form>
+  <button id="settingsRetry" hidden>Reintentar consulta</button>
+ </section>
+ <details class="maintenance"><summary>Mantenimiento del sistema</summary><div data-settings-form></div></details>
+</div>
+</template>
+<template id="inline-ajuste-fosevi">
+<link rel="stylesheet" href="panel-admin.css">
+<link rel="stylesheet" href="usuarios-detalle.css?v=2">
+<div data-settings-form><div class="admin-page"><header>
+  <p>Define el valor FOSEVI por vehículo para cada año. Los registros diarios guardan una copia de la tarifa usada, por lo que los años anteriores conservan sus cálculos.</p></header>
+<section class="admin-card"><form id="rateForm" class="admin-form"><label>Año<input id="year" type="number" min="2000" max="2200" step="1" required placeholder="2026"></label><label>FOSEVI por vehículo (COP)<input id="rate" type="number" min="0" step="1" required placeholder="Valor anual"></label><button id="saveRate" type="submit">Guardar tarifa</button></form><p id="status" class="admin-status" role="status" aria-live="polite"></p></section>
+<section class="admin-card"><h2>Tarifas por año</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Año</th><th>Valor por vehículo</th><th>Actualizado por</th><th>Fecha de ajuste</th><th></th></tr></thead><tbody id="rateRows"><tr><td class="admin-empty" colspan="5">Cargando tarifas…</td></tr></tbody></table></div></section></div></div>
+</template>
+<template id="inline-ingreso-transbank">
+<link rel="stylesheet" href="panel-admin.css">
+<link rel="stylesheet" href="usuarios-detalle.css?v=2">
+<div data-settings-form><div class="admin-page"><header>
+  <p>Registra por fecha y peaje la cantidad de vehículos y el valor reportado por Transbank. FOSEVI se calcula aparte con la tarifa definida para el año.</p></header>
+<section class="admin-card"><form id="dailyForm" class="admin-form"><label>Fecha<input id="date" type="date" required></label><label>Peaje<select id="toll" required><option value="">Cargando peajes…</option></select></label><label>Vehículos que pasaron<input id="vehicles" type="number" min="0" step="1" required placeholder="Cantidad del día"></label><label>Valor reportado por Transbank (COP)<input id="transbank" type="number" min="0" step="1" required placeholder="Valor diario"></label><div id="foseviPreview" class="admin-preview">Indica fecha y cantidad de vehículos para calcular FOSEVI.</div><button id="saveDaily" type="submit">Guardar registro diario</button></form><p id="status" class="admin-status" role="status" aria-live="polite"></p></section>
+<section class="admin-card"><div class="admin-toolbar"><h2>Valores registrados</h2><label>Filtrar año<select id="yearFilter"><option value="">Todos los años</option></select></label></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Fecha</th><th>Peaje</th><th>Vehículos</th><th>Tarifa FOSEVI</th><th>FOSEVI calculado</th><th>Transbank</th><th></th></tr></thead><tbody id="dailyRows"><tr><td class="admin-empty" colspan="7">Cargando registros…</td></tr></tbody></table></div></section></div></div>
+</template>
+<template id="inline-auditoria-valores">
+<link rel="stylesheet" href="panel-admin.css"><link rel="stylesheet" href="reportes-impresion.css">
+<link rel="stylesheet" href="usuarios-detalle.css?v=2">
+<div data-settings-form><div class="admin-page"><header>
+  <p>Consulta los ingresos y correcciones de tarifas FOSEVI y valores diarios. Cada movimiento muestra la fecha, la cuenta que lo realizó y el detalle guardado.</p></header>
+<section class="admin-card"><button class="no-print" id="printAudit" type="button" disabled>Imprimir / Guardar PDF</button><p id="auditIssued"></p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Fecha y hora</th><th>Movimiento</th><th>Usuario</th><th>Año / registro</th><th>Detalle de valores</th></tr></thead><tbody id="auditRows"><tr><td class="admin-empty" colspan="5">Cargando auditoría…</td></tr></tbody></table></div><p id="status" class="admin-status" role="status" aria-live="polite"></p></section></div></div>
+</template>
+
+<dialog id="editor" aria-labelledby="editorTitle"><form id="userForm"><div class="editor-heading"><p class="eyebrow">GESTIÓN DE ACCESOS</p><h2 id="editorTitle">Editar usuario</h2><p>Define el perfil y selecciona los accesos de esta cuenta.</p></div><div class="editor-body"><div class="identity-grid"><label>Usuario<input id="username" required maxlength="80" autocomplete="off"></label><label>Nombre<input id="name" required maxlength="120"></label><label>Perfil<select id="role"><option value="JEFE">Jefe de Recaudo</option><option value="COORDINADOR_RECAUDO">Coordinador de Recaudo</option><option value="GRAN_ADMIN">Gran Administrador</option><option value="SOPORTE">Soporte</option></select></label><label>Contraseña <small id="passwordHint">Dejar vacía para conservarla</small><input id="password" type="password" minlength="12" autocomplete="new-password"></label></div><p id="roleHelp" class="role-help"></p><label class="check enabled-control"><input id="enabled" type="checkbox"> Habilitar ingreso a Certificados</label><fieldset class="permissions-group"><legend>01 / Espacios del sistema</legend><label class="check"><input type="checkbox" name="permission" value="panel"> Panel de certificados</label><label class="check"><input type="checkbox" name="permission" value="certificados"> Generar y corregir certificados</label><label class="check"><input type="checkbox" name="permission" value="informesAuto"> Usar informes diarios automáticamente en certificados</label><label class="check"><input type="checkbox" name="permission" value="historial"> Consultar y descargar historial</label><label class="check"><input type="checkbox" name="permission" value="soporte"> Soporte / ZimaTicket</label></fieldset><fieldset class="permissions-group"><legend>02 / Configuración y permisos de valores</legend><p>Estos permisos permiten consultar y guardar cambios en cada apartado.</p><label class="check"><input type="checkbox" name="permission" value="tarifasFosevi"> Ajustar tarifas FOSEVI</label><label class="check"><input type="checkbox" name="permission" value="ingresoTransbank"> Ingresar y corregir valores Transbank</label><label class="check"><input type="checkbox" name="permission" value="auditoriaValores"> Consultar auditoría de valores</label></fieldset><fieldset class="permissions-group"><legend>03 / Gestión de peajes</legend><p>Permite administrar nombre del peaje, concesión, NIT y cuenta de ahorros.</p><label class="check"><input type="checkbox" name="permission" value="peajesCrear"> Ingresar nuevos peajes</label><label class="check"><input type="checkbox" name="permission" value="peajesEditar"> Corregir datos de peajes</label><label class="check"><input type="checkbox" name="permission" value="peajesEliminar"> Eliminar peajes</label></fieldset><fieldset><legend>04 / Peajes asignados</legend><div id="userTolls"></div></fieldset><p>El Gran Administrador asigna los permisos de cada perfil. El perfil Gran Administrador tiene acceso completo.</p><p id="formNotice" role="alert"></p></div><footer class="editor-footer"><button type="button" id="cancel">Cancelar</button><button type="submit" id="save">Guardar permisos</button></footer></form></dialog></main>
+<script src="zima-ui.js?v=20261226-api-nube3"></script><script src="certificados-accesos.js?v=20261226-diarios"></script><script src="usuarios.js?v=20261226-dialogos"></script><script data-inline src="peajes.js?v=20261226-tarjetas"></script>
+<script data-inline src="panel-admin.js?v=20261226-panel"></script>
+<script data-inline src="configuracion-sistema.js?v=20261226-panel"></script>
+<script data-inline src="mantenimiento-admin.js?v=20261226-panel"></script>
+<script src="usuarios-detalle.js?v=2"></script><script src="admin-impresion.js?v=20261217-control1"></script><script src="mantenimiento-sistema.js?v=20261226-api-nube3"></script></body></html>
 
 

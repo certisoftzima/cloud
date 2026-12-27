@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 for(const file of fs.readdirSync(__dirname).filter(f=>f.endsWith('.html'))){
  const html=fs.readFileSync(__dirname+'/'+file,'utf8');
- for(const match of html.matchAll(/src="(zima-ui\.js[^"]*)"/g))assert.equal(match[1],'zima-ui.js?v=20261222-api-impresion3',file);
+ for(const match of html.matchAll(/src="(zima-ui\.js[^"]*)"/g))assert.equal(match[1],'zima-ui.js?v=20261226-api-nube3',file);
 }
 for(const file of ['certificacion-recaudo.html','historial-certificados.html']){
  const html=fs.readFileSync(__dirname+'/'+file,'utf8');

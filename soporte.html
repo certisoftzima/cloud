@@ -206,7 +206,9 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
     <div class="success-ticket-code"><span>CÃ“DIGO DE SEGUIMIENTO</span><strong id="ticketSuccessCode"></strong></div>
     <div class="success-dialog-actions"><button id="closeTicketSuccess" class="secondary" type="button">Cerrar</button><button id="viewNewTicket" class="primary" type="button"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Ver seguimiento</button></div>
   </dialog>
-  <script src="zima-ui.js?v=20261224-api-deployment3"></script><script src="certificados-accesos.js?v=20261224-logo-menu1"></script><script src="soporte.js?v=20261224-api-deployment3'function'?ui.getSupportSession():{};
+  <script src="zima-ui.js?v=20261226-api-nube3"></script><script src="certificados-accesos.js?v=20261226-diarios"></script><script src="soporte.js?v=20261226-api-nube3"></script><script>
+(function(){
+  const ui=window.ZimaUI,sesion=typeof ui?.getSupportSession==='function'?ui.getSupportSession():{};
   if(String(sesion&&sesion.rol||'').trim().toUpperCase()!=='JEFE')return;
   document.body.classList.add('jefe-menu-limpio');
   const titulo=document.querySelector('.main-nav .nav-title');
@@ -220,7 +222,7 @@ body:not(:has(.login-wrapper)) .sidebar .brand-ani,body:not(:has(.login-wrapper)
   });
 })();
 </script>
-<script src="mantenimiento-sistema.js?v=20261224-api-deployment3"></script></body>
+<script src="mantenimiento-sistema.js?v=20261226-api-nube3"></script></body>
 </html>
 
 

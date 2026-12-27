@@ -1,9 +1,9 @@
-(async()=>{
+async function iniciarMantenimientoAdmin(root){
  'use strict';
  if(!await ZimaAccess.ready||!ZimaAccess.usuario.granAdmin)return;
  const card=document.createElement('section');card.className='settings-card';
  card.innerHTML='<h2>Mantenimiento del sistema</h2><p>Bloquea el acceso de los usuarios y muestra el aviso de mantenimiento. El Gran Administrador conserva su acceso para gestionar el sistema. Horario de Colombia (UTC−5).</p><form id="maintenanceForm"><fieldset disabled><div class="settings-grid"><label>Modo<select name="mode"><option value="off">Desactivado</option><option value="now">Activar ahora</option><option value="scheduled">Programar fecha y hora</option></select></label><label data-start>Inicio (Colombia)<input name="start" type="datetime-local"></label><label data-end>Fin (Colombia)<input name="end" type="datetime-local"></label></div><p data-summary role="status"></p><div style="display:flex;gap:12px;flex-wrap:wrap"><button type="submit">Guardar mantenimiento</button><a href="mantenimiento.html?vista=previa" target="_blank" rel="noopener" style="padding:11px">Ver página de mantenimiento</a></div></fieldset></form><p data-notice role="status" aria-live="polite">Consultando mantenimiento…</p><button type="button" data-reload>Consultar configuración actual</button>';
- document.querySelector('main').append(card);
+ root.querySelector('main, [data-settings-form]').append(card);
  const form=card.querySelector('form'),fields=form.querySelector('fieldset'),notice=card.querySelector('[data-notice]'),summary=card.querySelector('[data-summary]');let revision='';
  function local(iso){return iso?new Date(Date.parse(iso)-5*3600000).toISOString().slice(0,16):''}
  function display(){const mode=form.elements.mode.value;form.querySelector('[data-start]').hidden=mode!=='scheduled';form.elements.start.required=mode==='scheduled';form.querySelector('[data-end]').hidden=mode==='off';form.elements.end.required=mode!=='off';}
@@ -12,4 +12,5 @@
  form.elements.mode.onchange=display;card.querySelector('[data-reload]').onclick=load;
  form.onsubmit=async event=>{event.preventDefault();if(!form.reportValidity())return;fields.disabled=true;notice.textContent='Guardando…';try{const config={mode:form.elements.mode.value,start:form.elements.start.value,end:form.elements.end.value};const r=await ZimaAccess.api('guardarmantenimiento',{config,revision},true);if(!r.ok)throw Error(r.error);fill(r);notice.textContent='Mantenimiento guardado en la nube. Las páginas abiertas comprobarán el cambio en un máximo aproximado de 15 segundos.'}catch(e){notice.textContent=e.message+' Consulta la configuración antes de reintentar.'}};
  await load();
-})();
+}
+if(!document.currentScript?.hasAttribute('data-inline'))iniciarMantenimientoAdmin(document);

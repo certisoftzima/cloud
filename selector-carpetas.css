@@ -1,0 +1,21 @@
+body:has(.folder-picker[open]){overflow:hidden}
+dialog.folder-picker{padding:0;border:1px solid #d3e0eb;border-radius:12px;width:min(720px,94vw);max-height:90dvh;color:#183954;background:#fff;font:14px/1.45 "Segoe UI",Arial,sans-serif;box-shadow:0 20px 65px #09203944}
+dialog.folder-picker::backdrop{background:#102d48a6;backdrop-filter:blur(3px)}
+.folder-picker form{margin:0;padding:0;display:flex;flex-direction:column;max-height:88dvh}
+.folder-picker header{background:#f4f7fb;border-bottom:1px solid #dbe4ef;padding:16px 22px}
+.folder-picker header h2{font-size:18px;margin:0;color:inherit}
+.folder-picker header p{margin:5px 0 0;font-size:13px;color:#4c657b}
+.folder-picker .pick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:8px;overflow:auto;min-height:0;padding:2px 20px 18px}
+.folder-picker label{display:flex;align-items:center;gap:9px;font-weight:600;font-size:13px;margin:0;cursor:pointer;color:#1d415f}
+.folder-picker .pick-all{padding:14px 22px}
+.folder-picker .pick-grid label{padding:12px;border:1px solid #d4e0eb;border-radius:6px;background:#fff}
+.folder-picker .pick-grid label:has(:checked){border-color:#3180b2;background:#edf7ff}
+.folder-picker .pick-grid span{overflow-wrap:anywhere}
+.folder-picker .pick-grid small{margin-left:auto;color:#52677c;font-weight:400;white-space:nowrap}
+.folder-picker input[type=checkbox]{width:17px;height:17px;min-height:0;flex:none;margin:0;accent-color:#146a9b}
+.folder-picker footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid #dbe4ef;font-size:13px}
+.folder-picker footer span{margin-right:auto}
+.folder-picker footer button{background:#fff;color:#204665;font:600 13px "Segoe UI",sans-serif;border:1px solid #ccd7e1;border-radius:5px;padding:9px 13px;cursor:pointer}
+.folder-picker footer button[type=submit]{color:white;background:#146a9b;border-color:#146a9b}
+.folder-picker footer button:disabled{opacity:.5;cursor:default}
+@media(max-width:540px){.folder-picker footer span{width:100%}}

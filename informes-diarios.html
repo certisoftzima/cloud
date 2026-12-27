@@ -1,0 +1,83 @@
+﻿<!doctype html>
+<html lang="es"><head>
+<link rel="icon" type="image/png" href="assets/templates/logo-certificado.png?v=20261223-zima1">
+
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informes diarios · CERTISOFZIMA</title>
+<link rel="stylesheet" href="zima-brand.css?v=20261216-unified-mobile-nav1"><link rel="stylesheet" href="usuarios.css?v=20261220-compacto4"><link rel="stylesheet" href="jefe-menu.css?v=20261224-logo-menu1"><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="informes-diarios.css?v=7"><link rel="stylesheet" href="selector-carpetas.css?v=1"></head>
+<body class="jefe-menu-limpio cert-menu-pending"><aside class="sidebar"><div class="brand-block"><img src="img/logo-zima-menu.png" alt="ZIMA"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="Navegación principal"></nav><button id="logout" type="button">Cerrar sesión</button></aside>
+
+<main class="main diarios">
+ <section class="folder" id="home">
+  <p class="eyebrow">GRAN ADMINISTRADOR</p><h1>Informes diarios</h1>
+  <div class="tiles">
+   <a href="#cargar"><span></span>Subir informes</a>
+   <a href="#consultar"><span></span>Informes por día</a>
+  </div>
+ </section>
+ <nav id="reportTabs" aria-label="Informes diarios" hidden>
+  <a href="#">Informes diarios</a><a href="#cargar">Subir informes</a><a href="#consultar">Informes por día</a>
+ </nav>
+ <section class="folder" id="cargar" hidden>
+  <div class="directory-top">
+   <h2 tabindex="-1">Subir informes diarios</h2>
+   <div class="tools">
+    <button id="chooseFolder" type="button">Seleccionar carpeta del mes</button>
+    <button id="choose" type="button">Agregar archivos</button>
+    <button id="clearBatch" type="button" disabled>Limpiar lista</button>
+    <button id="expandBatch" type="button" aria-pressed="false">Expandir</button>
+   </div>
+  </div>
+  <input id="folderFiles" type="file" webkitdirectory multiple hidden>
+  <input id="files" type="file" multiple accept=".xlsx" hidden>
+  <button id="dropFiles" type="button">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18 3H7a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V12L18 3Zm0 0v9h9M16 24V14m-4 4 4-4 4 4"/></svg>
+   <span><strong>Selecciona la carpeta del mes y marca los días</strong><small>También puedes arrastrar varias carpetas aquí · Excel (.xlsx) · Hasta 20 MB por archivo</small></span>
+  </button>
+  <div class="batch-title"><h3>Archivos del lote <span id="batchCount">0</span></h3><span id="uploadStatus" role="status"></span></div>
+  <div class="scroll" tabindex="0">
+   <table aria-label="Informes del lote"><thead><tr><th>Acciones</th><th>Archivo</th><th>Fecha</th><th>Peaje</th><th>Efectivo</th><th>IP/REV</th><th>Estado</th></tr></thead><tbody id="preview"></tbody></table>
+  </div>
+  <div class="batch-footer"><p>El lote es temporal. Al publicar, el Excel completo se guarda en Google Sheets y queda disponible en <a href="#consultar">Informes por día</a>.</p>
+   <button id="save" disabled>Publicar informes</button>
+  </div>
+ </section>
+ <section class="folder" id="consultar" hidden>
+  <div class="directory-top">
+   <h2 tabindex="-1">Informes por día</h2>
+   <div class="tools"><a href="#cargar">＋ Subir informes</a><button id="exportList">Exportar lista</button><button id="expand" aria-pressed="false">Expandir</button></div>
+  </div>
+  <div class="filters">
+   <label>Fecha de recaudo<input type="date" id="date"></label>
+   <label>Peaje<select id="station"><option value="">Todos</option></select></label>
+   <label>Buscar<input type="search" id="search" placeholder="Archivo, peaje o usuario"></label>
+   <button id="refresh">↻ Actualizar</button>
+   <label>Filas<select id="size"><option>10</option><option>25</option><option>50</option></select></label>
+  </div>
+  <p id="downloadStatus" role="status"></p>
+  <div class="scroll" tabindex="0"><table aria-label="Informes publicados"><thead><tr><th>Acciones</th><th>Fecha</th><th>Peaje</th><th>Archivo</th><th>Publicado por</th><th>Uso automático</th></tr></thead><tbody id="history"></tbody></table></div>
+  <div class="page-nav"><span id="count" role="status"></span><div class="tools"><button id="previous" disabled>Anterior</button><button id="next" disabled>Siguiente</button></div></div>
+  <p id="legacyNote" hidden>«Descargar valores» genera un Excel con los datos conservados de la primera hoja, sin formato ni fórmulas. Para adjuntar el original o completar los totales, vuelve a subir el mismo Excel.</p>
+ </section>
+ <p id="status" role="status"></p>
+</main>
+<dialog id="cloudUpload" aria-labelledby="cloudTitle" aria-describedby="cloudDetail">
+ <svg viewBox="0 0 112 80" width="104" height="76" aria-hidden="true">
+  <defs><linearGradient id="skyUpload" x2="0" y2="1"><stop stop-color="#59d5ff"/><stop offset="1" stop-color="#0670ed"/></linearGradient></defs>
+  <path fill="url(#skyUpload)" d="M27 70a22 22 0 0 1-4-44 31 31 0 0 1 59 4 20 20 0 1 1 4 40Z"/>
+  <path class="cloud-arrow" d="M56 56V28M44 40l12-12 12 12" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+ </svg>
+ <h2 id="cloudTitle"></h2>
+ <p id="cloudDetail" role="status"></p>
+ <progress id="cloudProgress" aria-label="Progreso de subida"></progress>
+ <div id="cloudActions">
+  <button type="button" id="cloudCancel">Cancelar</button>
+  <button type="button" id="cloudAccept">Publicar</button>
+ </div>
+</dialog>
+<script src="zima-ui.js?v=20261226-api-nube3"></script>
+<script src="certificados-accesos.js?v=20261226-diarios"></script>
+<script src="assets/vendor/exceljs.min.js"></script>
+<script src="informes-excel.js?v=5"></script>
+<script src="informes-diarios.js?v=20261226-nube5"></script>
+<script src="mantenimiento-sistema.js?v=20261226-api-nube3"></script>
+</body></html>

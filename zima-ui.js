@@ -551,7 +551,7 @@
 
   function sendSupportReport(payload) {
     const apiUrl =
-      localStorage.getItem('ZIMA_API_URL') ||
+      window.ZimaUI?.apiUrl ||
       window.ZIMA_API_URL ||
       '';
 
@@ -714,7 +714,7 @@
   function installAdminTicketNotifications(launcher, openSupport) {
     const session = getSupportSession();
     if (!session.token || !/^(ADMIN|ADMINISTRADOR|SOPORTE)$/.test(String(session.rol).trim().toUpperCase()) || /\/login(?:-soporte)?\.html$/i.test(location.pathname)) return;
-    const endpoint = 'https://script.google.com/macros/s/AKfycbxFim-aVtqUTW-AkVCWFKkA9KYt5i38BBfV--xLh59UK13lMNKb86a8yG7QKFHCr8JbSg/exec';
+    const endpoint = 'https://script.google.com/macros/s/AKfycbzNLnNDqfkRyyWIrjbAtlkKGtsLLcvZv2txWseLL5ehYaNqQSf2nuQzxAoeSeLHl4qzmw/exec';
     const key = 'ZIMA_ADMIN_TICKETS_REVIEWED:' + String(session.usuario).trim().toLowerCase();
     let seen = new Set();
     try {
@@ -949,7 +949,7 @@
   }
 
   window.ZimaUI = {
-    apiUrl: 'https://script.google.com/macros/s/AKfycbxFim-aVtqUTW-AkVCWFKkA9KYt5i38BBfV--xLh59UK13lMNKb86a8yG7QKFHCr8JbSg/exec',
+    apiUrl: 'https://script.google.com/macros/s/AKfycbzNLnNDqfkRyyWIrjbAtlkKGtsLLcvZv2txWseLL5ehYaNqQSf2nuQzxAoeSeLHl4qzmw/exec',
     busy: busy,
     icon: icon,
     clearSession: clearSession,
