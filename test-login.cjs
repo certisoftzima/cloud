@@ -5,16 +5,20 @@ function fixture(){
  const node=id=>nodes[id]||=( {value:'',textContent:'',hidden:false,type:'password',attrs:{},classes:new Set(),setAttribute(k,v){this.attrs[k]=v},classList:{toggle(k,on){on?node(id).classes.add(k):node(id).classes.delete(k)},add(...keys){keys.forEach(k=>node(id).classes.add(k))},remove(k){node(id).classes.delete(k)}},addEventListener(k,fn){this[k]=fn},reportValidity:()=>true,focus(){},reset(){}} );
  node('usuario').value='prueba';node('password').value='PasswordActual123';
  const location={search:'',href:''};
- const ctx=vm.createContext({document:{getElementById:node},ZimaUI:{apiUrl:'https://example.test/exec'},localStorage:{setItem:(k,v)=>storage.set(k,v)},sessionStorage:{setItem(){}},location,URLSearchParams,AbortController,setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length},clearTimeout(){},fetch:async(url,config)=>{requests.push(JSON.parse(config.body));return new Promise(resolve=>resolveRequest=r=>resolve({ok:true,json:async()=>r}))}});
+ const ctx=vm.createContext({document:{getElementById:node,body:node('body')},ZimaUI:{apiUrl:'https://example.test/exec'},localStorage:{setItem:(k,v)=>storage.set(k,v)},sessionStorage:{setItem(){}},location,URLSearchParams,AbortController,setTimeout:(fn,ms)=>{timers.push({fn,ms});return timers.length},clearTimeout(){},fetch:async(url,config)=>{requests.push(JSON.parse(config.body));return new Promise(resolve=>resolveRequest=r=>resolve({ok:true,json:async()=>r}))}});
  vm.runInContext(source,ctx);
  return {node,location,storage,timers,requests,respond:r=>resolveRequest(r),submit:()=>node('loginForm').submit({preventDefault(){}})};
 }
 (async()=>{
+ const admin=fixture(),login=admin.submit();
+ admin.respond({ok:true,usuario:'admin',token:'test',granAdmin:true});await login;
+ assert(admin.node('body').classes.has('cert-admin-login'));
  let f=fixture(),pending=f.submit();
  assert(f.node('loginSuccessModal').classes.has('open'),'Loading opens immediately for every login');
  assert(f.node('loginForm').inert);assert(f.node('loginButton').disabled);
  await f.submit();assert.equal(f.requests.length,1,'No duplicate login while busy');
  f.respond({ok:true,usuario:'prueba',nombre:'Prueba',token:'valid',permisos:['historial']});await pending;
+ assert(!f.node('body').classes.has('cert-admin-login'));
  assert(f.node('loginSuccessModal').classes.has('is-complete'));
  assert(f.node('loginSuccessModal').classes.has('open'));
  assert.equal(f.node('loginLoadingStatus').textContent,'Acceso confirmado');

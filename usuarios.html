@@ -1,9 +1,10 @@
 ﻿<!doctype html>
 <html lang="es"><head>
-<link rel="icon" type="image/png" href="assets/templates/logo-certificado.png?v=20261223-zima1">
-
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Usuarios y permisos · CERTISOFZIMA</title>
-<link rel="stylesheet" href="zima-brand.css?v=20261216-unified-mobile-nav1"><link rel="stylesheet" href="usuarios.css?v=20261220-compacto4"><link rel="stylesheet" href="jefe-menu.css?v=20261224-logo-menu1"><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="usuarios-tabla.css?v=6"></head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="certisof-cf-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="certisof-cf-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Usuarios y permisos · CERTISOFZIMA</title>
+<link rel="stylesheet" href="zima-brand.css?v=20261216-unified-mobile-nav1"><link rel="stylesheet" href="usuarios.css?v=20261220-compacto4"><link rel="stylesheet" href="jefe-menu.css?v=20261227-orange1"><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="usuarios-tabla.css?v=6"></head>
 <body class="jefe-menu-limpio cert-menu-pending"><aside class="sidebar"><div class="brand-block"><img class="zima-menu-logo" src="img/logo-zima-menu.png" alt="ZIMA"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="Navegación principal"></nav><button id="logout" type="button">Cerrar sesión</button></aside>
 
 <main class="main accounts">
@@ -112,12 +113,28 @@
  </section>
 <div hidden><div id="tollRows"></div><button id="addToll" type="button"></button><button id="saveTolls" type="button"></button></div>
 <template id="inline-peajes">
-<link rel="stylesheet" href="panel-admin.css"><link rel="stylesheet" href="peajes.css?v=20261226-tarjetas">
+<link rel="stylesheet" href="panel-admin.css"><link rel="stylesheet" href="peajes.css?v=20261227-compacto">
 <link rel="stylesheet" href="usuarios-detalle.css?v=2">
 <div data-settings-form><div class="admin-page"><header>
-  <p>Selecciona un peaje para consultar sus datos de certificación.</p></header><p id="status" role="status" aria-live="polite"></p><section class="admin-card" id="tollDirectory"><div class="toll-toolbar"><h2>Peajes <span id="tollCount"></span></h2>
-<div class="toll-tools"><button class="admin-button secondary" id="refreshTolls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>Actualizar</button>
-<button class="admin-button" id="newToll" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Ingresar peaje</button></div></div><div id="tolls"></div></section><section class="admin-card" id="tollEditor" hidden><h2 id="editorTitle">Ingresar peaje</h2><p class="toll-editor-help">Revisa los datos que se usan para generar los certificados.</p><form id="tollForm" class="admin-form"><label>Nombre del peaje<input name="nombre" required maxlength="80"></label><label>Concesi&#243;n<input name="concesion" required maxlength="120"></label><label>NIT<input name="nit" maxlength="20" pattern="[0-9.\-]{5,20}"></label><label>Cuenta de ahorros<input name="cuentaAhorro" inputmode="numeric" pattern="[0-9]{6,20}" required maxlength="20"></label><div class="toll-form-actions"><button type="submit" id="saveToll">Guardar peaje</button><button type="button" class="secondary" id="cancelToll">Cancelar</button></div></form></section></div></div>
+  <p>Consulta los datos de certificación de cada peaje.</p></header><p id="status" role="status" aria-live="polite"></p><section class="admin-card" id="tollDirectory"><div class="toll-toolbar"><div class="toll-tabs" role="group" aria-label="Vista de peajes">
+ <button type="button" id="tollList" aria-pressed="true">Listado de peajes <span id="tollCount"></span></button>
+ <button type="button" id="tollCards" aria-pressed="false">Tarjetas</button>
+</div>
+
+<div class="toll-filters">
+ <input id="searchTolls" type="search" placeholder="Buscar peaje, concesión o NIT" aria-label="Buscar peajes">
+ <button id="refreshTolls" type="button" title="Actualizar" aria-label="Actualizar peajes">↻</button>
+ <select id="tollSize" aria-label="Peajes por página"><option>10</option><option>25</option><option>50</option></select>
+</div>
+<div class="toll-tools">
+ <button id="newToll" type="button" hidden>＋ Agregar</button>
+ <button id="exportTolls" type="button" disabled>↓ Exportar</button>
+ <button id="expandTolls" type="button" aria-pressed="false">⤢ Expandir</button>
+</div></div>
+
+<div id="tolls"></div>
+<div class="toll-pages"><span id="tollRange" role="status"></span><button id="prevTolls" type="button">Anterior</button><button id="nextTolls" type="button">Siguiente</button></div>
+</section><section class="admin-card" id="tollEditor" hidden><h2 id="editorTitle">Ingresar peaje</h2><p class="toll-editor-help">Revisa los datos que se usan para generar los certificados.</p><form id="tollForm" class="admin-form"><label>Nombre del peaje<input name="nombre" required maxlength="80"></label><label>Concesi&#243;n<input name="concesion" required maxlength="120"></label><label>NIT<input name="nit" maxlength="20" pattern="[0-9.\-]{5,20}"></label><label>Cuenta de ahorros<input name="cuentaAhorro" inputmode="numeric" pattern="[0-9]{6,20}" required maxlength="20"></label><div class="toll-form-actions"><button type="submit" id="saveToll">Guardar peaje</button><button type="button" class="secondary" id="cancelToll">Cancelar</button></div></form></section></div></div>
 </template>
 <template id="inline-configuracion-sistema">
 <style>.settings-card{padding:24px;background:white;border:1px solid #dce5ed;border-radius:14px;margin-top:20px}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}label{display:grid;gap:8px;font-size:14px}input,select,button{font:inherit;padding:11px;border:1px solid #c7d4df;border-radius:7px;min-width:0}button{cursor:pointer}button[type=submit]{background:#155ca1;color:white}fieldset{border:0;padding:0;margin:0}p{line-height:1.6;color:#52657b}#settingsPreview{margin:20px 0;padding:20px;border:1px dashed #afc3d6;border-radius:10px}#settingsPreview img{width:70px;height:70px;object-fit:contain}#settingsPreview strong{display:block;margin:8px 0}#settingsNotice{min-height:28px}#settingsNotice.error{color:#a02c38}</style>
@@ -182,7 +199,7 @@
 </template>
 
 <dialog id="editor" aria-labelledby="editorTitle"><form id="userForm"><div class="editor-heading"><p class="eyebrow">GESTIÓN DE ACCESOS</p><h2 id="editorTitle">Editar usuario</h2><p>Define el perfil y selecciona los accesos de esta cuenta.</p></div><div class="editor-body"><div class="identity-grid"><label>Usuario<input id="username" required maxlength="80" autocomplete="off"></label><label>Nombre<input id="name" required maxlength="120"></label><label>Perfil<select id="role"><option value="JEFE">Jefe de Recaudo</option><option value="COORDINADOR_RECAUDO">Coordinador de Recaudo</option><option value="GRAN_ADMIN">Gran Administrador</option><option value="SOPORTE">Soporte</option></select></label><label>Contraseña <small id="passwordHint">Dejar vacía para conservarla</small><input id="password" type="password" minlength="12" autocomplete="new-password"></label></div><p id="roleHelp" class="role-help"></p><label class="check enabled-control"><input id="enabled" type="checkbox"> Habilitar ingreso a Certificados</label><fieldset class="permissions-group"><legend>01 / Espacios del sistema</legend><label class="check"><input type="checkbox" name="permission" value="panel"> Panel de certificados</label><label class="check"><input type="checkbox" name="permission" value="certificados"> Generar y corregir certificados</label><label class="check"><input type="checkbox" name="permission" value="informesAuto"> Usar informes diarios automáticamente en certificados</label><label class="check"><input type="checkbox" name="permission" value="historial"> Consultar y descargar historial</label><label class="check"><input type="checkbox" name="permission" value="soporte"> Soporte / ZimaTicket</label></fieldset><fieldset class="permissions-group"><legend>02 / Configuración y permisos de valores</legend><p>Estos permisos permiten consultar y guardar cambios en cada apartado.</p><label class="check"><input type="checkbox" name="permission" value="tarifasFosevi"> Ajustar tarifas FOSEVI</label><label class="check"><input type="checkbox" name="permission" value="ingresoTransbank"> Ingresar y corregir valores Transbank</label><label class="check"><input type="checkbox" name="permission" value="auditoriaValores"> Consultar auditoría de valores</label></fieldset><fieldset class="permissions-group"><legend>03 / Gestión de peajes</legend><p>Permite administrar nombre del peaje, concesión, NIT y cuenta de ahorros.</p><label class="check"><input type="checkbox" name="permission" value="peajesCrear"> Ingresar nuevos peajes</label><label class="check"><input type="checkbox" name="permission" value="peajesEditar"> Corregir datos de peajes</label><label class="check"><input type="checkbox" name="permission" value="peajesEliminar"> Eliminar peajes</label></fieldset><fieldset><legend>04 / Peajes asignados</legend><div id="userTolls"></div></fieldset><p>El Gran Administrador asigna los permisos de cada perfil. El perfil Gran Administrador tiene acceso completo.</p><p id="formNotice" role="alert"></p></div><footer class="editor-footer"><button type="button" id="cancel">Cancelar</button><button type="submit" id="save">Guardar permisos</button></footer></form></dialog></main>
-<script src="zima-ui.js?v=20261226-api-nube3"></script><script src="certificados-accesos.js?v=20261226-diarios"></script><script src="usuarios.js?v=20261226-dialogos"></script><script data-inline src="peajes.js?v=20261226-tarjetas"></script>
+<script src="zima-ui.js?v=20261227-utf8-nube"></script><script src="certificados-accesos.js?v=20261227-orange1"></script><script src="usuarios.js?v=20261226-dialogos"></script><script data-inline src="peajes.js?v=20261227-tabla"></script>
 <script data-inline src="panel-admin.js?v=20261226-panel"></script>
 <script data-inline src="configuracion-sistema.js?v=20261226-panel"></script>
 <script data-inline src="mantenimiento-admin.js?v=20261226-panel"></script>

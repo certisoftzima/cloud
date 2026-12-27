@@ -11,7 +11,7 @@
   function byId(target) {
     return typeof target === 'string' ? document.getElementById(target) : target;
   }
-  // Bootstrap Icons 1.11.3 Â· MIT. Sprite local compartido por todos los menÃºs.
+  // Bootstrap Icons 1.11.3 · MIT. Sprite local compartido por todos los menús.
   function icon(name) {
     const allowed=['grid-1x2','file-earmark-spreadsheet','patch-check','clock-history','headset','people','person-circle','chevron-down','calendar-clean','calendar-day','calendar-month','calendar3','gear','shield-check','cash-stack','journal-check','signpost-split','box-arrow-right'];
     if(allowed.indexOf(name)===-1)name='grid-1x2';
@@ -139,7 +139,7 @@
     }
     const failed = type === 'error';
     host.classList.toggle('is-error', failed);
-    host.querySelector('.zima-toast-icon').textContent = failed ? '!' : 'âœ“';
+    host.querySelector('.zima-toast-icon').textContent = failed ? '!' : '\u2713';
     host.querySelector('.zima-toast-copy').textContent = message;
     host.classList.remove('is-visible');
     void host.offsetWidth;
@@ -876,18 +876,18 @@
       const page = location.pathname.split('/').pop() || 'dashboard.html';
       const period = new URLSearchParams(location.search).get('periodo');
       const titles = { 'consolidado-certificados.html': { dia: 'Reporte diario', mes: 'Reporte mensual', anio: 'Reporte anual' } };
-      const label = titles[page]?.[period] || document.title.split(/[|Â·]/)[0].trim() || 'CERTISOFZIMA';
+      const label = titles[page]?.[period] || document.title.split(/[|·]/)[0].trim() || 'CERTISOFZIMA';
       header.querySelector('.zima-mobile-crumb strong').textContent = label;
       const profile = sidebar.querySelector('.cert-menu-profile');
       let identity = {};
       try { identity = JSON.parse(localStorage.getItem('ZIMA360_SESION') || '{}'); } catch (_) {}
       header.querySelector('.zima-mobile-user-copy strong').textContent = profile?.querySelector('.cert-menu-user')?.textContent || identity.nombre || identity.usuario || 'Usuario';
-      header.querySelector('.zima-mobile-user-copy small').textContent = identity.granAdmin ? 'AdministraciÃ³n' : (identity.rol || 'Usuario');
+      header.querySelector('.zima-mobile-user-copy small').textContent = identity.granAdmin ? 'Administración' : (identity.rol || 'Usuario');
       const avatar = profile?.querySelector('.cert-menu-avatar');
       if (avatar) header.querySelector('.zima-mobile-avatar').append(...Array.from(avatar.childNodes, node => node.cloneNode(true)));
       else if (identity.foto) { const image = document.createElement('img'); image.src = identity.foto; image.alt = ''; header.querySelector('.zima-mobile-avatar').appendChild(image); }
       const logout = document.createElement('button');
-      logout.type = 'button'; logout.className = 'zima-mobile-logout'; logout.setAttribute('aria-label', 'Cerrar sesiÃ³n');
+      logout.type = 'button'; logout.className = 'zima-mobile-logout'; logout.setAttribute('aria-label', 'Cerrar sesión');
       logout.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6v-2H6V6h4zm4 3-1.4 1.4 2.6 2.6H9v2h6.2l-2.6 2.6L14 17l5-5z"/></svg>';
       logout.addEventListener('click', function () { sidebar.querySelector('#logout')?.click(); });
       header.appendChild(logout);

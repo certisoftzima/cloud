@@ -42,8 +42,8 @@ async function cargarTotalesInforme(event){
  cargandoInformes=true;controls.forEach(control=>control.disabled=true);$('saveBtn').disabled=true;
  try{
   const nuevos=[],omitidos=[];
-  for(const file of files){
-   if(folder)avisoComparacion('Leyendo '+file.name+'…');
+  for(const [index,file] of files.entries()){
+   setLoading(true,'Revisando Excel '+(index+1)+' de '+files.length,file.name,index,files.length);
    let datos,totales;
    try{const parsed=await leerLibroComparacion(file);totales=extraerTotalesInforme(parsed.sheet);datos=identificarInforme(parsed.sheet)}catch(e){if(folder){omitidos.push(file.name+': '+e.message);continue}throw Error(file.name+': '+e.message)}
    const peaje=catalogoPeajes.find(p=>ZimaCertificados.station(p.nombre)===ZimaCertificados.station(datos.peaje));
@@ -75,8 +75,8 @@ async function cargarTotalesInforme(event){
   await cargarResumenSistema();
   invalidarActual();pintarInformesCargados();
   const avisos=items.filter(item=>item.avisoEspeciales).map(item=>item.archivo+' · '+item.avisoEspeciales);
-  avisoComparacion(items.length+' informes cargados. Revisa las filas y completa las fechas de abono. '+avisos.join(' ')+(omitidos.length?' Se omitieron '+omitidos.length+' archivos. '+omitidos[0]:''));
- }catch(e){avisoComparacion(e.message,true)}finally{cargandoInformes=false;controls.forEach(control=>control.disabled=false);input.value='';actualizarResumen()}
+  avisoComparacion((items.length===1?'1 informe cargado':items.length+' informes cargados')+'. Revisa las filas y completa las fechas de abono. '+avisos.join(' ')+(omitidos.length?' Se omitieron '+omitidos.length+' archivos. '+omitidos[0]:''));
+ }catch(e){avisoComparacion(e.message,true)}finally{setLoading(false);cargandoInformes=false;controls.forEach(control=>control.disabled=false);input.value='';actualizarResumen()}
 }
 function pintarInformesCargados(){
  const list=$('informesCargados');if(!list)return;
@@ -143,7 +143,7 @@ async function cargar(){
 }
 function pintarHistorial(){actualizarResumen()}
 async function editarGuardado(id){
- const c=certificados.find(c=>String(c.id)===String(id));if(!c){aviso('No se encontro el certificado que deseas editar. Actualiza el historial e intentalo nuevamente.',true);return;}
+ const c=certificados.find(c=>String(c.id)===String(id));if(!c){aviso('No se encontró el certificado que deseas editar. Actualiza el historial e inténtalo nuevamente.',true);return;}
  
  $('fechaDesde').value=c.fechaDesde;$('fechaHasta').value=c.fechaHasta;establecerPeajesSeleccionados(nombrePeajeLocal(c.peaje).split(' + '));
  await cargarResumenSistema(true);
@@ -162,11 +162,11 @@ async function limpiarFormularioCertificado(){
 async function guardar(){
  actualizarResumen();if($('saveBtn').disabled)return;
  const payload={fechaDesde:$('fechaDesde').value,fechaHasta:$('fechaHasta').value,peaje:$('peaje').value,certificadoId:resumenSistema?.fila?.certificado?.id||'',detalleCorregido:leerCorreccionesDetalle()};
- $('saveBtn').disabled=true;setLoading(true,'Guardando certificado…');
+ $('saveBtn').disabled=true;setLoading(true,'Guardando el certificado','Se está registrando en el historial.');
  try{
   const r=await apiPost('guardarcertificadorecaudo',payload);if(!r.ok)throw Error(r.error||'No se pudo generar el certificado.');
   certificadoActual={...payload,id:r.id,estado:'APROBADO',detalle:r.detalle,cuentaAhorro:[...new Set((r.detalle||[]).map(d=>d.cuentaAhorro).filter(Boolean))].join(' / '),totalEntregadoTransbank:r.totalEntregado,totalIpRevTransbank:r.totalIpRev,totalRecaudoTransbank:r.totalRecaudo,creadoEn:new Date().toISOString()};
-  certificados=certificados.filter(c=>c.id!==r.id);certificados.unshift(certificadoActual);resumenSistema.fila.certificado={id:r.id};$('excelBtn').disabled=false;$('printBtn').disabled=true;sonidoExito();const descargado=await window.ZimaDescargarExcel(certificadoActual);if(descargado){await limpiarFormularioCertificado();aviso('Certificado guardado. Se inicio la descarga del Excel. Puedes crear uno nuevo o descargarlo nuevamente desde el historial.')}else{aviso('El certificado quedo guardado, pero no se pudo preparar el Excel. Descargalo desde el historial.',true)}
+  certificados=certificados.filter(c=>c.id!==r.id);certificados.unshift(certificadoActual);resumenSistema.fila.certificado={id:r.id};$('excelBtn').disabled=false;$('printBtn').disabled=true;sonidoExito();setLoading(true,'Preparando el Excel','La descarga comenzará automáticamente.');const descargado=await window.ZimaDescargarExcel(certificadoActual);if(descargado){await limpiarFormularioCertificado();aviso('Certificado guardado. Se inició la descarga del Excel. Puedes crear uno nuevo o descargarlo nuevamente desde el historial.')}else{aviso('El certificado quedó guardado, pero no se pudo preparar el Excel. Descárgalo desde el historial.',true)}
  }catch(e){aviso(e.message,true)}finally{setLoading(false);actualizarResumen()}
 }
 document.addEventListener('zima:ready',async()=>{

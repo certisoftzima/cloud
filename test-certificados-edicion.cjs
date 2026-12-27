@@ -4,7 +4,7 @@ async function check(edit){
  let ready,release;const calls=[];
  const nodes={};const node=()=>({value:'',options:[],hidden:false,textContent:'',setAttribute(){},addEventListener(){},focus(){},contains(){return false},closest(){return {hidden:false,after(){}}}});
  const group=node();group.querySelectorAll=()=>[];group.querySelector=key=>nodes[key]??=(node());
- const ctx=vm.createContext({console,URLSearchParams,location:{search:edit?'?editar=CR-1':''},SESSION:{token:'session'},autorizado:()=>true,document:{addEventListener:(name,fn)=>{if(name==='zima:ready')ready=fn},createElement:()=>group,querySelector:()=>null},window:{},$:id=>nodes[id]??=node(),apiGet:()=>new Promise(resolve=>release=resolve),ZimaCertificados:{station:s=>s},esc:s=>s,aviso:msg=>calls.push(msg)});
+ const ctx=vm.createContext({console,ZimaAccess:{puede:()=>false},URLSearchParams,location:{search:edit?'?editar=CR-1':''},SESSION:{token:'session'},autorizado:()=>true,document:{addEventListener:(name,fn)=>{if(name==='zima:ready')ready=fn},createElement:()=>group,querySelector:()=>null},window:{},$:id=>nodes[id]??=node(),apiGet:()=>new Promise(resolve=>release=resolve),ZimaCertificados:{station:s=>s},esc:s=>s,aviso:msg=>calls.push(msg)});
  vm.runInContext(source,ctx);
  ctx.cargar=async()=>{calls.push('historial')};
  ctx.cargarResumenSistema=async()=>{calls.push('filas nuevas')};

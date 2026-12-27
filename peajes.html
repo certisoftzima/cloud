@@ -1,9 +1,25 @@
 ﻿<!doctype html><html lang="es"><head>
-<link rel="icon" type="image/png" href="assets/templates/logo-certificado.png?v=20261223-zima1">
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="certisof-cf-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="certisof-cf-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102d55"><title>Edici&#243;n de datos de peajes | CERTISOFZIMA</title><link rel="stylesheet" href="zima-brand.css?v=20261216-unified-mobile-nav1"><link rel="stylesheet" href="jefe-menu.css?v=20261227-orange1"><link rel="stylesheet" href="panel-admin.css?v=20261215-panel-submenu4"><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="peajes.css?v=20261227-compacto"></head>
+<body class="jefe-menu-limpio cert-menu-pending" data-page="peajes"><aside class="sidebar"><div class="brand-block"><img class="zima-menu-logo" src="img/logo-zima-menu.png" alt="ZIMA"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="Navegación principal"></nav><button id="logout" type="button">Cerrar sesión</button></aside><main class="main"><div class="admin-page"><header class="toll-heading"><h1>Gestión de peajes</h1><a id="tollBack" href="usuarios.html">&#8592; Volver a Configuraci&#243;n</a></header><p id="status" role="status" aria-live="polite"></p><section class="admin-card" id="tollDirectory"><div class="toll-toolbar"><div class="toll-tabs" role="group" aria-label="Vista de peajes">
+ <button type="button" id="tollList" aria-pressed="true">Listado de peajes <span id="tollCount"></span></button>
+ <button type="button" id="tollCards" aria-pressed="false">Tarjetas</button>
+</div>
 
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102d55"><title>Edici&#243;n de datos de peajes | CERTISOFZIMA</title><link rel="stylesheet" href="zima-brand.css?v=20261216-unified-mobile-nav1"><link rel="stylesheet" href="jefe-menu.css?v=20261224-logo-menu1"><link rel="stylesheet" href="panel-admin.css?v=20261215-panel-submenu4"><style>html:not(.cert-access-ready):not(.cert-shell-ready) body{visibility:hidden!important}</style><script src="acceso-inicial.js?v=20261215-menu3"></script><link rel="stylesheet" href="peajes.css?v=20261226-tarjetas"></head>
-<body class="jefe-menu-limpio cert-menu-pending" data-page="peajes"><aside class="sidebar"><div class="brand-block"><img src="img/logo-zima-menu.png" alt="ZIMA"><h2>CERTISOFZIMA</h2></div><nav class="main-nav" aria-label="NavegaciÃ³n principal"></nav><button id="logout" type="button">Cerrar sesiÃ³n</button></aside><main class="main"><div class="admin-page"><header>
-  <div class="eyebrow">Configuración</div><h1>Gestión de peajes</h1><p>Selecciona un peaje para consultar sus datos de certificación.</p></header><p id="status" role="status" aria-live="polite"></p><section class="admin-card" id="tollDirectory"><div class="toll-toolbar"><a id="tollBack" href="usuarios.html">&#8592; Volver a Configuraci&#243;n</a><h2>Peajes <span id="tollCount"></span></h2>
-<div class="toll-tools"><button class="admin-button secondary" id="refreshTolls" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>Actualizar</button>
-<button class="admin-button" id="newToll" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Ingresar peaje</button></div></div><div id="tolls"></div></section><section class="admin-card" id="tollEditor" hidden><h2 id="editorTitle">Ingresar peaje</h2><p class="toll-editor-help">Revisa los datos que se usan para generar los certificados.</p><form id="tollForm" class="admin-form"><label>Nombre del peaje<input name="nombre" required maxlength="80"></label><label>Concesi&#243;n<input name="concesion" required maxlength="120"></label><label>NIT<input name="nit" maxlength="20" pattern="[0-9.\-]{5,20}"></label><label>Cuenta de ahorros<input name="cuentaAhorro" inputmode="numeric" pattern="[0-9]{6,20}" required maxlength="20"></label><div class="toll-form-actions"><button type="submit" id="saveToll">Guardar peaje</button><button type="button" class="secondary" id="cancelToll">Cancelar</button></div></form></section></div></main>
-<script src="zima-ui.js?v=20261226-api-nube3"></script><script src="certificados-accesos.js?v=20261226-diarios"></script><script src="peajes.js?v=20261226-tarjetas"></script><script src="mantenimiento-sistema.js?v=20261226-api-nube3"></script></body></html>
+<div class="toll-filters">
+ <input id="searchTolls" type="search" placeholder="Buscar peaje, concesión o NIT" aria-label="Buscar peajes">
+ <button id="refreshTolls" type="button" title="Actualizar" aria-label="Actualizar peajes">↻</button>
+ <select id="tollSize" aria-label="Peajes por página"><option>10</option><option>25</option><option>50</option></select>
+</div>
+<div class="toll-tools">
+ <button id="newToll" type="button" hidden>＋ Agregar</button>
+ <button id="exportTolls" type="button" disabled>↓ Exportar</button>
+ <button id="expandTolls" type="button" aria-pressed="false">⤢ Expandir</button>
+</div></div>
+
+<div id="tolls"></div>
+<div class="toll-pages"><span id="tollRange" role="status"></span><button id="prevTolls" type="button">Anterior</button><button id="nextTolls" type="button">Siguiente</button></div>
+</section><section class="admin-card" id="tollEditor" hidden><h2 id="editorTitle">Ingresar peaje</h2><p class="toll-editor-help">Revisa los datos que se usan para generar los certificados.</p><form id="tollForm" class="admin-form"><label>Nombre del peaje<input name="nombre" required maxlength="80"></label><label>Concesi&#243;n<input name="concesion" required maxlength="120"></label><label>NIT<input name="nit" maxlength="20" pattern="[0-9.\-]{5,20}"></label><label>Cuenta de ahorros<input name="cuentaAhorro" inputmode="numeric" pattern="[0-9]{6,20}" required maxlength="20"></label><div class="toll-form-actions"><button type="submit" id="saveToll">Guardar peaje</button><button type="button" class="secondary" id="cancelToll">Cancelar</button></div></form></section></div></main>
+<script src="zima-ui.js?v=20261227-utf8-nube"></script><script src="certificados-accesos.js?v=20261227-orange1"></script><script src="peajes.js?v=20261227-tabla"></script><script src="mantenimiento-sistema.js?v=20261226-api-nube3"></script></body></html>

@@ -15,10 +15,15 @@ async function run(fetchResponse,jsonpResponse,options={}){
 const walk=node=>[node,...node.children.flatMap(walk)];
 (async()=>{
  let r=await run(user);assert(r.ready);assert.equal(r.scriptCount,0);assert(r.access.puede('usuarios'));assert.equal(r.stored[0].token,'test-token');
- const groups=walk(r.nav).filter(n=>n.dataset.menu),reports=groups.find(n=>n.dataset.menu==='reportes'),panel=groups.find(n=>n.dataset.menu==='panel');
- assert.deepEqual(reports.children.map(n=>n.textContent),['Reporte diario','Reporte mensual']);assert.equal(reports.hidden,true);assert.equal(panel,undefined,'Panel has no administrative submenu');
+ assert(r.body.className.includes('cert-admin-orange')&&r.body.className.includes('cert-team-brand'));
+ assert(!walk(r.nav).some(n=>n.dataset.menu==='reportes'||n.href==='reportes.html'));
+ assert(walk(r.nav).some(n=>n.href==='dashboard.html'&&n.className.includes('active')));
+ for(const rol of ['JEFE','SOPORTE']){
+  const result=await run({...user,granAdmin:false,rol,permisos:['panel']});
+  assert(result.ready);assert.equal(result.body.className.includes('cert-team-brand'),rol==='SOPORTE');
+  assert(!result.body.className.includes('cert-admin-orange'));
+ }
  assert(!walk(r.nav).some(n=>n.href==='ajuste-fosevi.html'||n.href==='ingreso-transbank.html'||n.href==='configuracion-edicion-reportes.html'||n.href==='auditoria-valores.html'));
- const row=r.nav.children[r.nav.children.indexOf(reports)-1];assert.equal(row.children[0].href,'reportes.html');row.children[1].events.click({preventDefault(){},stopPropagation(){}});assert.equal(reports.hidden,false);row.children[1].events.click({preventDefault(){},stopPropagation(){}});assert.equal(reports.hidden,true);
  r=await run(new TypeError('CORS'),user);assert(r.ready);assert.equal(r.scriptCount,1);
  r=await run(null,user,{cross:true});assert(r.ready);assert.equal(r.requests.length,0);assert.equal(r.scriptCount,1,'cross-origin reads must not wait for a failed fetch');
  r=await run({ok:false,error:'Cuenta deshabilitada'});assert(!r.ready);assert.equal(r.scriptCount,0);assert(!r.access.puede('usuarios'));
@@ -28,12 +33,11 @@ const walk=node=>[node,...node.children.flatMap(walk)];
  r=await run(user);await Promise.all([r.access.api('sesion'),r.access.api('sesion')]);assert.equal(r.requests.length,2,'one initial query and one shared concurrent query');
  r=await run({ok:true,usuario:'recaudo',granAdmin:false,permisos:['historial']});assert(!r.ready);assert.equal(r.redirects[0],'historial-certificados.html');
  r=await run({...user,rows:[{id:'CR-1'}] },null,{page:'consolidado-certificados.html?periodo=mes'});assert(r.ready);assert.equal(r.requests.length,1);assert(new URL(r.requests[0]).searchParams.get('action')==='consolidadocertificados');assert.equal(r.initial.rows.length,1);assert(!('rows' in r.stored[0]),'financial rows must not be copied into session storage');
- const active=walk(r.nav).find(n=>n.href==='consolidado-certificados.html?periodo=mes');assert.equal(active.attrs['aria-current'],'page');
- assert.equal(walk(r.nav).find(n=>n.dataset.menu==='reportes').hidden,true,'active page must not expand menu automatically');
+ assert(!walk(r.nav).some(n=>n.dataset.menu==='reportes'));
  r=await run({ok:true,usuario:'operador',granAdmin:false,permisos:['ingresoTransbank']},null,{page:'usuarios.html'});assert(r.ready);assert(r.access.puede('usuarios'));assert(!r.access.puede('panel'));assert(!r.access.usuario.granAdmin);
  const bootstrap=fs.readFileSync(__dirname+'/acceso-inicial.js','utf8');
  function boot(token){const added=[],redirects=[];const c=vm.createContext({localStorage:{getItem:k=>k==='ZIMA360_SESION'?JSON.stringify({token}):null},sessionStorage:{getItem:()=>null},document:{documentElement:{classList:{add:v=>added.push(v)}}},location:{replace:v=>redirects.push(v)}});vm.runInContext(bootstrap,c);return {added,redirects}}
  assert.deepEqual(boot('').redirects,['login.html']);assert.deepEqual(boot('valid').added,['cert-shell-ready']);
  for(const file of fs.readdirSync(__dirname).filter(f=>f.endsWith('.html'))){const html=fs.readFileSync(__dirname+'/'+file,'utf8');assert(!html.includes('class="access-loading"'));}
- console.log('OK: submenus under Excel, independent toggles, enabled periods only, active item, one initial query, direct cross-origin read, denial and redirects.');
+ console.log('OK: branding by role, retired reports hidden, active item, one initial query, direct cross-origin read, denial and redirects.');
 })().catch(e=>{console.error(e);process.exitCode=1});

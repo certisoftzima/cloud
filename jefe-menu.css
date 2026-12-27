@@ -54,3 +54,41 @@ body.jefe-menu-limpio .sidebar.cert-menu nav.main-nav.cert-menu-links .cert-menu
 body.jefe-menu-limpio .sidebar.cert-menu nav.main-nav.cert-menu-links .cert-menu-arrow[type=button]{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;min-width:30px!important;height:36px!important;min-height:36px!important;margin:1px 0!important;padding:4px!important;border:0!important;background:transparent!important;color:#747474!important;cursor:pointer}
 body.jefe-menu-limpio .sidebar.cert-menu nav.main-nav.cert-menu-links .cert-menu-arrow[type=button] svg{transition:transform .18s ease}
 body.jefe-menu-limpio .sidebar.cert-menu nav.main-nav.cert-menu-links .cert-menu-arrow[type=button][aria-expanded=true] svg{transform:rotate(180deg)}
+
+/* Marca del software independiente de la identidad y los documentos de la concesión. */
+body.jefe-menu-limpio .sidebar.cert-menu .cert-menu-footer>div:first-child::before,
+body.jefe-menu-limpio.cert-team-brand .sidebar.cert-menu .brand-block::before{
+ content:"";display:block;background:url("certisof-orange.png") center/contain no-repeat;
+}
+body.jefe-menu-limpio .sidebar.cert-menu .cert-menu-footer>div:first-child::before{
+ width:92px;height:31px;margin:0 auto 2px
+}
+body.jefe-menu-limpio .sidebar.cert-menu .cert-menu-footer{padding:6px 8px 10px!important}
+body.jefe-menu-limpio.cert-team-brand .sidebar.cert-menu .brand-block::before{width:166px;height:54px}
+body.jefe-menu-limpio.cert-team-brand .sidebar.cert-menu .brand-block>*{display:none!important}
+body.jefe-menu-limpio.cert-admin-orange .sidebar.cert-menu .cert-menu-heading{
+ background:#fff0e6!important;color:#923000!important;border-left:4px solid #fa5300!important
+}
+body.jefe-menu-limpio.cert-admin-orange .sidebar.cert-menu nav.main-nav.cert-menu-links .cert-menu-link:is(.active,:hover,:focus-visible){
+ color:#933000!important;background:#fff1e7!important;box-shadow:inset 4px 0 #f75a09!important
+}
+body.jefe-menu-limpio.cert-admin-orange .sidebar.cert-menu nav.main-nav.cert-menu-links .cert-menu-link:is(.active,:hover,:focus-visible) :is(.cert-menu-icon,.cert-menu-label){color:#aa3900!important}
+body.cert-admin-orange .dashboard-welcome{border-left:4px solid #fb5606;padding:4px 16px}
+body.cert-admin-orange .dashboard-welcome>p{color:#ad3c04}
+body.cert-admin-orange .dashboard-welcome h1{color:#48281d}
+body.cert-admin-orange .dashboard-stats .metric{border-top:3px solid #fb611c;background:linear-gradient(155deg,#fff6ef,#fff 60%)}
+body.cert-admin-orange .dashboard-stats .metric strong{color:#a43a08}
+body.cert-admin-orange .main:has(.dashboard-welcome) .filters select:focus{outline:2px solid #d9500a;outline-offset:2px}
+body.cert-admin-orange .dashboard-chart .chart-selected-column{fill:#fff0e5;stroke:#ffd1b5}
+body.cert-admin-orange .dashboard-chart #certificateBarSelected stop:first-child{stop-color:#ff853e}
+body.cert-admin-orange .dashboard-chart #certificateBarSelected stop:last-child{stop-color:#cd4100}
+
+body.cert-admin-orange .main:has(.dashboard-welcome) .topbar{background:linear-gradient(105deg,#812905,#b43b04 65%,#c74406)!important;color:#fff!important}
+body.cert-admin-orange .main:has(.dashboard-welcome) .topbar :is(.breadcrumb,.user-meta,.user-meta span,.user-meta strong){color:#fff!important}
+body.cert-admin-orange .dashboard-stats .metric{border-left-color:#ffb28a}
+body.cert-admin-orange .dashboard-stats .metric :is(span,small){color:#714936}
+body.cert-admin-orange .dashboard-stats .metric:first-child{background:linear-gradient(120deg,#862b05,#bc3e06);border-color:transparent}
+body.cert-admin-orange .dashboard-stats .metric:first-child :is(strong,span,small){color:#fff}
+body.cert-admin-orange :is(.dashboard-chart,.dashboard-detail) .panel-head{background:#fffbf8}
+body.cert-admin-orange :is(.dashboard-chart,.dashboard-detail) .panel-head h2{color:#512e20}
+body.cert-admin-orange :is(.dashboard-chart,.dashboard-detail) .panel-head .muted{color:#734f40!important}

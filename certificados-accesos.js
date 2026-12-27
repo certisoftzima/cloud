@@ -69,6 +69,10 @@
   });
  }
  function navigation(){
+  const admin=current.granAdmin===true;
+  const support=String(current.rol||'').trim().toUpperCase()==='SOPORTE';
+  document.body.classList.toggle('cert-admin-orange',admin);
+  document.body.classList.toggle('cert-team-brand',admin||support);
   const menuUser=current.nombre||session.nombre||session.usuario||'Usuario ZIMA';
   const now=new Intl.DateTimeFormat('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
   document.querySelectorAll('nav.main-nav').forEach(nav=>{

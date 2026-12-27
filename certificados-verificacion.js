@@ -1,7 +1,52 @@
-﻿/* Compare the current certificate's cash amounts with the transport PDF. */
+function setLoading(active,message,detail='',index=0,total=0){
+ const modal=$('cloudUpload'),progress=$('cloudProgress');
+ if(!active){modal.close();return}
+ $('cloudTitle').textContent=message;
+ $('cloudDetail').textContent=detail;
+ $('cloudDetail').hidden=!detail;
+ if(total>1){progress.max=total;progress.value=index}
+ else progress.removeAttribute('value');
+ modal.oncancel=event=>event.preventDefault();
+ if(!modal.open)modal.showModal();
+}
+
+function revisarEmision(days,report,errors,editing){
+ const modal=$('certReview'),warning=errors.length>0;
+
+ modal.classList.toggle('warning',warning);
+ modal.oncancel=null;
+ modal.returnValue='';
+ const date=value=>value.split('-').reverse().join('/');
+ $('reviewTitle').textContent=warning?'Hay diferencias con Transbank':editing?'Revisa la corrección':'Revisa el certificado';
+ $('reviewMessage').textContent=warning
+  ?errors.join(' ')+' Si continúas, se usarán los valores de la tabla de recaudos.'
+  :'El efectivo coincide con el PDF de Transbank. Verifica las fechas de abono y los importes antes de confirmar.';
+ const rows=$('reviewRows');
+ rows.replaceChildren();
+ let cash=0,rev=0;
+ for(const d of days){
+  const row=rows.insertRow();
+  for(const value of [d.peaje,date(d.fechaRecaudo),date(d.fechaAbono),money(d.totalEntregado),money(d.totalIpRev),money(d.totalEntregado+d.totalIpRev)]){
+   row.insertCell().textContent=value;
+  }
+  cash+=d.totalEntregado;
+  rev+=d.totalIpRev;
+ }
+ $('reviewCash').textContent=money(cash);
+ $('reviewRev').textContent=money(rev);
+ $('reviewTotal').textContent=money(cash+rev);
+ $('reviewPdf').textContent='Efectivo en Transbank '+money(report.total)+' · Diferencia total (PDF − efectivo) '+money(report.total-cash);
+ $('reviewIssue').textContent=warning?'Confirmar con diferencias':editing?'Guardar corrección y descargar':'Emitir y descargar Excel';
+ return new Promise(resolve=>{
+  modal.onclose=()=>resolve(modal.returnValue==='issue');
+  modal.showModal();
+ });
+}
+
+/* Compare the current certificate's cash amounts with the transport PDF. */
 (function(){
  'use strict';
- let report=null,loading=false,tieneDiferencias=false,confirmando=false;
+ let report=null,loading=false,tieneDiferencias=false,confirmando=false,errors=[];
  function instalarPestanas(){
   const tabs=[...document.querySelectorAll('.results-tabs [role="tab"]')];if(!tabs.length)return;
   function activate(index,focus){tabs.forEach((tab,i)=>{const selected=i===index;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;$(tab.getAttribute('aria-controls')).hidden=!selected});if(focus)tabs[index].focus()}
@@ -22,9 +67,9 @@
    try{
     const days=detalleNumerico(),result=ZimaCertificados.compare(report,days,'efectivo');
     rows=result.rows;systemTotal=days.reduce((sum,d)=>sum+d.totalEntregado,0);
-    valid=result.errors.length===0;comparable=true;tieneDiferencias=!valid;
-    status.textContent=report.fileName+' - '+(valid?'Los valores de efectivo coinciden.':rows.some(r=>r.difference!==0)?'Advertencia: hay diferencias. Puedes generar el certificado despues de revisarlas.':'Advertencia: las fechas del PDF no corresponden al periodo seleccionado. Puedes generar con esta advertencia.');
-   }catch(e){status.textContent=report.fileName+' - Totales certificados leidos. Completa los recaudos para comparar.'}
+    errors=result.errors;valid=errors.length===0;comparable=true;tieneDiferencias=!valid;
+    status.textContent=report.fileName+' - '+(valid?'Los valores de efectivo coinciden.':rows.some(r=>r.difference!==0)?'Advertencia: hay diferencias. Puedes generar el certificado después de revisarlas.':'Advertencia: las fechas del PDF no corresponden al periodo seleccionado. Puedes generar con esta advertencia.');
+   }catch(e){status.textContent=report.fileName+' - Totales certificados leídos. Completa los recaudos para comparar.'}
    $('verificacionFilas').innerHTML=rows.map(r=>{const match=r.difference===0,kind=r.difference==null?'verification-neutral':match?'verification-match':'verification-mismatch',label=r.difference==null?'Sin comparar':match?'Coincide · '+money(r.difference):'Diferencia · '+money(r.difference);return '<tr class="'+kind+'"><td>'+esc(r.peaje)+'</td><td>'+(r.system==null?'Sin dato':money(r.system))+'</td><td>'+(r.transport==null?'Sin dato':money(r.transport))+'</td><td><span class="verification-result">'+label+'</span></td></tr>'}).join('');
    const totalDifference=systemTotal==null?null:report.total-systemTotal,totalKind=totalDifference==null?'verification-neutral':totalDifference===0?'verification-match':'verification-mismatch',totalLabel=totalDifference==null?'Sin comparar':totalDifference===0?'Coincide · '+money(totalDifference):'Diferencia · '+money(totalDifference);
    $('verificacionTotales').innerHTML='<tr class="'+totalKind+'"><th>Total general</th><th>'+(systemTotal==null?'Sin dato':money(systemTotal))+'</th><th>'+money(report.total)+'</th><th><span class="verification-result">'+totalLabel+'</span></th></tr>';
@@ -33,7 +78,7 @@
   status.classList.toggle('verification-warning',tieneDiferencias);
   status.classList.toggle('verification-success',valid);
   status.hidden=!loading&&!report;
-  if(comparable&&!$('saveBtn').disabled){$('saveBtn').textContent=tieneDiferencias?'Generar con diferencias':(resumenSistema?.fila?.certificado?'Guardar correccion':'Generar certificado');$('saveBtn').title=tieneDiferencias?'Hay diferencias con Transbank. Se mostrara una advertencia antes de generar.':'Generar el certificado';}
+  if(comparable&&!$('saveBtn').disabled){$('saveBtn').textContent=tieneDiferencias?'Generar con diferencias':(resumenSistema?.fila?.certificado?'Guardar corrección':'Generar certificado');$('saveBtn').title=tieneDiferencias?'Hay diferencias con Transbank. Se mostrará una advertencia antes de generar.':'Generar el certificado';}
   if(!comparable){$('saveBtn').disabled=true;$('saveBtn').title='Carga un PDF de Transbank y completa los valores antes de generar.';}
   return comparable;
  }
@@ -42,24 +87,17 @@
  const originalGuardar=guardar;
  guardar=async function(){
   if(confirmando)return;
-  actualizarResumen();if(!verificar()||$('saveBtn').disabled)return;
-  if(tieneDiferencias){
-   const snapshot=JSON.stringify(leerCorreccionesDetalle()),source=report;
-   const total=detalleNumerico().reduce((sum,d)=>sum+d.totalEntregado,0);
-   confirmando=true;
-   let accepted=false;
-   try{accepted=await ZimaUI.confirm({
-    tone:'warning',danger:false,
-    title:'Hay diferencias por revisar',
-    message:'El efectivo a certificar presenta diferencias de valores, peajes o fechas frente al PDF de Transbank. Si continúas, se usarán los valores de la tabla de recaudos.',
-    detail:'Efectivo a certificar: '+money(total)+'\nCertificado Transbank: '+money(report.total)+'\nDiferencia total (PDF - recaudos): '+money(report.total-total),
-    confirmText:'Generar con diferencias',cancelText:'Volver a revisar'
-   })}finally{confirmando=false}
+
+  actualizarResumen();if($('saveBtn').disabled)return;
+  const snapshot=()=>JSON.stringify([$('fechaDesde').value,$('fechaHasta').value,$('peaje').value,resumenSistema?.fila?.certificado?.id,leerCorreccionesDetalle()]);
+  const before=snapshot(),source=report;
+  confirmando=true;
+  try{
+   const accepted=await revisarEmision(detalleNumerico(),report,errors,Boolean(resumenSistema?.fila?.certificado));
    if(!accepted)return;
-   if(source!==report||snapshot!==JSON.stringify(leerCorreccionesDetalle())){avisoComparacion('Los datos cambiaron durante la revisión. Comprueba los valores y vuelve a generar.',true);return;}
-   actualizarResumen();if(!verificar()||$('saveBtn').disabled)return;
-  }
-  return originalGuardar();
+   if(source!==report||before!==snapshot()){avisoComparacion('Los datos cambiaron durante la revisión. Comprueba los valores y vuelve a generar.',true);return;}
+   return await originalGuardar();
+  }finally{confirmando=false}
  };
  const originalLimpiar=limpiarFormularioCertificado;
  limpiarFormularioCertificado=async function(){report=null;$('verificarPdf').value='';return originalLimpiar()};
@@ -71,20 +109,22 @@
    report=null;loading=true;input.disabled=true;actualizarResumen();
    let doc=null;
    try{
+    setLoading(true,'Verificando el PDF de Transbank',file.name);
     if(!/\.pdf$/i.test(file.name))throw Error('Selecciona un archivo PDF.');
     if(file.size>10*1024*1024)throw Error('El PDF debe pesar 10 MB o menos.');
     pdfjsLib.GlobalWorkerOptions.workerSrc='assets/vendor/pdf.worker.min.js';
     doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
-    if(doc.numPages>30)throw Error('El PDF admite hasta 30 paginas.');
+    if(doc.numPages>30)throw Error('El PDF admite hasta 30 páginas.');
     const pages=[];
     for(let i=1;i<=doc.numPages;i++){
+     setLoading(true,'Verificando el PDF de Transbank','Página '+i+' de '+doc.numPages,i-1,doc.numPages);
      const page=await doc.getPage(i),text=await page.getTextContent();
-     if(!text.items.some(item=>String(item.str||'').trim()))throw Error('El PDF no contiene texto seleccionable en la pagina '+i+'.');
+     if(!text.items.some(item=>String(item.str||'').trim()))throw Error('El PDF no contiene texto seleccionable en la página '+i+'.');
      pages.push(text);page.cleanup();
     }
     report={...ZimaCertificados.parseTransportPages(pages),fileName:file.name};
    }catch(e){avisoComparacion('No se pudo verificar el PDF: '+e.message,true)}
-   finally{if(doc)await doc.destroy();loading=false;input.disabled=false;input.value='';actualizarResumen()}
+   finally{setLoading(false);if(doc)await doc.destroy();loading=false;input.disabled=false;input.value='';actualizarResumen()}
   });
   actualizarResumen();
  });

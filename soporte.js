@@ -12,14 +12,14 @@
   if(logoConcesionaria){logoConcesionaria.src=esRioMagdalena?'img/logo-autopista-rio-magdalena.svg':'img/logo-ani.png';logoConcesionaria.alt=esRioMagdalena?'Autopista R\u00edo Magdalena':'ANI';}
   const logoPair=logoConcesionaria&&logoConcesionaria.closest('.brand-logo-pair');
   const brandBlock=logoPair&&logoPair.closest('.brand-block');
-  if(logoPair){logoPair.classList.toggle('rio-magdalena',esRioMagdalena);logoPair.setAttribute('aria-label',esRioMagdalena?'Logo de Autopista RÃ­o Magdalena':'Logos de CERTISOFZIMA y ANI');}
+  if(logoPair){logoPair.classList.toggle('rio-magdalena',esRioMagdalena);logoPair.setAttribute('aria-label',esRioMagdalena?'Logo de Autopista Río Magdalena':'Logos de CERTISOFZIMA y ANI');}
   if(brandBlock)brandBlock.classList.toggle('rio-magdalena',esRioMagdalena);
   if($('supportOffice'))$('supportOffice').textContent=session.peaje||session.office||'Peaje no asignado';
   $('sessionName').textContent=session.nombre||session.usuario||'Usuario ZIMA';
   ZimaUI.renderAvatar(document.querySelector('.profile .avatar'),session.foto,String(session.nombre||session.usuario||'U').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase());
   $('supportRole').textContent=session.rol||'Peaje';
   $('supportLogout')?.addEventListener('click',()=>ZimaUI.confirmLogout({detail:(session.nombre||session.usuario||'Usuario ZIMA')+' · '+(session.peaje||session.office||'Soporte'),redirect:'login.html'}));
-  const globalOffice=!session.peaje||['TODOS','ADMINISTRACION CENTRAL','ADMINISTRACIÃ“N CENTRAL'].includes(String(session.peaje).trim().toUpperCase());
+  const globalOffice=!session.peaje||['TODOS','ADMINISTRACION CENTRAL','ADMINISTRACIÓN CENTRAL'].includes(String(session.peaje).trim().toUpperCase());
   const adminLink=document.querySelector('.admin-only');
   if(adminLink)adminLink.hidden=!(['ADMIN','ADMINISTRADOR'].includes(String(session.rol).toUpperCase())&&globalOffice);
   if(new URLSearchParams(location.search).get('embed')==='1'){
@@ -44,7 +44,7 @@
       const callback='__zima_ticket_'+Date.now()+'_'+Math.random().toString(36).slice(2);
       const script=document.createElement('script');
       const cleanup=()=>{clearTimeout(timer);delete window[callback];script.remove();};
-      const timer=setTimeout(()=>{cleanup();reject(Error('La consulta tardÃ³ demasiado. Intente actualizar.'));},20000);
+      const timer=setTimeout(()=>{cleanup();reject(Error('La consulta tardó demasiado. Intente actualizar.'));},20000);
       window[callback]=value=>{cleanup();resolve(value);};
       script.onerror=()=>{cleanup();reject(Error('No se pudo conectar con soporte.'));};
       script.src=API_URL+'?'+new URLSearchParams({...payload,callback});
@@ -57,7 +57,7 @@
       return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[write?'apiPost':'apiGet'](payload));
     }
     if(!write)return jsonp(payload);
-    // Un envÃ­o no confirmado conserva requestId para que reintentar no duplique el caso.
+    // Un envío no confirmado conserva requestId para que reintentar no duplique el caso.
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),25000);
     try {
@@ -80,7 +80,7 @@
       const searchText=[t.id,t.titulo,t.categoria,t.peaje].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
       return matchesStatus && (!query || searchText.includes(query));
     });
-    $('tickets').innerHTML=rows.length?rows.map(t=>`<article class="ticket"><div class="ticket-top"><span class="ticket-id"><i class="bi bi-hash" aria-hidden="true"></i>${esc(t.id)}</span><span class="badge ${labels[t.estado]?t.estado:''}">${esc(labels[t.estado]||t.estado)}</span></div><h3>${esc(t.titulo)}</h3><div class="ticket-tags"><span>${esc(t.categoria)}</span><span class="priority-tag ${String(t.prioridad).toUpperCase()==='ALTA'?'priority-high':''}">${esc(t.prioridad)}</span>${t.peaje?`<span><i class="bi bi-geo-alt" aria-hidden="true"></i> ${esc(t.peaje)}</span>`:''}${admin?`<span>${esc(t.nombre||t.usuario)}</span>`:''}</div><button type="button" class="secondary conversation-button" data-ticket="${esc(t.id)}"><span>Ver conversaciÃ³n</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></button></article>`).join(''):'<div class="empty"><span class="empty-illustration" aria-hidden="true"><i class="bi bi-folder2-open"></i><i class="bi bi-search"></i></span><strong>No encontramos tickets</strong><span>Prueba con otro tÃ©rmino o cambia el filtro.</span></div>';
+    $('tickets').innerHTML=rows.length?rows.map(t=>`<article class="ticket"><div class="ticket-top"><span class="ticket-id"><i class="bi bi-hash" aria-hidden="true"></i>${esc(t.id)}</span><span class="badge ${labels[t.estado]?t.estado:''}">${esc(labels[t.estado]||t.estado)}</span></div><h3>${esc(t.titulo)}</h3><div class="ticket-tags"><span>${esc(t.categoria)}</span><span class="priority-tag ${String(t.prioridad).toUpperCase()==='ALTA'?'priority-high':''}">${esc(t.prioridad)}</span>${t.peaje?`<span><i class="bi bi-geo-alt" aria-hidden="true"></i> ${esc(t.peaje)}</span>`:''}${admin?`<span>${esc(t.nombre||t.usuario)}</span>`:''}</div><button type="button" class="secondary conversation-button" data-ticket="${esc(t.id)}"><span>Ver conversación</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></button></article>`).join(''):'<div class="empty"><span class="empty-illustration" aria-hidden="true"><i class="bi bi-folder2-open"></i><i class="bi bi-search"></i></span><strong>No encontramos tickets</strong><span>Prueba con otro término o cambia el filtro.</span></div>';
   }
   let currentTicketId='';
   let replyId=requestId();
@@ -132,18 +132,18 @@
   }
   $('ticketForm').addEventListener('submit',async event=>{
     event.preventDefault();if(sending)return;
-    sending=true;$('submitTicket').disabled=true;$('submitTicket').innerHTML='<i class="bi bi-arrow-repeat" aria-hidden="true"></i> Registrandoâ€¦';
+    sending=true;$('submitTicket').disabled=true;$('submitTicket').innerHTML='<i class="bi bi-arrow-repeat" aria-hidden="true"></i> Registrando…';
     try{
       const r=await api('crearticket',{requestId:submissionId,titulo:$('subject').value.trim(),mensaje:$('description').value.trim(),email:$('email').value.trim(),categoria:$('category').value,prioridad:$('priority').value},true);
-      if(!r || !r.ok)throw Error(r && r.error || 'No se confirmÃ³ el registro. Reintente con el mismo formulario.');
+      if(!r || !r.ok)throw Error(r && r.error || 'No se confirmó el registro. Reintente con el mismo formulario.');
       submissionId=requestId();$('ticketForm').reset();$('email').value=supportEmail;
-      const message=r.correoEnviado===false?r.mensaje:r.yaRegistrado?'Su ticket ya estaba registrado. Puede consultar su estado en esta pÃ¡gina.':'Su caso quedÃ³ registrado y se enviÃ³ el aviso por correo a soporte. Puede consultar los avances en esta pÃ¡gina.';
+      const message=r.correoEnviado===false?r.mensaje:r.yaRegistrado?'Su ticket ya estaba registrado. Puede consultar su estado en esta página.':'Su caso quedó registrado y se envió el aviso por correo a soporte. Puede consultar los avances en esta página.';
       ZimaUI.notice('notice','Ticket '+r.id+'. '+message,r.correoEnviado===false?'error':'success');
       await load();
       $('ticketSuccessCode').textContent=r.id;
       $('ticketSuccessMessage').textContent=message;
       $('ticketSuccessDialog').showModal();
-    }catch(e){ZimaUI.notice('notice',e.message==='Failed to fetch'?'No se pudo confirmar el envÃ­o. Pulse Crear ZimaTicket para reintentar; se conservarÃ¡ la identificaciÃ³n del caso.':e.message,'error');}
+    }catch(e){ZimaUI.notice('notice',e.message==='Failed to fetch'?'No se pudo confirmar el envío. Pulse Crear ZimaTicket para reintentar; se conservará la identificación del caso.':e.message,'error');}
     finally{sending=false;$('submitTicket').disabled=false;$('submitTicket').innerHTML='<i class="bi bi-send" aria-hidden="true"></i> Enviar solicitud';}
   });
   $('closeTicketSuccess').addEventListener('click',()=>$('ticketSuccessDialog').close());
@@ -167,6 +167,6 @@
   });
   $('refresh').addEventListener('click',load);$('status').addEventListener('change',render);$('ticketSearch').addEventListener('input',render);
   $('email').value=supportEmail;$('email').defaultValue=supportEmail;
-  if(!session.token){$('submitTicket').disabled=true;ZimaUI.notice('notice','Inicie sesiÃ³n para registrar y consultar sus tickets.','error');$('tickets').innerHTML='<p class="empty"><a href="login.html">Iniciar sesiÃ³n</a></p>';}
+  if(!session.token){$('submitTicket').disabled=true;ZimaUI.notice('notice','Inicie sesión para registrar y consultar sus tickets.','error');$('tickets').innerHTML='<p class="empty"><a href="login.html">Iniciar sesión</a></p>';}
   else void load();
 })();

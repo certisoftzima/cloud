@@ -11,7 +11,7 @@ assert.equal(authorize('CERT-1').certificado.id,'CERT-1');assert.equal(audits,1)
 enabled=false;assert.equal(authorize('CERT-1').ok,false);session=false;assert.equal(authorize('CERT-1').error,'Sin sesión');
 for(const file of ['certificados-impresion.js','certificados-manual.js','certificados-historial.js','certificados-exportar.js','configuracion-sistema.js'])new vm.Script(fs.readFileSync(__dirname+'/'+file,'utf8'));
 assert(backend.includes('printEnabled:false'));
-assert(backend.includes("const writes=['autorizarimpresioncertificado'"));
+assert.match(backend,/const writes=\[[^\]]*'autorizarimpresioncertificado'/);
 const settings=fs.readFileSync(__dirname+'/configuracion-sistema.js','utf8');assert(settings.includes('printEnabled:form.elements.printEnabled.checked'));assert(settings.includes('form.elements.printEnabled.checked=c.printEnabled===true'));
 for(const file of ['historial-certificados.html','certificacion-recaudo.html']){
  const html=fs.readFileSync(__dirname+'/'+file,'utf8');assert(html.includes('certificados-impresion.js'));assert(html.includes('recaudo-bancario.css'));assert(!html.includes('Descargar Excel</button>'));

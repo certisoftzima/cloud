@@ -1,0 +1,27 @@
+﻿body:has(#certReview[open]){overflow:hidden}
+#certReview{box-sizing:border-box;width:min(830px,94vw);max-height:92dvh;margin:auto;padding:0;border:1px solid #d1dfeb;border-radius:18px;box-shadow:0 24px 80px #10294255;color:#183855;background:#fff;font:14px/1.45 "Segoe UI",Arial,sans-serif}
+#certReview::backdrop{background:#10294291;backdrop-filter:blur(4px)}
+#certReview form{display:flex;flex-direction:column;max-height:90dvh;margin:0;padding:0}
+#certReview header,#certReview footer{position:static;display:flex;align-items:center;gap:14px;padding:16px 22px;background:#f6f9fc;border-bottom:1px solid #dde7f0}
+#certReview h2{font-size:20px;margin:0;color:#123b5a;font-weight:650}
+#certReview svg{flex:none;filter:drop-shadow(0 4px 6px #0b85ff20)}
+#certReview .review-content{overflow:auto;padding:18px 22px}
+#certReview p{font-size:14px;margin:0;line-height:1.5;color:inherit}
+#certReview #reviewMessage{padding:12px 14px;border-radius:8px;background:#ebf8f1;color:#146344}
+#certReview.warning #reviewMessage{background:#fff3db;color:#804607}
+#certReview .review-scroll{overflow:auto;max-height:35dvh;margin:16px 0;border:1px solid #dbe5ee;border-radius:8px}
+#certReview table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+#certReview :is(td,th){padding:10px;text-align:right;white-space:nowrap;font-size:13px;color:#193c57;border:0;border-bottom:1px solid #e2ebf2}
+#certReview tr>:first-child{text-align:left}
+#certReview thead th{position:sticky;top:0;background:#f2f6fa}
+#certReview tfoot :is(td,th){background:#eaf4ff;font-weight:700}
+#certReview footer{justify-content:flex-end;border-bottom:0;border-top:1px solid #dde7f0;flex-wrap:wrap}
+#certReview button{background:white;color:#194467;border:1px solid #bbcede;border-radius:8px;font:600 14px "Segoe UI",Arial,sans-serif;padding:11px 16px;cursor:pointer}
+#certReview #reviewIssue{background:#096ac0;color:#fff;border-color:transparent}
+#certReview.warning #reviewIssue{background:#9b5106}
+#certReview button:hover{filter:brightness(.94)}
+@media(max-width:560px){
+ #certReview header,#certReview footer,#certReview .review-content{padding:12px;gap:8px}
+ #certReview button{width:100%}
+ #certReview h2{font-size:17px}
+}

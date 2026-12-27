@@ -76,12 +76,14 @@ vm.runInContext(fs.readFileSync(__dirname+'/certificados-manual.js','utf8'),ctx)
  first.getCell('B3').value=57334600;
  const archivo=await simple.xlsx.writeBuffer();
  const nodes={},get=id=>nodes[id]??={value:''};
- Object.assign(ctx,{$:get,catalogoPeajes:[{nombre:'Fragua'}],ZimaAccess:{puede:()=>false},
+ const loading=[];
+ Object.assign(ctx,{setLoading:(...args)=>loading.push(args),$:get,catalogoPeajes:[{nombre:'Fragua'}],ZimaAccess:{puede:()=>false},
   establecerPeajesSeleccionados(){},cargarResumenSistema:async()=>{},invalidarActual(){},
   pintarInformesCargados(){},actualizarResumen(){},avisoComparacion:m=>get('mensaje').value=m});
  ctx.document.querySelectorAll=()=>[];
  get('informePeajeFile').files=[{name:'Diario.xlsx',size:archivo.length,arrayBuffer:async()=>archivo}];
  await ctx.cargarTotalesInforme();
+ assert.deepEqual(loading,[[true,'Revisando Excel 1 de 1','Diario.xlsx',0,1],[false]]);
  const imported=vm.runInContext('[...informesCargados.values()][0]',ctx);
  assert.equal(imported?.totalIpRev,0,get('mensaje').value);
  assert.equal(imported.totalEntregado,57334600);

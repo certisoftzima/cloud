@@ -1,6 +1,5 @@
-// CAMBIO SANTA ISABEL: versión nueva para que el navegador descargue el login actualizado.
-const CACHE_NAME = 'certisoft-shell-v4.1.0-nube4';
-const APP_SHELL = ['./login.html', './manifest.webmanifest', './img/certisoft-favicon.svg?v=20261222-certificado1'];
+const CACHE_NAME = "certisoft-shell-v4.1.0-cf-main";
+const APP_SHELL = ["./login.html","./manifest.webmanifest","certisof-cf-32.png","certisof-cf-180.png","certisof-cf-192.png","certisof-cf-512.png"];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));

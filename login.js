@@ -4,6 +4,8 @@
   const API_URL = ZimaUI.apiUrl;
   const loginForm = $('loginForm'), changeForm = $('passwordChangeForm');
   const modal = $('loginSuccessModal');
+  // El portal solo anticipa el color. La sesión confirmada determina el rol.
+  if(new URLSearchParams(location.search).get('portal')==='granadmin')document.body.classList.add('cert-admin-login');
   let busy = false, signedIn = false;
   localStorage.setItem('ZIMA_API_URL', API_URL);
 
@@ -109,6 +111,7 @@
       }
       if (!result.ok) { message(result.mensaje || result.error || 'Usuario o contraseña incorrectos.'); return; }
       const session = saveSession(result);
+      document.body.classList.toggle('cert-admin-login',session.granAdmin);
       signedIn = true;
       $('password').value = '';
       $('loginButtonText').textContent = 'ACCESO CORRECTO';
